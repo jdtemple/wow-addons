@@ -18,6 +18,9 @@ local GameTooltip                  = GameTooltip
 local GameTooltip_SetDefaultAnchor = GameTooltip_SetDefaultAnchor
 local UIParent                     = UIParent
 local string_format                = string.format
+local math_min                     = math.min
+local GetCursorInfo                = GetCursorInfo
+local ClearCursor                  = ClearCursor
 
 local C_Texture                    = C_Texture
 local C_Item                       = C_Item
@@ -94,7 +97,7 @@ button:SetScript("OnDragStop", function(self)
     db.yOfs = yOfs or -140
 end)
 
--- Block list helper
+-- Block list helpers
 function addon:AddItemToBlacklist(itemID, itemLink)
     if not itemID then return false end
     local db = KnowledgeBigginsDB or addon.defaults
@@ -108,6 +111,9 @@ function addon:AddItemToBlacklist(itemID, itemLink)
         if addon.optionsPanel and addon.optionsPanel.RefreshTrays then
             addon.optionsPanel.RefreshTrays()
         end
+        if addon.RefreshBlockListWindow then
+            addon:RefreshBlockListWindow()
+        end
         return true
     else
         addon:PrintMsg((itemLink or ("Item " .. itemID)) .. " is already on block list.")
@@ -115,9 +121,50 @@ function addon:AddItemToBlacklist(itemID, itemLink)
     end
 end
 
--- PreClick: Alt + Right-Click to block current item
+function addon:RemoveItemFromBlacklist(itemID)
+    if not itemID then return false end
+    local db = KnowledgeBigginsDB or addon.defaults
+    if db.blacklist and db.blacklist[itemID] then
+        db.blacklist[itemID] = nil
+        addon.knowledgeItemCache[itemID] = nil
+        PlaySound(SOUNDKIT.IG_MAINMENU_CLOSE)
+        local _, link = C_Item.GetItemInfo(itemID)
+        local displayName = link or (C_Item.GetItemLinkByItemID and C_Item.GetItemLinkByItemID(itemID)) or ("item " .. itemID)
+        addon:PrintMsg("Unblocked " .. displayName .. ".")
+        addon:UpdateKnowledgeButton()
+        if addon.optionsPanel and addon.optionsPanel.RefreshTrays then
+            addon.optionsPanel.RefreshTrays()
+        end
+        if addon.RefreshBlockListWindow then
+            addon:RefreshBlockListWindow()
+        end
+        return true
+    end
+    return false
+end
+
+-- PreClick: Alt + Right-Click to block current item, or intercept held cursor items
 button:SetScript("PreClick", function(self, btn, down)
     if InCombatLockdown() then return end
+
+    -- Intercept item on cursor: prevent accidental consumption when clicking with a held item
+    local cursorType, cursorItemID, cursorItemLink = GetCursorInfo()
+    if cursorType == "item" then
+        self.ignoredCursorDrop = true
+        self:SetAttribute("type", nil)
+        self:SetAttribute("type1", nil)
+        self:SetAttribute("type2", nil)
+        self:SetAttribute("macrotext", nil)
+        self:SetAttribute("macrotext1", nil)
+        self:SetAttribute("macrotext2", nil)
+
+        if not down then
+            ClearCursor()
+            local displayName = cursorItemLink or (cursorItemID and ("item " .. cursorItemID)) or "Item"
+            addon:PrintMsg(displayName .. " was not consumed. To block an item, use Alt + Right-Click on this button, or drop into the Block List Manager (/knowledgeb blocklist).")
+        end
+        return
+    end
 
     if btn == "RightButton" and IsAltKeyDown() then
         -- Disarm attributes so right-click cannot trigger secure action
@@ -138,17 +185,30 @@ button:SetScript("PreClick", function(self, btn, down)
     end
 end)
 
+-- ReceiveDrag: safe handling if player drags an item and releases it over the button
+button:SetScript("OnReceiveDrag", function(self)
+    if InCombatLockdown() then return end
+    local cursorType, cursorItemID, cursorItemLink = GetCursorInfo()
+    if cursorType == "item" then
+        ClearCursor()
+        local displayName = cursorItemLink or (cursorItemID and ("item " .. cursorItemID)) or "Item"
+        addon:PrintMsg(displayName .. " was not consumed. To block an item, use Alt + Right-Click on this button, or drop into the Block List Manager (/knowledgeb blocklist).")
+        addon:UpdateKnowledgeButton()
+    end
+end)
+
 -- PostClick: safely re-arm the button after click event has completely resolved
 button:SetScript("PostClick", function(self, btn)
     if InCombatLockdown() then return end
-    if self.blockingItem then
+    if self.blockingItem or self.ignoredCursorDrop then
         self.blockingItem = nil
+        self.ignoredCursorDrop = nil
         addon:UpdateKnowledgeButton()
     end
 end)
 
 -- Tooltip Handling
-button:SetScript("OnEnter", function(self)
+local function ShowButtonTooltip(self)
     GameTooltip_SetDefaultAnchor(GameTooltip, self)
     local db = KnowledgeBigginsDB or addon.defaults
     local currentLootedItem = addon.currentLootedItem
@@ -159,13 +219,50 @@ button:SetScript("OnEnter", function(self)
             GameTooltip:SetItemByID(currentLootedItem.itemID)
         end
         GameTooltip:AddLine(" ")
-        GameTooltip:AddLine("|cFF00FF00Left-Click:|r Study / Consume")
+        GameTooltip:AddLine("|cFF00FF00Left-Click:|r Use / Open / Study")
         if not db.locked then
             GameTooltip:AddLine("|cFF888888Shift + Drag:|r Move Button")
         else
             GameTooltip:AddLine("|cFF888888Position Locked (Unlock in Settings to move)|r")
         end
         GameTooltip:AddLine("|cFFFF5555Alt + Right-Click:|r Block Item from Showing")
+
+        -- Queue preview: show upcoming items and sequence order
+        if addon.GetQueueSummary then
+            local queue, totalItems, totalSlots = addon:GetQueueSummary()
+            if queue and #queue > 0 then
+                GameTooltip:AddLine(" ")
+                local sortName = (db.sortOrder or "name"):upper()
+                if db.sortOrder == "name" then sortName = "Name (A-Z)"
+                elseif db.sortOrder == "category" then sortName = "Category"
+                elseif db.sortOrder == "quality" then sortName = "Quality"
+                elseif db.sortOrder == "loot" then sortName = "Loot Order"
+                end
+
+                local headerText
+                if totalItems == 1 then
+                    headerText = "|cFFFFD100Queue (1 item):|r"
+                else
+                    headerText = string_format("|cFFFFD100Queue (%d items across %d slots, sorted by %s):|r",
+                        totalItems, totalSlots, sortName)
+                end
+                GameTooltip:AddLine(headerText)
+
+                local maxLines = 10
+                for i = 1, math_min(#queue, maxLines) do
+                    local entry = queue[i]
+                    local countStr = entry.totalCount > 1 and string_format(" |cFFFFD100(x%d)|r", entry.totalCount) or ""
+                    local marker = (i == 1) and "|cFF00FF00>|r " or "  "
+                    local numStr = string_format("|cFFFFD100%d.|r ", i)
+                    local itemName = entry.link or (entry.name and ("[" .. entry.name .. "]")) or ("Item " .. entry.itemID)
+                    GameTooltip:AddLine(string_format("%s%s%s%s", marker, numStr, itemName, countStr))
+                end
+
+                if #queue > maxLines then
+                    GameTooltip:AddLine(string_format("  |cFF888888... and %d more (/knowledgeb list)|r", #queue - maxLines))
+                end
+            end
+        end
     else
         GameTooltip:AddLine("|cFFFFD100Knowledge Biggins|r")
         GameTooltip:AddLine("No unconsumed knowledge items in your bags.", 1, 1, 1)
@@ -178,7 +275,9 @@ button:SetScript("OnEnter", function(self)
         GameTooltip:AddLine("|cFF888888Tip: Alt + Right-Click on an item to block it from showing.|r")
     end
     GameTooltip:Show()
-end)
+end
+
+button:SetScript("OnEnter", ShowButtonTooltip)
 
 button:SetScript("OnLeave", function(self)
     GameTooltip:Hide()
@@ -195,6 +294,9 @@ function addon:UpdateKnowledgeButton()
     if db.enabled == false then
         addon.currentLootedItem = nil
         button:Hide()
+        if GameTooltip:IsOwned(button) then
+            GameTooltip:Hide()
+        end
         return
     end
 
@@ -217,8 +319,14 @@ function addon:UpdateKnowledgeButton()
             button:SetAttribute("shift-type1", "")
             button:SetAttribute("shift-type2", "")
             button:Show()
+            if button:IsMouseOver() then
+                ShowButtonTooltip(button)
+            end
         else
             button:Hide()
+            if GameTooltip:IsOwned(button) then
+                GameTooltip:Hide()
+            end
         end
         return
     end
@@ -257,6 +365,11 @@ function addon:UpdateKnowledgeButton()
     button:SetAttribute("shift-macrotext2", "")
 
     button:Show()
+
+    -- Live refresh tooltip if player's mouse is currently hovering over the button
+    if button:IsMouseOver() then
+        ShowButtonTooltip(button)
+    end
 end
 
 function addon:ApplyPosition()

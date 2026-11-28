@@ -16,7 +16,10 @@ local SOUNDKIT                 = SOUNDKIT
 local print                    = print
 local type                     = type
 local pairs                    = pairs
+local ipairs                   = ipairs
 local tonumber                 = tonumber
+local table_insert             = table.insert
+local string_format            = string.format
 local CopyTable                = CopyTable
 local C_Timer                  = C_Timer
 local Settings                 = Settings
@@ -31,21 +34,54 @@ addon.defaults = {
     scale = 1.0,
     locked = false,
     alwaysShow = false,
+    detectOpenable = true,
+    detectCollections = true,
+    sortOrder = "name",
     blacklist = {},
 }
 
 local KnowledgeBiggins = {}
 _G["KnowledgeBiggins"] = KnowledgeBiggins
-KnowledgeBiggins.version = "1.4.0"
+KnowledgeBiggins.version = "2.0.0"
 
 -- Native Blizzard Keybinding strings
 _G["BINDING_HEADER_KNOWLEDGEBIGGINS_HEADER"] = "Knowledge Biggins"
 _G["BINDING_CATEGORY_KNOWLEDGEBIGGINS"] = "Knowledge Biggins"
-_G["BINDING_NAME_CLICK KnowledgeBigginsButton:LeftButton"] = "Study Knowledge"
+_G["BINDING_NAME_CLICK KnowledgeBigginsButton:LeftButton"] = "Use / Open / Study"
 
 addon.isUpdatePending = false
 addon.currentLootedItem = nil
 addon.optionsPanel = nil
+addon.lootOrderHistory = {}
+addon.lootSequence = 0
+
+local math_max = math.max
+local NUM_TOTAL_EQUIPPED_BAG_SLOTS = NUM_TOTAL_EQUIPPED_BAG_SLOTS
+local C_Container = C_Container
+
+function addon:UpdateLootOrderTracking()
+    if not C_Container or not C_Container.GetContainerNumSlots then return end
+    local maxBag = math_max(5, NUM_TOTAL_EQUIPPED_BAG_SLOTS or 5)
+    local seenIDs = {}
+    for bag = 0, maxBag do
+        local numSlots = C_Container.GetContainerNumSlots(bag) or 0
+        for slot = 1, numSlots do
+            local itemID = C_Container.GetContainerItemID and C_Container.GetContainerItemID(bag, slot)
+            if itemID then
+                seenIDs[itemID] = true
+                if not addon.lootOrderHistory[itemID] then
+                    addon.lootSequence = (addon.lootSequence or 0) + 1
+                    addon.lootOrderHistory[itemID] = addon.lootSequence
+                end
+            end
+        end
+    end
+    for id in pairs(addon.lootOrderHistory) do
+        if not seenIDs[id] then
+            addon.lootOrderHistory[id] = nil
+        end
+    end
+end
 
 function addon:PrintMsg(msg)
     print("|cFFFFD100Knowledge Biggins:|r " .. msg)
@@ -96,19 +132,23 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1, ...)
         addon:ApplyPosition()
         addon:RegisterSettingsUI()
     elseif event == "PLAYER_ENTERING_WORLD" then
+        addon:UpdateLootOrderTracking()
         addon:UpdateKnowledgeButton()
         if C_Timer and C_Timer.After then
             C_Timer.After(0.5, function()
                 if not InCombatLockdown and addon.UpdateKnowledgeButton then
+                    addon:UpdateLootOrderTracking()
                     addon:UpdateKnowledgeButton()
                 end
             end)
         end
     elseif event == "BAG_UPDATE_DELAYED" then
+        addon:UpdateLootOrderTracking()
         addon:UpdateKnowledgeButton()
         if C_Timer and C_Timer.After then
             C_Timer.After(0.25, function()
                 if not InCombatLockdown and addon.UpdateKnowledgeButton then
+                    addon:UpdateLootOrderTracking()
                     addon:UpdateKnowledgeButton()
                 end
             end)
@@ -136,6 +176,33 @@ SlashCmdList["KNOWLEDGEBIGGINS"] = function(msg)
 
     if cmd == "" or cmd == "options" or cmd == "config" or cmd == "opt" or cmd == "settings" then
         KnowledgeBiggins:OpenSettings()
+    elseif cmd == "blocklist" or cmd == "bl" or cmd == "blacklist" or cmd == "manager" or cmd == "manage" then
+        if addon.OpenBlockListWindow then
+            addon:OpenBlockListWindow()
+        else
+            KnowledgeBiggins:OpenSettings()
+        end
+    elseif cmd == "list" or cmd == "queue" then
+        local queue, totalItems, totalSlots = addon:GetQueueSummary()
+        if not queue or #queue == 0 then
+            addon:PrintMsg("No unconsumed knowledge or collection items in your bags.")
+            return
+        end
+        local db = KnowledgeBigginsDB or addon.defaults
+        local sortName = (db.sortOrder or "name"):upper()
+        if db.sortOrder == "name" then sortName = "Name (A-Z)"
+        elseif db.sortOrder == "category" then sortName = "Category"
+        elseif db.sortOrder == "quality" then sortName = "Quality"
+        elseif db.sortOrder == "loot" then sortName = "Loot Order"
+        end
+
+        addon:PrintMsg(string_format("Queue (%d item(s) across %d slot(s), sorted by %s):", totalItems, totalSlots, sortName))
+        for i, entry in ipairs(queue) do
+            local countStr = entry.totalCount > 1 and string_format(" |cFFFFD100(x%d)|r", entry.totalCount) or ""
+            local locStr = entry.slotCount > 1 and string_format("|cFF888888(%d slots)|r", entry.slotCount) or string_format("|cFF888888(Bag %d, Slot %d)|r", entry.bag, entry.slot)
+            local itemName = entry.link or (entry.name and ("[" .. entry.name .. "]")) or ("Item " .. entry.itemID)
+            print(string_format("  |cFFFFD100%d.|r %s%s %s", i, itemName, countStr, locStr))
+        end
     elseif cmd == "toggle" or cmd == "enable" or cmd == "disable" then
         local db = KnowledgeBigginsDB or addon.defaults
         db.enabled = not (db.enabled ~= false)
@@ -205,6 +272,26 @@ SlashCmdList["KNOWLEDGEBIGGINS"] = function(msg)
         if addon.optionsPanel and addon.optionsPanel.RefreshTrays then
             addon.optionsPanel.RefreshTrays()
         end
+    elseif cmd:find("^sort%s*") then
+        local arg = cmd:match("^sort%s+(.*)$")
+        local db = KnowledgeBigginsDB or addon.defaults
+        if arg == "category" or arg == "cat" then
+            db.sortOrder = "category"
+        elseif arg == "quality" or arg == "qual" then
+            db.sortOrder = "quality"
+        elseif arg == "loot" or arg == "fifo" then
+            db.sortOrder = "loot"
+        elseif arg == "name" or arg == "alpha" then
+            db.sortOrder = "name"
+        else
+            addon:PrintMsg("Current sort order: |cFFFFD100" .. (db.sortOrder or "name") .. "|r. Usage: /knowledgeb sort [name|category|quality|loot]")
+            return
+        end
+        addon:PrintMsg("Item sort order set to |cFFFFD100" .. db.sortOrder .. "|r.")
+        addon:UpdateKnowledgeButton()
+        if addon.optionsPanel and addon.optionsPanel.RefreshControls then
+            addon.optionsPanel.RefreshControls()
+        end
     elseif cmd == "reset" then
         KnowledgeBiggins:ResetPosition()
     elseif cmd == "scan" or cmd == "update" then
@@ -213,6 +300,9 @@ SlashCmdList["KNOWLEDGEBIGGINS"] = function(msg)
     elseif cmd == "help" or cmd == "?" then
         addon:PrintMsg("Commands:")
         print("  |cFFFFD100/knowledgeb|r - Open settings panel")
+        print("  |cFFFFD100/knowledgeb list|r - Print ordered queue of items in bags")
+        print("  |cFFFFD100/knowledgeb sort [name|category|quality|loot]|r - Change queue sort order")
+        print("  |cFFFFD100/knowledgeb blocklist|r - Open the Block List Manager window")
         print("  |cFFFFD100/knowledgeb toggle|r - Toggle addon enabled/disabled")
         print("  |cFFFFD100/knowledgeb lock|r - Toggle button lock/unlock")
         print("  |cFFFFD100/knowledgeb show|r - Toggle always showing button")

@@ -21,6 +21,7 @@ local ClearCursor         = ClearCursor
 local PlaySound           = PlaySound
 local SOUNDKIT            = SOUNDKIT
 local IsShiftKeyDown      = IsShiftKeyDown
+local string_format       = string.format
 
 local C_Item              = C_Item
 local C_Texture           = C_Texture
@@ -46,7 +47,7 @@ function addon:RegisterSettingsUI()
     desc:SetPoint("RIGHT", logo, "LEFT", -20)
     desc:SetJustifyH("LEFT")
     desc:SetWordWrap(true)
-    desc:SetText("Automatically detects and queues profession knowledge and skill items out of the box with zero setup.\n\nThe Block List below lets you hide any unwanted items: hold Alt + Right-Click on the floating popup button or drop items directly into the tray below.")
+    desc:SetText("Automatically detects and queues profession knowledge items, openable reward pouches, housing decor, mounts, and toys out of the box with zero setup.\n\nThe Block List below lets you hide any unwanted items: hold Alt + Right-Click on the floating popup button or drop items directly into the tray below.")
 
     -- Top-Right Defaults Button
     local btnDefaults = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
@@ -123,27 +124,124 @@ function addon:RegisterSettingsUI()
         addon:PrintMsg("Button position is now " .. status .. ".")
     end)
 
-    -- Reset Position Button (Indented 20px)
-    local resetBtn = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
-    resetBtn:SetPoint("TOPLEFT", cbLocked, "BOTTOMLEFT", 0, -14)
-    resetBtn:SetSize(130, 24)
-    resetBtn:SetText("Reset Position")
-    resetBtn:SetScript("OnClick", function()
-        addon:ResetPosition()
+    -- Checkbox 3: Auto-Detect Openable Pouches & Caches (Indented 20px)
+    local cbDetectOpenable = CreateSettingCheckbox("detectOpenable", "Auto-Detect Openable Pouches & Caches", "Automatically queues click-to-open pouches, bags of gold, and reward containers (<Right Click to Open>) alongside profession knowledge.", "TOPLEFT", cbLocked, "BOTTOMLEFT", 0, -8, function(val)
+        local status = val and "|cFF00FF00Enabled|r" or "|cFFFF0000Disabled|r"
+        addon:PrintMsg("Openable pouches detection is now " .. status .. ".")
+        addon.knowledgeItemCache = {}
+        addon:UpdateKnowledgeButton()
     end)
 
+    -- Checkbox 4: Auto-Detect Decor, Mounts & Toys (Indented 20px)
+    local cbDetectCollections = CreateSettingCheckbox("detectCollections", "Auto-Detect Decor, Mounts & Toys", "Automatically queues Midnight Housing Decor (House Chest deposit), learnable Mounts, and Toys.", "TOPLEFT", cbDetectOpenable, "BOTTOMLEFT", 0, -8, function(val)
+        local status = val and "|cFF00FF00Enabled|r" or "|cFFFF0000Disabled|r"
+        addon:PrintMsg("Collections detection is now " .. status .. ".")
+        addon.knowledgeItemCache = {}
+        addon:UpdateKnowledgeButton()
+    end)
+
+    -- Sort Order Dropdown (Indented 20px)
+    local sortHeader = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    sortHeader:SetPoint("TOPLEFT", cbDetectCollections, "BOTTOMLEFT", 0, -12)
+    sortHeader:SetText("Item Sort Order:")
+
+    local sortChoices = {
+        { id = "category", name = "Category" },
+        { id = "loot",     name = "Loot Order" },
+        { id = "name",     name = "Name" },
+        { id = "quality",  name = "Quality" },
+    }
+
+    local sortDropdown = CreateFrame("DropdownButton", "KnowledgeBigginsSortDropdown", panel, "WowStyle1DropdownTemplate")
+    sortDropdown:SetPoint("TOPLEFT", sortHeader, "BOTTOMLEFT", 0, -6)
+    sortDropdown:SetSize(160, 24)
+
+    local sortDesc = panel:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+    sortDesc:SetPoint("LEFT", sortDropdown, "RIGHT", 10, 0)
+    sortDesc:SetText("(Identical items stay grouped until fully consumed)")
+
+    local function UpdateSortDropdownVisual(choiceId)
+        local curId = choiceId or (KnowledgeBigginsDB and KnowledgeBigginsDB.sortOrder) or "name"
+        local displayName = "Name"
+        for _, c in ipairs(sortChoices) do
+            if c.id == curId then
+                displayName = c.name
+                break
+            end
+        end
+        if sortDropdown.SetDefaultText then
+            sortDropdown:SetDefaultText(displayName)
+        end
+        if sortDropdown.SetText then
+            sortDropdown:SetText(displayName)
+        end
+    end
+    panel.UpdateSortDropdownVisual = UpdateSortDropdownVisual
+
+    if sortDropdown.SetupMenu then
+        sortDropdown:SetupMenu(function(btn, rootDescription)
+            rootDescription:SetTag("KNOWLEDGEBIGGINS_SORT_DROPDOWN")
+            for _, c in ipairs(sortChoices) do
+                local isSelected = function()
+                    local cur = (KnowledgeBigginsDB and KnowledgeBigginsDB.sortOrder) or "name"
+                    return cur == c.id
+                end
+                local setSelected = function()
+                    local db = KnowledgeBigginsDB or addon.defaults
+                    db.sortOrder = c.id
+                    UpdateSortDropdownVisual(c.id)
+                    addon:UpdateKnowledgeButton()
+                end
+                rootDescription:CreateRadio(c.name, isSelected, setSelected)
+            end
+        end)
+    end
+
     -- --------------------------------------------------------------------------
-    -- Block List Tray
+    -- Block List Management (Indented 20px under Enable)
     -- --------------------------------------------------------------------------
     local blHeader = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-    blHeader:SetPoint("TOPLEFT", resetBtn, "BOTTOMLEFT", -20, -20)
-    blHeader:SetText("Block List (Drop items here or Alt + Right-Click floating button to block):")
+    blHeader:SetPoint("TOPLEFT", sortDropdown, "BOTTOMLEFT", 0, -16)
+    blHeader:SetText("Block List:")
+
+    local blCount = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    blCount:SetPoint("TOPLEFT", blHeader, "BOTTOMLEFT", 0, -4)
+    blCount:SetText("Currently blocking 0 item(s).")
+
+    local btnManageBl = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
+    btnManageBl:SetPoint("TOPLEFT", blCount, "BOTTOMLEFT", 0, -8)
+    btnManageBl:SetSize(175, 24)
+    btnManageBl:SetText("Manage Block List...")
+    btnManageBl:SetScript("OnClick", function()
+        addon:OpenBlockListWindow()
+    end)
+    btnManageBl:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetText("Open the Block List Manager window to view, search, and unblock items.", 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    btnManageBl:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
     local btnResetBl = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
-    btnResetBl:SetPoint("TOPRIGHT", -24, 0)
-    btnResetBl:SetPoint("TOP", blHeader, "TOP", 0, 4)
-    btnResetBl:SetSize(115, 20)
+    btnResetBl:SetPoint("LEFT", btnManageBl, "RIGHT", 10, 0)
+    btnResetBl:SetSize(125, 24)
     btnResetBl:SetText("Reset Block List")
+    btnResetBl:SetScript("OnClick", function()
+        local db = KnowledgeBigginsDB or addon.defaults
+        db.blacklist = {}
+        addon.knowledgeItemCache = {}
+        PlaySound(SOUNDKIT.IG_MAINMENU_CLOSE)
+        addon:PrintMsg("Block list cleared.")
+        addon:UpdateKnowledgeButton()
+        if panel.RefreshTrays then panel.RefreshTrays() end
+        if addon.RefreshBlockListWindow then addon:RefreshBlockListWindow() end
+    end)
+    btnResetBl:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetText("Clear all items from the block list.", 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    btnResetBl:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
     local function TryDropItemOnBlacklist()
         local cursorType, itemID, itemLink = GetCursorInfo()
@@ -155,105 +253,51 @@ function addon:RegisterSettingsUI()
         return false
     end
 
-    local blDropZone = CreateFrame("Button", nil, panel)
-    blDropZone:SetPoint("TOPLEFT", blHeader, "BOTTOMLEFT", 0, -4)
-    blDropZone:SetSize(420, 34)
-    blDropZone:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-    blDropZone:SetScript("OnReceiveDrag", TryDropItemOnBlacklist)
-    blDropZone:SetScript("OnClick", function()
-        TryDropItemOnBlacklist()
-    end)
+    -- Drop target zone box (Indented 20px)
+    local dropBox = CreateFrame("Button", nil, panel, "BackdropTemplate")
+    dropBox:SetPoint("TOPLEFT", btnManageBl, "BOTTOMLEFT", 0, -10)
+    dropBox:SetSize(440, 36)
+    dropBox:SetBackdrop({
+        edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+        tile = true,
+        tileSize = 16,
+        edgeSize = 14,
+        insets = { left = 3, right = 3, top = 3, bottom = 3 },
+    })
+    dropBox:SetBackdropBorderColor(0.5, 0.5, 0.5, 0.8)
 
-    local blEmpty = panel:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
-    blEmpty:SetPoint("TOPLEFT", blHeader, "BOTTOMLEFT", 0, -6)
-    blEmpty:SetText("(No items blocked - drag & drop items here to block)")
+    local dropLabel = dropBox:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+    dropLabel:SetPoint("CENTER", 0, 0)
+    dropLabel:SetText("Drag & drop items here to block, or hold Alt + Right-Click on the button")
 
-    local blTiles = {}
-    for i = 1, 12 do
-        local tile = CreateFrame("Button", nil, panel)
-        tile:SetSize(30, 30)
-        tile:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-        tile:SetFrameLevel(blDropZone:GetFrameLevel() + 2)
-        if i == 1 then
-            tile:SetPoint("TOPLEFT", blHeader, "BOTTOMLEFT", 0, -6)
-        else
-            tile:SetPoint("LEFT", blTiles[i - 1], "RIGHT", 4, 0)
-        end
+    dropBox:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    dropBox:SetScript("OnReceiveDrag", TryDropItemOnBlacklist)
+    dropBox:SetScript("OnClick", TryDropItemOnBlacklist)
 
-        local icon = tile:CreateTexture(nil, "ARTWORK")
-        icon:SetPoint("TOPLEFT", 2, -2)
-        icon:SetPoint("BOTTOMRIGHT", -2, 2)
-        tile.icon = icon
-
-        local border = tile:CreateTexture(nil, "OVERLAY")
-        border:SetAllPoints(tile)
-        if C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo("UI-HUD-ActionBar-IconFrame") then
-            border:SetAtlas("UI-HUD-ActionBar-IconFrame")
-        else
-            border:SetTexture("Interface\\Buttons\\UI-Quickslot2")
-        end
-
-        tile:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
-
-        tile:SetScript("OnEnter", function(self)
-            if self.itemID then
-                GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-                GameTooltip:SetItemByID(self.itemID)
-                GameTooltip:AddLine(" ")
-                GameTooltip:AddLine("|cFFFF5555Right-Click to unblock|r")
-                GameTooltip:Show()
-            end
-        end)
-        tile:SetScript("OnLeave", function() GameTooltip:Hide() end)
-        tile:SetScript("OnReceiveDrag", TryDropItemOnBlacklist)
-        tile:SetScript("OnClick", function(self, btn)
-            if TryDropItemOnBlacklist() then return end
-            if self.itemID and (btn == "RightButton" or not IsShiftKeyDown()) then
-                local db = KnowledgeBigginsDB or addon.defaults
-                local id = self.itemID
-                if db.blacklist then db.blacklist[id] = nil end
-                addon.knowledgeItemCache[id] = nil
-                PlaySound(SOUNDKIT.IG_MAINMENU_CLOSE)
-                local displayName = self.itemLink
-                if not displayName then
-                    local _, link = C_Item.GetItemInfo(id)
-                    displayName = link or (C_Item.GetItemLinkByItemID and C_Item.GetItemLinkByItemID(id)) or ("item " .. id)
-                end
-                addon:PrintMsg("Unblocked " .. displayName .. ".")
-                addon:UpdateKnowledgeButton()
-                if panel.RefreshTrays then panel.RefreshTrays() end
-                GameTooltip:Hide()
-            end
-        end)
-        tile:Hide()
-        blTiles[i] = tile
-    end
-
-    btnResetBl:SetScript("OnClick", function()
-        local db = KnowledgeBigginsDB or addon.defaults
-        db.blacklist = {}
-        addon.knowledgeItemCache = {}
-        PlaySound(SOUNDKIT.IG_MAINMENU_CLOSE)
-        addon:PrintMsg("Block list cleared.")
-        addon:UpdateKnowledgeButton()
-        if panel.RefreshTrays then panel.RefreshTrays() end
-    end)
-    btnResetBl:SetScript("OnEnter", function(self)
-        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:SetText("Clear all items from the block list.", 1, 1, 1, true)
-        GameTooltip:Show()
-    end)
-    btnResetBl:SetScript("OnLeave", function() GameTooltip:Hide() end)
-
-    -- Help Info
+    -- Help Info (Indented 20px)
     local helpText = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-    helpText:SetPoint("TOPLEFT", blHeader, "BOTTOMLEFT", 0, -42)
+    helpText:SetPoint("TOPLEFT", dropBox, "BOTTOMLEFT", 0, -14)
     helpText:SetText("|cFFFFD100Positioning:|r When unlocked, hold |cFF00FF00Shift|r and drag the button with Left-Click to place it anywhere.\nRegular Left-Click always consumes knowledge items directly from your bags.")
 
-    -- Slash Command Help Note
+    -- Slash Command Help Note (Indented 20px)
     local helpNote = panel:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
-    helpNote:SetPoint("TOPLEFT", helpText, "BOTTOMLEFT", 0, -14)
+    helpNote:SetPoint("TOPLEFT", helpText, "BOTTOMLEFT", 0, -8)
     helpNote:SetText("Slash commands: |cFFFFD100/knowledgeb|r (Type |cFFFFD100/knowledgeb ?|r for available commands)")
+
+    -- Reset Position Button (Placed at the very bottom of child controls)
+    local resetBtn = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
+    resetBtn:SetPoint("TOPLEFT", helpNote, "BOTTOMLEFT", 0, -16)
+    resetBtn:SetSize(130, 24)
+    resetBtn:SetText("Reset Position")
+    resetBtn:SetScript("OnClick", function()
+        addon:ResetPosition()
+    end)
+    resetBtn:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetText("Reset the floating button back to default center screen coordinates.", 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    resetBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
     function panel.RefreshControls()
         local db = KnowledgeBigginsDB or addon.defaults
@@ -269,51 +313,62 @@ function addon:RegisterSettingsUI()
             cbLocked:SetEnabled(isEnabled)
             cbLocked:SetAlpha(isEnabled and 1.0 or 0.5)
         end
+        if cbDetectOpenable then
+            cbDetectOpenable:SetChecked(db.detectOpenable ~= false)
+            cbDetectOpenable:SetEnabled(isEnabled)
+            cbDetectOpenable:SetAlpha(isEnabled and 1.0 or 0.5)
+        end
+        if cbDetectCollections then
+            cbDetectCollections:SetChecked(db.detectCollections ~= false)
+            cbDetectCollections:SetEnabled(isEnabled)
+            cbDetectCollections:SetAlpha(isEnabled and 1.0 or 0.5)
+        end
+        if UpdateSortDropdownVisual then
+            UpdateSortDropdownVisual(db.sortOrder or "name")
+        end
+        local childAlpha = isEnabled and 1.0 or 0.5
+        if sortHeader then sortHeader:SetAlpha(childAlpha) end
+        if sortDesc then sortDesc:SetAlpha(childAlpha) end
+        if sortDropdown then
+            sortDropdown:SetEnabled(isEnabled)
+            sortDropdown:SetAlpha(childAlpha)
+        end
+        if blHeader then blHeader:SetAlpha(childAlpha) end
+        if blCount then blCount:SetAlpha(childAlpha) end
+        if btnManageBl then
+            btnManageBl:SetEnabled(isEnabled)
+            btnManageBl:SetAlpha(childAlpha)
+        end
+        if btnResetBl then
+            btnResetBl:SetEnabled(isEnabled)
+            btnResetBl:SetAlpha(childAlpha)
+        end
+        if dropBox then
+            dropBox:EnableMouse(isEnabled)
+            dropBox:SetAlpha(childAlpha)
+        end
+        if dropLabel then dropLabel:SetAlpha(childAlpha) end
+        if helpText then helpText:SetAlpha(childAlpha) end
+        if helpNote then helpNote:SetAlpha(childAlpha) end
         if resetBtn then
             resetBtn:SetEnabled(isEnabled)
-            resetBtn:SetAlpha(isEnabled and 1.0 or 0.5)
+            resetBtn:SetAlpha(childAlpha)
         end
     end
 
     function panel.RefreshTrays()
         local db = KnowledgeBigginsDB or addon.defaults
-
-        -- Refresh Blacklist Tray
-        local blItems = {}
+        local count = 0
         if db.blacklist then
-            for id, enabled in pairs(db.blacklist) do
-                if enabled then table_insert(blItems, id) end
+            for _, enabled in pairs(db.blacklist) do
+                if enabled then count = count + 1 end
             end
         end
-        table_sort(blItems)
-
-        if #blItems == 0 then
-            blEmpty:Show()
-            for i = 1, 12 do
-                blTiles[i].itemID = nil
-                blTiles[i].itemLink = nil
-                blTiles[i]:Hide()
-            end
-        else
-            blEmpty:Hide()
-            for i = 1, 12 do
-                if i <= #blItems then
-                    local id = blItems[i]
-                    blTiles[i].itemID = id
-                    if C_Item and C_Item.RequestLoadItemDataByID then
-                        C_Item.RequestLoadItemDataByID(id)
-                    end
-                    local _, itemLink = C_Item.GetItemInfo(id)
-                    blTiles[i].itemLink = itemLink or (C_Item.GetItemLinkByItemID and C_Item.GetItemLinkByItemID(id))
-                    local iconFile = C_Item.GetItemIconByID(id) or 134400
-                    blTiles[i].icon:SetTexture(iconFile)
-                    blTiles[i]:Show()
-                else
-                    blTiles[i].itemID = nil
-                    blTiles[i].itemLink = nil
-                    blTiles[i]:Hide()
-                end
-            end
+        if blCount then
+            blCount:SetText(string_format("Currently blocking %d item(s).", count))
+        end
+        if addon.RefreshBlockListWindow then
+            addon:RefreshBlockListWindow()
         end
     end
 

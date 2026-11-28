@@ -6,14 +6,17 @@
 
 ### Key Features
 
-* **Universal & Future-Proof:** Reads live tooltip text directly from the game engine (`C_TooltipInfo`) using standard Blizzard pattern matching. Works out of the box for Mining, Herbalism, Skinning, crafting treatises, and one-time treasure books across all expansions. No static item ID databases to maintain!
-* **Drag & Drop Custom Allow List:** Drag any click-to-use or openable item (including satchels, patron order payouts, and coin purses) from your bags and drop it directly onto the floating button or settings tray to allow it for instant one-click consumption or opening.
-* **One-Click Ignore (Block List):** Hold `Alt + Right-Click` on the button or drag items directly into the Block List tray to immediately block unwanted items from showing or save items in your bags for later without prompts.
-* **Visual Settings Trays:** Inspect active allowed and blocked items in `Options -> AddOns -> Biggins AddOns -> Knowledge` with mouseover tooltips and right-click removal.
+* **Universal Tooltip Detection:** Reads live tooltip text directly from the game engine (`C_TooltipInfo`) using standard Blizzard pattern matching. Works out of the box for Mining, Herbalism, Skinning, crafting treatises, and one-time treasure books across all expansions. No static item ID databases to maintain!
+* **Auto-Detect Openable Containers & Pouches:** Automatically queues click-to-open containers, satchels, coin purses, and delve reward pouches (`<Right Click to Open>`) for instant one-click opening.
+* **Auto-Detect Decor, Mounts & Toys:** Automatically queues Midnight Player Housing Decor (one-click deposit into House Chest), learnable Mounts, and learnable Toys with built-in "Already known" duplicate protection.
+* **One-Click Ignore (Block List):** Hold `Alt + Right-Click` on the button or drag items directly into Settings to block unwanted items from showing.
+* **Dedicated Block List Manager Window:** A movable, scrollable manager window with full item links, icons, item IDs, and one-click unblocking. Supports infinite items and universal drag & drop anywhere on the window. Open via `[Manage Block List...]` in Settings or `/knowledgeb blocklist`.
 * **Full Reagent Bag Compatibility:** Automatically scans all bags including Bag 5 (Reagent Bag), ensuring complete compatibility with unified inventory addons (Baganator, Bagnon).
 * **Native Blizzard Keybindings:** Assign a dedicated shortcut in `Options -> Keybindings -> Knowledge Biggins` to consume queued items directly from your keyboard.
 * **One-Click Consumer:** When an unstudied knowledge item is in your bags, a clean button appears. Click it once to study the item on the spot.
-* **Auto-Advancing Queue:** If you have multiple items in your bags (e.g. 2 Cloudy Quartz and 1 Treatise), the button displays the stack count and advances to the next item with each click, auto-hiding once all knowledge items are consumed.
+* **Auto-Advancing Queue & Consecutive Item Grouping:** Configurable queue sorting (**Category**, **Loot Order**, **Name** [default], **Quality**). The queue dynamically re-sorts whenever new items enter your bags, while identical items stay grouped together until all copies in bags are consumed.
+* **Live Tooltip Queue Preview & Auto-Refresh:** Hovering over the button displays the upcoming queue with item names, stack counts `(xN)`, and a green active pointer `>`. As items are consumed, the tooltip refreshes in real time without moving your cursor away.
+* **Held-Cursor Click & Drop Protection:** Intercepts clicks and drops when holding an item on your cursor, safely clearing the cursor back to your bags and outputting a chat notice directing you to the Block List instead of accidentally consuming the active item.
 * **Fully Draggable & Movable:** Hold **`Shift + Left-Click Drag`** to reposition the button anywhere on your screen. The button remembers its exact coordinates in `KnowledgeBigginsDB`.
 * **Native Blizzard UI Scaling:** Fully parented to `UIParent` so it seamlessly inherits and auto-scales with Blizzard's stock Graphics -> UI Scale slider, maintaining action bar scale at all times.
 * **Zero Combat Taint:** Strictly respects Blizzard combat lockdown. If items enter your bags during combat, button creation and updates are deferred until combat drops (`PLAYER_REGEN_ENABLED`).
@@ -23,12 +26,14 @@
 ### Slash Commands
 
 * `/knowledgeb` - Open the Blizzard Settings options panel.
+* `/knowledgeb list` - Print the ordered queue of items in your bags to chat.
+* `/knowledgeb blocklist` - Open the dedicated Block List Manager window.
 * `/knowledgeb toggle` - Toggle the addon enabled or disabled.
 * `/knowledgeb lock` - Toggle locking the button position (prevents dragging).
 * `/knowledgeb show` - Toggle always showing the button even with an empty bag.
 * `/knowledgeb ignore` or `/knowledgeb block` - Block the currently displayed item.
-* `/knowledgeb allow <id>` - Manually add an item to the allow list.
-* `/knowledgeb clear` - Clear all custom allow and block list items.
+* `/knowledgeb sort [name|category|quality|loot]` - Set or view queue sorting order.
+* `/knowledgeb clear` - Clear all blocked items.
 * `/knowledgeb reset` - Reset the button position to default center screen.
 * `/knowledgeb scan` - Force an immediate bag scan for unconsumed knowledge items.
 * `/knowledgeb help` or `/knowledgeb ?` - Show available slash commands.

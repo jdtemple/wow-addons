@@ -37,13 +37,15 @@ An ultra-lightweight chat utility designed to make web URLs in chat clickable fo
 * **Pipe Escape Protection:** Safely respects WoW `|` escape sequences, protecting adjacent item links, spell links, and player names.
 * **Modern Canvas Settings UI:** Integrated under `Options -> AddOns -> Biggins AddOns -> ChatLink` with top-right `[ Defaults ]` button and master toggle.
 
-### 4. [Knowledge Biggins (v1.4.0)](./knowledge-biggins)
-An ultra-lightweight popup button to study and consume profession knowledge items (shards, treatises, skill books) directly from your bags without menu diving.
+### 4. [Knowledge Biggins (v1.5.0)](./knowledge-biggins)
+An ultra-lightweight popup button to study profession knowledge items, open reward containers, and deposit housing decor / collection unlocks directly from your bags without menu diving.
 * **Universal Tooltip Detection:** Uses `C_TooltipInfo` to automatically detect any consumable item granting profession knowledge or skill across all professions and expansions with zero hardcoded databases.
+* **Auto-Detect Openable Pouches & Caches:** Automatically detects and queues click-to-open containers, satchels, coin purses, and delve reward pouches (`<Right Click to Open>`) with zero item IDs to maintain.
+* **Auto-Detect Decor, Mounts & Toys:** Automatically detects and queues Midnight Housing Decor (one-click deposit into House Chest), learnable Mounts, and learnable Toys with built-in "Already known" duplicate protection.
 * **Alt + Right-Click Block List:** Quickly block unwanted items from showing or reserve items for later with an instant click shortcut or settings drag-and-drop.
 * **Full Reagent Bag Compatibility:** Automatically scans all bags including Bag 5 (Reagent Bag), providing full support for unified inventory addons (Baganator, Bagnon).
 * **Native Blizzard Keybindings:** Assign dedicated keyboard shortcuts in `Options -> Keybindings -> Knowledge Biggins`.
-* **Visual Settings Tray:** Manage blocked items in the Settings panel with mouseover tooltips, right-click unblocking, and drag-and-drop support.
+* **Dedicated Block List Manager:** Movable, scrollable manager window with item links, mouseover tooltips, item IDs, and one-click unblocking. Supports drag & drop and `/knowledgeb blocklist`.
 * **One-Click Secure Action Button:** Styled to match Blizzard's native action bars with stack counts and instant one-click consumption.
 * **Shift + Drag Positioning & Lock Protection:** Drag freely with `Shift + Left-Click Drag` when unlocked. The button can be locked to prevent accidental movement and optionally set to always show even with empty bags.
 * **Native Blizzard UI Scaling:** Fully parented to `UIParent` to automatically inherit and scale with Blizzard's Graphics -> UI Scale slider.

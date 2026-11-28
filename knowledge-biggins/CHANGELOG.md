@@ -1,3 +1,17 @@
+# Knowledge Biggins v2.0.0
+
+### Added
+- **Live Tooltip Queue Preview:** Hovering over the floating button now displays an upcoming queue preview directly beneath the action key hints, listing upcoming items, stack quantities `(xN)`, and a bright green `> ` pointer highlighting the currently active item.
+- **Dynamic Queue Re-Sorting:** The queue re-evaluates and sorts dynamically whenever new items enter your bags, ensuring newly looted items immediately sort into their proper alphabetical, category, quality, or loot order positions.
+- **Held-Cursor Click & Drop Protection:** Intercepts left-clicks and drops when holding an item on your cursor, safely clearing the cursor back to your bags and outputting a chat notice directing you to the Block List Manager instead of accidentally consuming the active item.
+- **Dedicated Block List Manager Window:** Added a movable, ESC-dismissible floating manager window (`Modules/BlockList.lua`) with infinite scrollable capacity via `ScrollFrameTemplate` and zero-allocation row pooling. Inspect all blocked items with full rarity-colored hyperlinks, live mouseover tooltips, item IDs, and individual `[Unblock]` buttons. Supports universal drag & drop anywhere on the window.
+- **Auto-Detect Openable Pouches & Caches:** Added automatic zero-maintenance detection for click-to-open containers, satchels, coin purses, and delve reward pouches (`<Right Click to Open>`) alongside profession knowledge and skill items. Zero item IDs to maintain.
+- **Auto-Detect Housing Decor, Mounts & Toys:** Added automatic detection for Midnight Housing Decor (one-click deposit into House Chest), learnable Mounts, and learnable Toys with built-in "Already known" duplicate protection.
+- **Configurable Item Sort Order & Grouping:** Added a modern dropdown in Settings allowing players to customize the queue progression order: **Name** (A-Z, default), **Category**, **Quality** (High to Low), or **Loot Order** (chronological FIFO). Identical items stay grouped together until all copies in bags are consumed.
+- **Modernized Options UI & Hierarchical Cascading:** Replaced the legacy 12-icon limit with a real-time blocked item counter, `[Manage Block List...]` launcher button, and drop target zone. Indented child controls 20px under the Master Enable toggle with full dimming and disabling when master enable is unchecked. Relocated Reset Position to the very bottom of the options panel.
+- **Slash Commands Suite:** Added `/knowledgeb list` (alias `/knowledgeb queue`) to print the ordered queue with stack counts and bag locations to chat, `/knowledgeb blocklist` (alias `/knowledgeb bl`) to open the manager window, and `/knowledgeb sort` to inspect or adjust sorting.
+- **Live Mouseover Tooltip Auto-Refresh:** Hovering over the floating button when consuming or blocking an item now automatically updates the GameTooltip to the next queued item in real time without having to move the cursor away and back.
+
 # Knowledge Biggins v1.4.0
 
 ### Removed
