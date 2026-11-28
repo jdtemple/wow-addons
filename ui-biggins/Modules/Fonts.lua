@@ -50,6 +50,16 @@ addon.FontRegistry = {
         name = "Share Tech",
         path = "Interface\\AddOns\\UIBiggins\\Fonts\\ShareTech-Regular.ttf",
     },
+    {
+        id   = "imfell",
+        name = "IM Fell English",
+        path = "Interface\\AddOns\\UIBiggins\\Fonts\\IMFellEnglish-Regular.ttf",
+    },
+    {
+        id   = "firacode",
+        name = "Fira Code",
+        path = "Interface\\AddOns\\UIBiggins\\Fonts\\FiraCode-Medium.ttf",
+    },
 }
 
 -- Registry lookup helpers

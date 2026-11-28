@@ -1,4 +1,4 @@
-# UI Biggins (v1.1.0)
+# UI Biggins (v1.4.0)
 
 A sleek, lightweight action bar and interface visual enhancer for *World of Warcraft: Midnight* (Patch 12.1+) and *The War Within*.
 
@@ -21,15 +21,25 @@ Part of the **Biggins Suite**, **UI Biggins** modernizes your default action but
 * **Concealed Chamfers:** Borders cleanly sit on the outside of the bar at frame level `+2`, covering raw 90-degree square corners with 45-degree metallic corner bevels.
 * **Adjustable Background Opacity:** Features a 1% step slider (0% - 100%, default 25%) with real-time live preview matching LazySpeed and Perf Biggins dark telemetry tracks over solid slate backing.
 
-### 3. Smart Macro Name Hiding
+### 3. Gold-Framed Chat Input Box
+* **Metallic Frame Removal:** Strips the stock bulky silver borders and metallic textures from all chat edit boxes (`ChatFrame1EditBox` through `ChatFrame10EditBox` and temporary windows).
+* **Signature Suite Styling:** Wraps the active chat input in the Biggins Suite metallic gold border and dark slate backdrop, perfectly matching the geometry, thickness, and color of companion status bars (LazySpeed, Perf Biggins, TellMeWhen).
+* **Zero Combat Overhead:** Smooth, lightweight styling with instant live toggling.
+
+### 4. Global Typography & Modern Font Replacement
+* **Zero-Allocation Font Engine:** Replaces standard Blizzard UI fonts across core interface elements, system labels, numeric cooldown counts, tooltips, quests, chat, and nameplates without layout distortion.
+* **Preserves Native Hierarchy:** Retains native font sizes, outlines, and shadow offsets for crisp rendering at any UI scale.
+* **Curated Open-Source Typefaces:** Includes IM Fell English, Fira Code, Roboto, Fira Sans, Oxanium, Share Tech, or Blizzard Default (completely disables font replacement).
+
+### 5. Smart Macro Name Hiding
 * **Clutter-Free Gameplay:** Macro name text labels are completely hidden during normal gameplay for a clean, minimalist HUD.
 * **Instant Drag Reveal:** Automatically reveals macro labels the instant you pick up an ability, macro, or item (`ACTIONBAR_SHOWGRID` / cursor pickup) so you always know where you are placing macros.
 
-### 4. Smart Keybind Text Hiding
+### 6. Smart Keybind Text Hiding
 * **Clean Action Slots:** Hotkey labels are hidden during normal play.
 * **Dynamic Binding Assist:** Automatically reveals keybinding text whenever you drag spells or reorganize buttons, giving you immediate layout awareness.
 
-### 5. 100% Non-Invasive Architecture
+### 7. 100% Non-Invasive Architecture
 * Does not alter Edit Mode, unit frames, nameplates, chat, CVars, or keybindings.
 * Buff and debuff frames remain 100% untouched to preserve stock Blizzard dispel type color indicators (Magic blue, Curse purple, Poison green, Disease brown, Physical red).
 
@@ -39,16 +49,17 @@ Part of the **Biggins Suite**, **UI Biggins** modernizes your default action but
 
 UI Biggins integrates directly into the official game menu (`Escape -> Options -> AddOns -> Biggins Suite -> UI` or `/uibiggins`):
 
-| Setting                        | Type     | Description                                                                                                              |
-| ------------------------------ | -------- | ------------------------------------------------------------------------------------------------------------------------ |
-| **Flatten Action Bar Buttons** | Checkbox | Strips bulky metallic frames on action bars and standalone buttons (including Knowledge Biggins). *(Requires UI Reload)* |
-| **Hide Macro Names**           | Checkbox | Hides macro text labels; automatically reveals them while dragging abilities. *(Live)*                                   |
-| **Hide Keybind Labels**        | Checkbox | Hides hotkey labels; automatically reveals them while dragging abilities. *(Live)*                                       |
-| **TellMeWhen**                 | Header   | Dedicated section grouping TellMeWhen visual enhancements.                                                               |
-| **Skin Icons & Bars**          | Checkbox | Applies 45-degree squircle masks to TMW icons and signature gold tooltip borders to status bars. *(Requires UI Reload)*  |
-| **Bar Background Opacity**     | Slider   | Adjusts TellMeWhen status bar background opacity (0% - 100%, default 25%). *(Live)*                                      |
-| **Defaults**                   | Button   | Restores all UI Biggins settings back to default.                                                                        |
-| **Reload UI**                  | Button   | Dedicated button to immediately reload your interface and apply pending skin changes.                                    |
+| Setting                        | Type     | Description                                                                                                                          |
+| ------------------------------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| **Flatten Action Bar Buttons** | Checkbox | Strips bulky metallic frames on action bars and standalone buttons (including Knowledge Biggins). *(Requires UI Reload)*             |
+| **Hide Macro Names**           | Checkbox | Hides macro text labels; automatically reveals them while dragging abilities. *(Live)*                                               |
+| **Hide Keybind Labels**        | Checkbox | Hides hotkey labels; automatically reveals them while dragging abilities. *(Live)*                                                   |
+| **Typography & Fonts**         | Dropdown | Selects global UI font: Blizzard Default, Roboto, Fira Sans, Oxanium, Share Tech, IM Fell English, Fira Code. *(Requires UI Reload)* |
+| **TellMeWhen**                 | Header   | Dedicated section grouping TellMeWhen visual enhancements.                                                                           |
+| **Skin Icons & Bars**          | Checkbox | Applies 45-degree squircle masks to TMW icons and signature gold tooltip borders to status bars. *(Requires UI Reload)*              |
+| **Bar Background Opacity**     | Slider   | Adjusts TellMeWhen status bar background opacity (0% - 100%, default 25%). *(Live)*                                                  |
+| **Defaults**                   | Button   | Restores all UI Biggins settings back to default.                                                                                    |
+| **Reload UI**                  | Button   | Dedicated button to immediately reload your interface and apply pending skin changes.                                                |
 
 ---
 
@@ -56,11 +67,12 @@ UI Biggins integrates directly into the official game menu (`Escape -> Options -
 
 The settings panel and help can be accessed via `/uibiggins`:
 
-| Command                      | Action                                                                   |
-| ---------------------------- | ------------------------------------------------------------------------ |
-| `/uibiggins`                 | Opens the UI Biggins settings panel in the game menu                     |
-| `/uibiggins opacity <0-100>` | Sets TellMeWhen status bar background opacity (or shows current opacity) |
-| `/uibiggins ?`               | Displays available slash commands in chat                                |
+| Command                      | Action                                                                                |
+| ---------------------------- | ------------------------------------------------------------------------------------- |
+| `/uibiggins`                 | Opens the UI Biggins settings panel in the game menu                                  |
+| `/uibiggins font <choice>`   | Sets global UI font (default, roboto, firasans, oxanium, sharetech, imfell, firacode) |
+| `/uibiggins opacity <0-100>` | Sets TellMeWhen status bar background opacity (or shows current opacity)              |
+| `/uibiggins ?`               | Displays available slash commands in chat                                             |
 
 ---
 

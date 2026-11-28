@@ -1,5 +1,27 @@
 # UI Biggins Changelog
 
+## v1.4.0 (2026-11-28)
+
+### Chat Frame Customization & Biggins Suite Styling
+* **Gold-Framed Chat Input Box (`Modules/Chat.lua`):**
+  * Strips the default bulky metallic and silver border art from Blizzard's chat input edit box (`ChatFrame1EditBox` through `ChatFrame10EditBox` and temporary chat windows).
+  * Wraps the active chat edit box in the signature Biggins Suite gold border (`UI-Tooltip-Border`) with dark slate background (`WHITE8x8`), visually unifying the chat input with LazySpeed, Perf Biggins, and TellMeWhen status bars.
+  * Suppresses stock focus glow overlays while keeping channel text, header labels, prompts, and text cursor fully functional and legible.
+  * Built-in signature styling: cleanly applied by default as part of the core UI package without cluttering your settings menu.
+
+## v1.3.0 (2026-11-28)
+
+### Typography & Font Additions
+* **IM Fell English (`IMFellEnglish-Regular.ttf`):**
+  * Added Igino Marini's distinguished 17th-century Oxford revival typeface to the global typography selector.
+  * Perfect for classic fantasy aesthetics, story dialogue, immersive quest tracking, and ornate UI styling.
+* **Fira Code (`FiraCode-Medium.ttf`):**
+  * Added Nikita Prokopov's renowned monospaced programming typeface in medium weight.
+  * Delivers razor-sharp telemetry, numeric cooldown readability, and modern technical HUD presentation.
+* **Font Registry Expansion:**
+  * Updated font registry and slash command options (`/uibiggins font imfell`, `/uibiggins font firacode`).
+  * Updated `Fonts/LICENSE-FONTS.md` with upstream font licensing and attribution.
+
 ## v1.2.1 (2026-11-27)
 
 ### Settings & Usability

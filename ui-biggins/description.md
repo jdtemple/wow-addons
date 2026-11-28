@@ -21,15 +21,24 @@ Part of the **Biggins Suite**, it modernizes your default action buttons and com
 * **Concealed Chamfers:** Borders cleanly sit on the outside of the bar at frame level `+2`, covering raw 90-degree square corners with 45-degree metallic corner bevels.
 * **Adjustable Background Opacity:** Features a 1% step slider (0% - 100%, default 25%) with real-time live preview matching LazySpeed and Perf Biggins dark telemetry tracks over solid slate backing.
 
-### 3. Smart Macro Name Hiding
+### 3. Gold-Framed Chat Input Box
+* **Metallic Frame Removal:** Strips the stock bulky silver borders and metallic textures from all chat edit boxes (`ChatFrame1EditBox` through `ChatFrame10EditBox` and temporary windows).
+* **Signature Suite Styling:** Wraps the active chat input in the Biggins Suite metallic gold border and dark slate backdrop, perfectly matching companion status bars (LazySpeed, Perf Biggins, TellMeWhen).
+
+### 4. Global Typography & Modern Font Replacement
+* **Zero-Allocation Font Engine:** Replaces standard Blizzard UI fonts across core interface elements, system labels, numeric cooldown counts, tooltips, quests, chat, and nameplates without layout distortion.
+* **Preserves Native Hierarchy:** Retains native font sizes, outlines, and shadow offsets for crisp rendering at any UI scale.
+* **Curated Open-Source Typefaces:** Includes IM Fell English, Fira Code, Roboto, Fira Sans, Oxanium, Share Tech, or Blizzard Default (completely disables font replacement).
+
+### 5. Smart Macro Name Hiding
 * **Clutter-Free Gameplay:** Macro name text labels are completely hidden during normal gameplay for a clean, minimalist HUD.
 * **Instant Drag Reveal:** Automatically reveals macro labels the instant you pick up an ability, macro, or item (`ACTIONBAR_SHOWGRID` / cursor pickup) so you always know where you are placing macros.
 
-### 4. Smart Keybind Text Hiding
+### 6. Smart Keybind Text Hiding
 * **Clean Action Slots:** Hotkey labels are hidden during normal play.
 * **Dynamic Binding Assist:** Automatically reveals keybinding text whenever you drag spells or reorganize buttons, giving you immediate layout awareness.
 
-### 5. 100% Non-Invasive Architecture
+### 7. 100% Non-Invasive Architecture
 * Does not alter Edit Mode, unit frames, nameplates, chat, CVars, or keybindings.
 * Buff and debuff frames remain 100% untouched to preserve stock Blizzard dispel type color indicators (Magic blue, Curse purple, Poison green, Disease brown, Physical red).
 
@@ -41,6 +50,7 @@ Configure your preferences via the native Blizzard Settings panel (**Game Menu -
 
 ```
 /uibiggins
+/uibiggins font imfell
 /uibiggins opacity 25
 /uibiggins ?
 ```
@@ -49,8 +59,9 @@ Configure your preferences via the native Blizzard Settings panel (**Game Menu -
 1. **Flatten Action Bar Buttons:** Strips bulky metallic frames on action bars and standalone buttons (including Knowledge Biggins). *(Requires UI Reload)*
 2. **Hide Macro Names:** Hides macro text labels; automatically reveals them while dragging abilities. *(Live)*
 3. **Hide Keybind Labels:** Hides hotkey labels; automatically reveals them while dragging abilities. *(Live)*
-4. **TellMeWhen:**
+4. **Typography & Fonts:** Selects global UI font: Blizzard Default, Roboto, Fira Sans, Oxanium, Share Tech, IM Fell English, Fira Code. *(Requires UI Reload)*
+5. **TellMeWhen:**
    * **Skin Icons & Bars:** Applies 45-degree squircle masks to TMW icons and signature gold tooltip borders to status bars. *(Requires UI Reload)*
    * **Bar Background Opacity:** Adjusts TellMeWhen status bar background opacity (0% - 100%, default 25%). *(Live)*
-5. **Defaults:** Restores all settings back to default.
-6. **Reload UI:** Dedicated button to immediately reload your interface and apply pending skin changes.
+6. **Defaults:** Restores all settings back to default.
+7. **Reload UI:** Dedicated button to immediately reload your interface and apply pending skin changes.

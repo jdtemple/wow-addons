@@ -1,5 +1,5 @@
 --[[ ==============================================================================
-    UI Biggins v1.2.1
+    UI Biggins v1.4.0
     ------------------------------------------------------------------------------
     Author: Biggins (US-Whisperwind)
     Compatibility: World of Warcraft: Midnight (Patch 12.1.7 / 12.1+) & The War Within
@@ -27,7 +27,7 @@
 
 local addonName, addon = ...
 _G["UIBiggins"] = addon
-addon.version = "1.2.1"
+addon.version = "1.4.0"
 
 -- Cache upvalues
 local _G = _G
@@ -80,6 +80,9 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1)
             if addon.Fonts then
                 addon.Fonts:Initialize()
             end
+            if addon.Chat then
+                addon.Chat:Initialize()
+            end
         elseif arg1 == "TellMeWhen" then
             if addon.TellMeWhen then
                 addon.TellMeWhen:Initialize()
@@ -104,6 +107,9 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1)
         end
         if addon.TellMeWhen then
             addon.TellMeWhen:Initialize()
+        end
+        if addon.Chat then
+            addon.Chat:Initialize()
         end
         addon:CreateSettingsPanel()
     elseif event == "PLAYER_ENTERING_WORLD" then
@@ -135,7 +141,7 @@ SlashCmdList["UIBIGGINS"] = function(msg)
     if cmd == "?" or cmd == "help" then
         print("|cFFFFD100UI Biggins|r v" .. addon.version .. " commands:")
         print("  |cFFFFD100/uibiggins|r - Open settings panel")
-        print("  |cFFFFD100/uibiggins font <default|roboto|firasans|oxanium|sharetech>|r - Set global UI typography")
+        print("  |cFFFFD100/uibiggins font <default|roboto|firasans|oxanium|sharetech|imfell|firacode>|r - Set global UI typography")
         print("  |cFFFFD100/uibiggins opacity <0-100>|r - Set TellMeWhen status bar background opacity")
         print("  |cFFFFD100/uibiggins ?|r or |cFFFFD100/uibiggins help|r - Show available commands")
         return
