@@ -1,5 +1,18 @@
 # UI Biggins Changelog
 
+## v1.4.2 (2026-11-29)
+
+### Typography & Encounter Warning Fixes
+* **Boss Warnings & Encounter Alerts (`Modules/Fonts.lua`):**
+  * Added Blizzard's modern encounter warning Slug font objects to the typography replacement engine:
+    * `SystemFont_Outline_Slug_Huge2` (Critical / High severity boss warnings)
+    * `SystemFont_Huge1_Outline_Slug` (Medium severity boss warnings)
+    * `SystemFont_Outline_Slug_Large2` (Minor / Low severity boss warnings)
+  * Added classic and raid alert font objects:
+    * `RaidWarningFont`, `RaidBossEmoteFont`, `BossBannerTitleFont`, `BossBannerSubtitleFont`, `BossEmoteNormalHuge`, `GameFontNormalHuge2`, `GameFontNormalHugeOutline`, and `GameFontNormalHuge2Outline`.
+  * Added direct font string refreshing for modern encounter alert frames (`CriticalEncounterWarnings`, `MediumEncounterWarnings`, `MinorEncounterWarnings`) and legacy raid notice message slots (`RaidWarningFrame`, `RaidBossEmoteFrame`).
+  * Resolves the issue where encounter alerts and boss warnings during raid and dungeon encounters (as well as Edit Mode previews) were not receiving the chosen typeface.
+
 ## v1.4.1 (2026-11-28)
 
 ### Typography & 3D World Name Fixes

@@ -302,6 +302,19 @@ Fonts.targetFonts = {
     "SystemFont_World",
     "SystemFont_World_ThickOutline",
     "CommentatorTeamNameFont",
+
+    -- Boss Warnings & Encounter Alerts (Modern EncounterWarnings & Classic RaidNotice)
+    "SystemFont_Outline_Slug_Huge2",   -- Critical Boss Warning (High)
+    "SystemFont_Huge1_Outline_Slug",    -- Medium Boss Warning
+    "SystemFont_Outline_Slug_Large2",   -- Minor Boss Warning (Low)
+    "RaidWarningFont",
+    "RaidBossEmoteFont",
+    "BossBannerTitleFont",
+    "BossBannerSubtitleFont",
+    "BossEmoteNormalHuge",
+    "GameFontNormalHuge2",
+    "GameFontNormalHugeOutline",
+    "GameFontNormalHuge2Outline",
 }
 
 -- ==============================================================================
@@ -357,6 +370,41 @@ function Fonts:ApplyFont(fontId)
         if bar and bar.text and bar.text.SetFont then
             local _, size, flags = bar.text:GetFont()
             pcall(bar.text.SetFont, bar.text, targetPath, size or 12, flags or "OUTLINE")
+        end
+    end
+
+    -- Refresh Modern Encounter Warnings frames (Critical, Medium, Minor) if instantiated
+    local warningFrames = {
+        _G.CriticalEncounterWarnings,
+        _G.MediumEncounterWarnings,
+        _G.MinorEncounterWarnings,
+    }
+    for _, frame in ipairs(warningFrames) do
+        if frame and frame.View and frame.View.Text and frame.View.Text.SetFont then
+            local _, size, flags = frame.View.Text:GetFont()
+            if size then
+                pcall(frame.View.Text.SetFont, frame.View.Text, targetPath, size, flags or "")
+            end
+        end
+    end
+
+    -- Refresh legacy RaidWarningFrame and RaidBossEmoteFrame message slots
+    if _G.RaidWarningFrame then
+        for i = 1, 2 do
+            local slot = _G.RaidWarningFrame["slot" .. i]
+            if slot and slot.SetFont then
+                local _, size, flags = slot:GetFont()
+                if size then pcall(slot.SetFont, slot, targetPath, size, flags or "") end
+            end
+        end
+    end
+    if _G.RaidBossEmoteFrame then
+        for i = 1, 2 do
+            local slot = _G.RaidBossEmoteFrame["slot" .. i]
+            if slot and slot.SetFont then
+                local _, size, flags = slot:GetFont()
+                if size then pcall(slot.SetFont, slot, targetPath, size, flags or "") end
+            end
         end
     end
 
