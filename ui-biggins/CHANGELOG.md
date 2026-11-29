@@ -1,5 +1,17 @@
 # UI Biggins Changelog
 
+## v1.4.1 (2026-11-28)
+
+### Typography & 3D World Name Fixes
+* **3D World Space Overhead Names (`Modules/Fonts.lua`):**
+  * Added missing Blizzard world-space font objects `SystemFont_World` and `SystemFont_World_ThickOutline` to the typography replacement registry.
+  * Added `SystemFont_NamePlate_Outlined` and `SystemFont_NamePlateLevel` to complete full coverage across all Blizzard nameplate variants.
+  * Added `_G.UNIT_NAME_FONT_ROMAN` alongside `_G.UNIT_NAME_FONT` so the modern engine Roman font definitions update in lockstep.
+  * Resolves the issue where non-nameplate floating 3D world overhead names (such as Jeeves, minions, pets, NPCs, and friendly players without nameplate healthbars) were not receiving selected font updates or were remaining stuck on previously active monospace fonts (Fira Code).
+  * Expanded system font registry coverage to include tooltip text, combat text, and specialized outline variants.
+* **Clear User Notifications (`Core/Options.lua`, `UIBiggins.lua`):**
+  * Updated typography settings description and reload status notices to explicitly inform users that while 2D interface text updates with `/reload`, 3D world overhead names require a character relog due to Blizzard's C++ graphics pipeline caching.
+
 ## v1.4.0 (2026-11-28)
 
 ### Chat Frame Customization & Biggins Suite Styling

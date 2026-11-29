@@ -117,6 +117,26 @@ Fonts.targetFonts = {
     "SystemFont_OutlineThick_Huge2",
     "SystemFont_OutlineThick_Huge4",
     "SystemFont_OutlineThick_WTF",
+    "SystemFont_Huge4",
+    "SystemFont_Large2",
+    "SystemFont_Outline_Med2",
+    "SystemFont_Outline_WTF2",
+    "SystemFont_Shadow_Huge1_Outline",
+    "SystemFont_Shadow_Huge2_Outline",
+    "SystemFont_Shadow_Huge4_Outline",
+    "SystemFont_Shadow_Large2_Outline",
+    "SystemFont_Shadow_Med2_Outline",
+    "SystemFont_Shadow_Med3_Outline",
+    "SystemFont_Shadow_Outline_Large",
+    "SystemFont_Shadow_Outline_Small",
+    "SystemFont_Shadow_Small2_Outline",
+    "SystemFont_Shadow_Small_Outline",
+    "SystemFont_WTF2",
+    "SystemFont16_Shadow_ThickOutline",
+    "SystemFont18_Shadow_ThickOutline",
+    "SystemFont22_Outline",
+    "SystemFont22_Shadow_Outline",
+    "SystemFont22_Shadow_ThickOutline",
 
     -- Standard Game Fonts
     "GameFontNormal",
@@ -194,10 +214,17 @@ Fonts.targetFonts = {
 
     -- Tooltips & Status Bars
     "GameTooltipHeader",
+    "GameTooltipHeaderText",
+    "GameTooltipText",
+    "GameTooltipTextSmall",
     "Tooltip_Med",
     "Tooltip_Small",
     "TextStatusBarText",
     "TextStatusBarTextLarge",
+
+    -- Combat & Floating Text
+    "CombatTextFont",
+    "CombatTextFontOutline",
 
     -- Objective Tracker & Quest Watcher
     "ObjectiveFont",
@@ -264,12 +291,17 @@ Fonts.targetFonts = {
     "FriendsFont_Large",
     "FriendsFont_UserText",
 
-    -- Nameplates
+    -- Nameplates & 3D World Overhead Names
     "SystemFont_NamePlate",
     "SystemFont_NamePlateFixed",
+    "SystemFont_NamePlate_Outlined",
+    "SystemFont_NamePlateLevel",
     "SystemFont_LargeNamePlate",
     "SystemFont_LargeNamePlateFixed",
     "SystemFont_NamePlateCastBar",
+    "SystemFont_World",
+    "SystemFont_World_ThickOutline",
+    "CommentatorTeamNameFont",
 }
 
 -- ==============================================================================
@@ -290,17 +322,20 @@ function Fonts:ApplyFont(fontId)
     for _, fontName in ipairs(self.targetFonts) do
         local obj = _G[fontName]
         if obj and type(obj) == "table" and obj.GetFont and obj.SetFont then
-            local _, size, flags = obj:GetFont()
-            if size then
+            local ok, _, size, flags = pcall(obj.GetFont, obj)
+            if ok and size and size > 0 then
                 pcall(obj.SetFont, obj, targetPath, size, flags or "")
+            elseif ok then
+                pcall(obj.SetFont, obj, targetPath, 12, flags or "")
             end
         end
     end
 
     -- Update Blizzard engine string globals
-    _G.STANDARD_TEXT_FONT = targetPath
-    _G.UNIT_NAME_FONT     = targetPath
-    _G.NAMEPLATE_FONT     = targetPath
+    _G.STANDARD_TEXT_FONT   = targetPath
+    _G.UNIT_NAME_FONT       = targetPath
+    _G.UNIT_NAME_FONT_ROMAN = targetPath
+    _G.NAMEPLATE_FONT       = targetPath
 
     -- Refresh ObjectiveTracker if already instantiated
     if _G.ObjectiveTrackerFrame and _G.ObjectiveTrackerFrame.Update then

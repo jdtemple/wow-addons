@@ -184,7 +184,10 @@ function addon:CreateSettingsPanel()
         local changedBars = (initialBars ~= nil and UIBigginsDB.flattenActionBars ~= initialBars)
         local changedTMW  = (initialTMW ~= nil and UIBigginsDB.skinTellMeWhen ~= initialTMW)
         local changedFont = (initialFont ~= nil and UIBigginsDB.fontChoice ~= initialFont)
-        if changedBars or changedTMW or changedFont then
+        if changedFont then
+            reloadNotice:SetText("|cFFFF8000Requires UI Reload for interface text (or Relog for 3D world names).|r")
+            reloadNotice:Show()
+        elseif changedBars or changedTMW then
             reloadNotice:SetText("|cFFFF8000Requires UI Reload to take full effect.|r")
             reloadNotice:Show()
         else
@@ -230,7 +233,7 @@ function addon:CreateSettingsPanel()
 
     local fontDesc = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
     fontDesc:SetPoint("TOPLEFT", fontHeader, "BOTTOMLEFT", 0, -4)
-    fontDesc:SetText("Select an in-game typeface or choose Blizzard Default to disable replacement. Requires a UI reload.")
+    fontDesc:SetText("Select an in-game typeface or choose Blizzard Default. 2D interface updates with /reload; 3D world overhead names require a relog.")
 
     -- Dedicated, immutable font objects for the dropdown menu & button preview
     local menuFontObjects = {}

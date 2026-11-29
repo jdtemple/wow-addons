@@ -1,5 +1,5 @@
 --[[ ==============================================================================
-    UI Biggins v1.4.0
+    UI Biggins v1.4.1
     ------------------------------------------------------------------------------
     Author: Biggins (US-Whisperwind)
     Compatibility: World of Warcraft: Midnight (Patch 12.1.7 / 12.1+) & The War Within
@@ -27,7 +27,7 @@
 
 local addonName, addon = ...
 _G["UIBiggins"] = addon
-addon.version = "1.4.0"
+addon.version = "1.4.1"
 
 -- Cache upvalues
 local _G = _G
@@ -169,9 +169,9 @@ SlashCmdList["UIBIGGINS"] = function(msg)
                 addon.settingsPanel.fontDropdown:SetDefaultText(targetInfo.name)
             end
             if choice == "default" then
-                print("|cFFFFD100UI Biggins:|r Font replacement |cFFFFD100disabled|r (Blizzard Default). Type |cFFFFD100/reload|r to restore stock fonts.")
+                print("|cFFFFD100UI Biggins:|r Font replacement |cFFFFD100disabled|r (Blizzard Default). Type |cFFFFD100/reload|r to restore stock fonts (or relog for 3D world names).")
             else
-                print("|cFFFFD100UI Biggins:|r Global UI font set to |cFFFFD100" .. targetInfo.name .. "|r. (A UI reload is recommended for complete redraw).")
+                print("|cFFFFD100UI Biggins:|r Global UI font set to |cFFFFD100" .. targetInfo.name .. "|r. (Type |cFFFFD100/reload|r for interface text; character relog required for 3D world names).")
             end
         else
             local list = {}
