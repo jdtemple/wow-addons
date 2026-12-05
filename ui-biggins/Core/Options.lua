@@ -162,7 +162,7 @@ function addon:CreateSettingsPanel()
             valueText:SetText(tostring(newVal) .. suffix)
             if key == "tmwBarOpacity" and addon.TellMeWhen and addon.TellMeWhen.UpdateBarOpacity then
                 addon.TellMeWhen:UpdateBarOpacity()
-            elseif key == "nixieClockScale" and addon.NixieClock and addon.NixieClock.UpdateScale then
+            elseif (key == "nixieClockScale" or key == "odometerScale") and addon.NixieClock and addon.NixieClock.UpdateScale then
                 addon.NixieClock:UpdateScale()
             end
         end)
@@ -434,20 +434,59 @@ function addon:CreateSettingsPanel()
     panel.sliderTMWOpacity = sliderTMWOpacity
     UpdateTMWControlsState()
 
-    -- Nixie Tube Clock Controls (Right Column)
+    -- Nixie Tube Clock & Time Played Odometer Controls (Right Column)
     local cbNixie
+    local cbLockClock
+    local cbNixieOverlay
     local sliderNixieScale
     local btnNixieReset
+    local cbStandaloneOdo
+    local cbAttachOdo
+    local cbLockOdo
+    local sliderOdoScale
+    local btnOdoReset
 
     local function UpdateNixieControlsState()
-        local enabled = UIBigginsDB and UIBigginsDB.enableNixieClock
+        local clockOn  = UIBigginsDB and UIBigginsDB.enableNixieClock
+        local odoOn    = UIBigginsDB and UIBigginsDB.enableStandaloneOdometer
+        local attached = clockOn and odoOn and (UIBigginsDB and UIBigginsDB.attachOdometerToClock)
+
+        if cbLockClock then
+            cbLockClock:SetEnabled(clockOn)
+            cbLockClock:SetAlpha(clockOn and 1.0 or 0.4)
+        end
+        if cbNixieOverlay then
+            local overlayAvail = clockOn and (not attached)
+            cbNixieOverlay:SetEnabled(overlayAvail)
+            cbNixieOverlay:SetAlpha(overlayAvail and 1.0 or 0.4)
+        end
         if sliderNixieScale then
-            sliderNixieScale:SetEnabled(enabled)
-            sliderNixieScale:SetAlpha(enabled and 1.0 or 0.4)
+            sliderNixieScale:SetEnabled(clockOn)
+            sliderNixieScale:SetAlpha(clockOn and 1.0 or 0.4)
         end
         if btnNixieReset then
-            btnNixieReset:SetEnabled(enabled)
-            btnNixieReset:SetAlpha(enabled and 1.0 or 0.4)
+            btnNixieReset:SetEnabled(clockOn)
+            btnNixieReset:SetAlpha(clockOn and 1.0 or 0.4)
+        end
+        if cbAttachOdo then
+            local attachAvail = clockOn and odoOn
+            cbAttachOdo:SetEnabled(attachAvail)
+            cbAttachOdo:SetAlpha(attachAvail and 1.0 or 0.4)
+        end
+        if cbLockOdo then
+            local lockOdoAvail = odoOn and (not attached)
+            cbLockOdo:SetEnabled(lockOdoAvail)
+            cbLockOdo:SetAlpha(lockOdoAvail and 1.0 or 0.4)
+        end
+        if sliderOdoScale then
+            local scaleAvail = odoOn and (not attached)
+            sliderOdoScale:SetEnabled(scaleAvail)
+            sliderOdoScale:SetAlpha(scaleAvail and 1.0 or 0.4)
+        end
+        if btnOdoReset then
+            local resetAvail = odoOn and (not attached)
+            btnOdoReset:SetEnabled(resetAvail)
+            btnOdoReset:SetAlpha(resetAvail and 1.0 or 0.4)
         end
     end
 
@@ -455,11 +494,27 @@ function addon:CreateSettingsPanel()
         "enableNixieClock",
         "Enable Nixie Tube Clock",
         "Displays a freely draggable 4-tube Nixie clock and hides the stock minimap clock (while keeping the zone label).",
-        "TOPLEFT", panel, "TOPLEFT", 355, -145,
+        "TOPLEFT", panel, "TOPLEFT", 355, -135,
         function()
             if addon.NixieClock then addon.NixieClock:ApplyState() end
             UpdateNixieControlsState()
-    panel.UpdateNixieControlsState = UpdateNixieControlsState
+        end
+    )
+
+    cbLockClock = CreateSettingCheckbox(
+        "lockNixieClock",
+        "Lock Clock Position",
+        "Prevents dragging the Nixie clock so clicking it won't nudge it out of place.",
+        "TOPLEFT", cbNixie, "BOTTOMLEFT", 16, -2
+    )
+
+    cbNixieOverlay = CreateSettingCheckbox(
+        "enableNixieOverlay",
+        "Show Time Played on Clock Base",
+        "Overlays an animated Time Played counter directly inside the dark-iron front panel of the Nixie clock base.",
+        "TOPLEFT", cbLockClock, "BOTTOMLEFT", 0, -2,
+        function()
+            if addon.NixieClock then addon.NixieClock:ApplyState() end
         end
     )
 
@@ -468,19 +523,68 @@ function addon:CreateSettingsPanel()
         "Nixie Clock Scale",
         "Adjust the size of the Nixie Tube Clock (60% - 160%). Default is 100%.",
         60, 160, 5,
-        "TOPLEFT", cbNixie, "BOTTOMLEFT", 4, -22,
+        "TOPLEFT", cbNixieOverlay, "BOTTOMLEFT", -12, -18,
         "%"
     )
 
     btnNixieReset = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
-    btnNixieReset:SetSize(130, 22)
-    btnNixieReset:SetPoint("TOPLEFT", sliderNixieScale, "BOTTOMLEFT", -4, -18)
+    btnNixieReset:SetSize(175, 22)
+    btnNixieReset:SetPoint("TOPLEFT", sliderNixieScale, "BOTTOMLEFT", -4, -12)
     btnNixieReset:SetText("Reset Clock Position")
     btnNixieReset:SetScript("OnClick", function()
         if addon.NixieClock then
             addon.NixieClock:ResetPosition()
         end
     end)
+
+    cbStandaloneOdo = CreateSettingCheckbox(
+        "enableStandaloneOdometer",
+        "Standalone Time Played Odometer",
+        "Displays a separate, freely draggable brass-and-iron mechanical odometer showing total Time Played (DDDD:HH:MM:SS).",
+        "TOPLEFT", btnNixieReset, "BOTTOMLEFT", 0, -12,
+        function()
+            if addon.NixieClock then addon.NixieClock:ApplyState() end
+            UpdateNixieControlsState()
+        end
+    )
+
+    cbAttachOdo = CreateSettingCheckbox(
+        "attachOdometerToClock",
+        "Attach Odometer to Clock Base",
+        "Docks the 10-drum odometer directly onto the Nixie clock baseplate so they move and scale together as one unified unit.",
+        "TOPLEFT", cbStandaloneOdo, "BOTTOMLEFT", 16, -2,
+        function()
+            if addon.NixieClock then addon.NixieClock:ApplyState() end
+            UpdateNixieControlsState()
+        end
+    )
+
+    cbLockOdo = CreateSettingCheckbox(
+        "lockStandaloneOdometer",
+        "Lock Odometer Position",
+        "Prevents dragging the Standalone Time Played Odometer out of place.",
+        "TOPLEFT", cbAttachOdo, "BOTTOMLEFT", 0, -2
+    )
+
+    sliderOdoScale = CreateSettingSlider(
+        "odometerScale",
+        "Odometer Scale",
+        "Adjust the size of the Standalone Time Played Odometer (60% - 160%). Default is 100%.",
+        60, 160, 5,
+        "TOPLEFT", cbLockOdo, "BOTTOMLEFT", -12, -18,
+        "%"
+    )
+
+    btnOdoReset = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
+    btnOdoReset:SetSize(175, 22)
+    btnOdoReset:SetPoint("TOPLEFT", sliderOdoScale, "BOTTOMLEFT", -4, -12)
+    btnOdoReset:SetText("Reset Odometer Position")
+    btnOdoReset:SetScript("OnClick", function()
+        if addon.NixieClock then
+            addon.NixieClock:ResetOdometerPosition()
+        end
+    end)
+
     UpdateNixieControlsState()
     panel.UpdateNixieControlsState = UpdateNixieControlsState
 

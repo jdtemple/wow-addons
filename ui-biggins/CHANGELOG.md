@@ -1,14 +1,28 @@
 # UI Biggins Changelog
 
+## v1.6.0 (2026-12-05)
+
+### Time Played Odometer & Nixie Clock Polish
+* **Time Played Odometer (`Modules/NixieClock.lua`, `Media/nixie_odometer_base.tga`):**
+  * Added an animated mechanical Time Played counter (`DDDD:HH:MM:SS`) with smooth rolling drum wheels synced silently on login without chat spam.
+  * Added two display modes (use either, both, or neither):
+    * **Clock Base Overlay:** Animated Time Played counter overlaid inside a dark recessed strip on the Nixie clock baseplate.
+    * **Standalone Time Played Odometer:** Separate, freely draggable and independently scalable riveted brass-and-iron 10-drum mechanical odometer.
+* **Docking, Locking & Tube Refinement (`Modules/NixieClock.lua`, `Media/nixie_chassis.tga`, `Core/Options.lua`):**
+  * Shortened the Nixie glass tubes in `nixie_chassis.tga` to eliminate wasted vertical space above the digits.
+  * Added **Attach Odometer to Clock Base** so the 10-drum odometer docks seamlessly onto the Nixie clock baseplate, moves and scales with it as one unit, and clamps cleanly to the bottom edge of the screen.
+  * Added **Lock Clock Position** and **Lock Odometer Position** checkboxes, plus wider Reset Position buttons.
+  * Added Time Played to the hover tooltip.
+
 ## v1.5.0 (2026-12-04)
 
 ### Nixie Tube Clock
 * **New Module (`Modules/NixieClock.lua`, `Media/nixie_chassis.tga`, `Media/nixie_digits.tga`):**
   * Added a freely draggable 4-tube Nixie Tube clock with custom brass/dark-iron housing and glowing wire-filament digit textures (`0`-`9` and pulsing `:`).
   * Automatically hides only Blizzard's stock minimap clock (`TimeManagerClockButton`) when enabled, leaving the minimap zone label (`The Bazaar`, etc.) untouched.
-  * Supports 12h/24h and Server/Local time matching Blizzard's Time Manager settings, Left-Click to toggle Time Manager, and hover tooltip showing both Server and Local time.
+  * Supports 12h/24h and Server/Local time matching Blizzard's Time Manager settings, Left-Click to toggle Time Manager, and hover tooltip showing Server and Local time.
 * **Options (`Core/Options.lua`):**
-  * Added **Enable Nixie Tube Clock** toggle, **Nixie Clock Scale** slider (60%-160%), and **Reset Clock Position** button.
+  * Added **Enable Nixie Tube Clock**, **Nixie Clock Scale** slider (60%-160%), and **Reset Clock Position** button.
 
 ## v1.4.2 (2026-11-29)
 

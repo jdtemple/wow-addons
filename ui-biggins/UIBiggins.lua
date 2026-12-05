@@ -27,7 +27,7 @@
 
 local addonName, addon = ...
 _G["UIBiggins"] = addon
-addon.version = "1.5.0"
+addon.version = "1.6.0"
 
 -- Cache upvalues
 local _G = _G
@@ -45,9 +45,16 @@ addon.DB_DEFAULTS = {
     hideMacroText     = true,
     hideKeybindText   = true,
     fontChoice        = "default",
-    enableNixieClock  = true,
-    nixieClockScale   = 100,
-    nixieClockPos     = nil,
+    enableNixieClock         = true,
+    lockNixieClock           = false,
+    enableNixieOverlay       = false,
+    nixieClockScale          = 100,
+    nixieClockPos            = nil,
+    enableStandaloneOdometer = true,
+    lockStandaloneOdometer   = false,
+    attachOdometerToClock    = false,
+    odometerScale            = 100,
+    odometerPos              = nil,
 }
 
 -- ==============================================================================

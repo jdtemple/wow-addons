@@ -38,11 +38,14 @@ Part of the **Biggins Suite**, it modernizes your default action buttons and com
 * **Clean Action Slots:** Hotkey labels are hidden during normal play.
 * **Dynamic Binding Assist:** Automatically reveals keybinding text whenever you drag spells or reorganize buttons, giving you immediate layout awareness.
 
-### 7. Nixie Tube Clock
+### 7. Nixie Tube Clock & /played Odometer
 * **Custom Brass & Dark-Iron Housing:** Replaces the stock minimap clock with a freely draggable 4-tube Nixie clock featuring real glowing wire-filament digit textures (`0`-`9` and a pulsing center neon colon bulb).
+* **Two `/played` Odometer Modes (Use Either, Both, or Neither):**
+  * **Clock Base Overlay:** Displays an animated `/played` counter directly inside the dark-iron front panel of the Nixie clock base.
+  * **Standalone `/played` Odometer:** A separate, freely draggable and independently scalable riveted brass-and-iron 10-drum mechanical odometer (`DDDD:HH:MM:SS`) synced silently on login without chat spam.
 * **Zone Label Preserved:** Automatically hides only Blizzard's stock minimap clock (`TimeManagerClockButton`) when enabled, leaving your minimap zone text untouched.
-* **Time Manager Sync:** Mirrors your Blizzard Time Manager settings (Server/Local Time and 12h/24h mode), opens the Time Manager on Left-Click, and displays both Server and Local time in the hover tooltip.
-* **Adjustable Scale & Position:** Freely draggable anywhere on screen with saved position, a 60%-160% scale slider, and a one-click Reset Clock Position button.
+* **Time Manager Sync:** Mirrors your Blizzard Time Manager settings (Server/Local Time and 12h/24h mode), opens the Time Manager on Left-Click, and displays Server Time, Local Time, and Time Played in the hover tooltip.
+* **Independent Scale & Position:** Separate scale sliders (`60%`-`160%`) and reset position buttons for both the Nixie Clock and Standalone Odometer.
 
 ### 8. 100% Non-Invasive Architecture
 * Does not alter Edit Mode, unit frames, nameplates, chat, CVars, or keybindings.
@@ -69,9 +72,16 @@ Configure your preferences via the native Blizzard Settings panel (**Game Menu -
 5. **TellMeWhen:**
    * **Skin Icons & Bars:** Applies 45-degree squircle masks to TMW icons and signature gold tooltip borders to status bars. *(Requires UI Reload)*
    * **Bar Background Opacity:** Adjusts TellMeWhen status bar background opacity (0% - 100%, default 25%).
-6. **Nixie Tube Clock:**
+6. **Nixie Tube Clock & Time Played Odometer:**
    * **Enable Nixie Tube Clock:** Toggles the draggable 4-tube Nixie clock and hides the stock minimap clock.
-   * **Nixie Clock Scale:** Adjusts the clock size (60% - 160%, default 100%).
-   * **Reset Clock Position:** Snaps the clock back to its default anchor below the minimap.
+   * **Lock Clock Position:** Prevents accidental dragging of the Nixie clock.
+   * **Show Time Played on Clock Base:** Overlays the animated Time Played counter onto the Nixie clock baseplate.
+   * **Nixie Clock Scale:** Adjusts the Nixie clock size (60% - 160%, default 100%).
+   * **Reset Clock Position:** Snaps the Nixie clock back to its default anchor below the minimap.
+   * **Standalone Time Played Odometer:** Toggles the independent, draggable 10-drum brass-and-iron Time Played odometer.
+   * **Attach Odometer to Clock Base:** Docks the 10-drum odometer directly onto the Nixie clock baseplate so they move and scale together as one unified unit.
+   * **Lock Odometer Position:** Prevents accidental dragging of the standalone odometer.
+   * **Odometer Scale:** Adjusts the standalone odometer size (60% - 160%, default 100%).
+   * **Reset Odometer Position:** Resets the standalone odometer position.
 7. **Defaults:** Restores all settings back to default.
 8. **Reload UI:** Dedicated button to immediately reload your interface and apply pending skin changes.
