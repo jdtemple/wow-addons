@@ -1,5 +1,11 @@
 # UI Biggins Changelog
 
+## v1.6.1 (2026-12-05)
+
+### Nixie Clock & Odometer Fixes
+* **Screen-Edge Clamping (`Modules/NixieClock.lua`):**
+  * Fixed horizontal drift when dragging the attached Nixie Clock + Odometer unit against the left or right screen edges (`standaloneFrame:SetClampedToScreen(not attached)`).
+
 ## v1.6.0 (2026-12-05)
 
 ### Time Played Odometer & Nixie Clock Polish

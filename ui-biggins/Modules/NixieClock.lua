@@ -407,6 +407,7 @@ function NixieClock:RestorePosition()
     if standaloneFrame then
         standaloneFrame:ClearAllPoints()
         local attached = UIBigginsDB and UIBigginsDB.enableNixieClock and UIBigginsDB.enableStandaloneOdometer and UIBigginsDB.attachOdometerToClock
+        standaloneFrame:SetClampedToScreen(not attached)
         if attached and clockFrame then
             local clockPct = (UIBigginsDB and UIBigginsDB.nixieClockScale) or addon.DB_DEFAULTS.nixieClockScale or 100
             local ch = BASE_H * (clockPct / 100)
