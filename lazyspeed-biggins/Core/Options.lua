@@ -97,6 +97,40 @@ function addon:UpdateOptionsUI()
             w:SetAlpha(isEnabled and 1.0 or 0.5)
         end
     end
+
+    -- Independent Distance Odometer Controls
+    local odoOn = LazySpeedBigginsDB.enableOdometer ~= false
+    if uiWidgets.cbOdometer      then uiWidgets.cbOdometer:SetChecked(odoOn) end
+    if uiWidgets.cbOdometerLock  then uiWidgets.cbOdometerLock:SetChecked(LazySpeedBigginsDB.odometerLock or false) end
+
+    local odoTheme = LazySpeedBigginsDB.odometerTheme or addon.DB_DEFAULTS.odometerTheme
+    if uiWidgets.rbOdoBiggins  then uiWidgets.rbOdoBiggins:SetChecked(odoTheme ~= "blizzard") end
+    if uiWidgets.rbOdoBlizzard then uiWidgets.rbOdoBlizzard:SetChecked(odoTheme == "blizzard") end
+
+    local odoUnit = LazySpeedBigginsDB.odometerUnit or addon.DB_DEFAULTS.odometerUnit
+    if uiWidgets.rbOdoMI then uiWidgets.rbOdoMI:SetChecked(odoUnit == "mi") end
+    if uiWidgets.rbOdoYD then uiWidgets.rbOdoYD:SetChecked(odoUnit == "yd") end
+    if uiWidgets.rbOdoKM then uiWidgets.rbOdoKM:SetChecked(odoUnit == "km") end
+
+    if uiWidgets.sliderOdoScale then
+        local sVal = LazySpeedBigginsDB.odometerScale or addon.DB_DEFAULTS.odometerScale
+        uiWidgets.sliderOdoScale:SetValue(sVal)
+        if uiWidgets.sliderOdoScale.valueText then
+            uiWidgets.sliderOdoScale.valueText:SetText(tostring(sVal) .. "%")
+        end
+    end
+
+    local odoChildren = {
+        uiWidgets.cbOdometerLock, uiWidgets.odoStyleHeader, uiWidgets.rbOdoBiggins, uiWidgets.rbOdoBlizzard,
+        uiWidgets.odoUnitHeader, uiWidgets.rbOdoMI, uiWidgets.rbOdoKM, uiWidgets.rbOdoYD,
+        uiWidgets.sliderOdoScale, uiWidgets.btnResetOdoPos
+    }
+    for _, w in ipairs(odoChildren) do
+        if w then
+            if w.SetEnabled then w:SetEnabled(odoOn) end
+            w:SetAlpha(odoOn and 1.0 or 0.5)
+        end
+    end
 end
 
 function addon:ResetAllToDefaults()
@@ -106,6 +140,9 @@ function addon:ResetAllToDefaults()
     end
     addon:RestorePosition()
     addon:UpdateLayout()
+    if addon.Odometer and addon.Odometer.ApplyState then
+        addon.Odometer:ApplyState()
+    end
     addon:UpdateOptionsUI()
     addon.lastSpeed = -1
     addon:ResetDisplay()
@@ -113,10 +150,18 @@ function addon:ResetAllToDefaults()
 end
 
 function addon:InitializeBlizzardSettings()
-    local panel = CreateFrame("Frame", "LazySpeedBigginsOptionsPanel", UIParent)
-    panel.name = "LazySpeed Biggins"
-    uiWidgets.panel = panel
-    addon.optionsPanel = panel
+    local outerPanel = CreateFrame("Frame", "LazySpeedBigginsOptionsPanel", UIParent)
+    outerPanel.name = "LazySpeed Biggins"
+    uiWidgets.panel = outerPanel
+    addon.optionsPanel = outerPanel
+
+    local scrollFrame = CreateFrame("ScrollFrame", "LazySpeedBigginsOptionsScrollFrame", outerPanel, "UIPanelScrollFrameTemplate")
+    scrollFrame:SetPoint("TOPLEFT", outerPanel, "TOPLEFT", 0, -4)
+    scrollFrame:SetPoint("BOTTOMRIGHT", outerPanel, "BOTTOMRIGHT", -24, 4)
+
+    local panel = CreateFrame("Frame", nil, scrollFrame)
+    panel:SetSize(610, 680)
+    scrollFrame:SetScrollChild(panel)
 
     -- Title (Blizzard Gold)
     local title = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
@@ -218,6 +263,138 @@ function addon:InitializeBlizzardSettings()
     end)
     uiWidgets.cbLocked = cbLocked
 
+    -- Helper to create and bind sliders
+    local function CreateSettingSlider(key, label, tooltip, minVal, maxVal, step, anchorPoint, relativeTo, relPoint, x, y, unitSuffix)
+        local slider = CreateFrame("Slider", nil, panel, "OptionsSliderTemplate")
+        slider:SetPoint(anchorPoint, relativeTo, relPoint, x, y)
+        slider:SetSize(220, 16)
+        slider:SetMinMaxValues(minVal, maxVal)
+        slider:SetValueStep(step)
+        slider:SetObeyStepOnDrag(true)
+
+        local suffix = unitSuffix or " px"
+        local val = (LazySpeedBigginsDB and LazySpeedBigginsDB[key]) or addon.DB_DEFAULTS[key]
+        slider:SetValue(val)
+
+        local titleText = slider:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+        titleText:SetPoint("BOTTOMLEFT", slider, "TOPLEFT", 0, 4)
+        titleText:SetText(label)
+
+        local valueText = slider:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+        valueText:SetPoint("BOTTOMRIGHT", slider, "TOPRIGHT", 0, 4)
+        valueText:SetText(tostring(val) .. suffix)
+
+        if slider.Low then slider.Low:SetText(tostring(minVal) .. suffix) end
+        if slider.High then slider.High:SetText(tostring(maxVal) .. suffix) end
+
+        slider:SetScript("OnValueChanged", function(self, newVal)
+            newVal = floor(newVal + 0.5)
+            if not LazySpeedBigginsDB then LazySpeedBigginsDB = {} end
+            LazySpeedBigginsDB[key] = newVal
+            valueText:SetText(tostring(newVal) .. suffix)
+            if key == "odometerScale" and addon.Odometer and addon.Odometer.ApplyThemeAndScale then
+                addon.Odometer:ApplyThemeAndScale()
+            else
+                addon:UpdateLayout()
+            end
+        end)
+        slider:SetScript("OnEnter", function(self)
+            if tooltip then
+                GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+                GameTooltip:SetText(tooltip, 1, 1, 1, true)
+                GameTooltip:Show()
+            end
+        end)
+        slider:SetScript("OnLeave", function() GameTooltip:Hide() end)
+
+        slider.titleText = titleText
+        slider.valueText = valueText
+        return slider
+    end
+
+    -- =========================================================================
+    -- Left Column (Lower): Independent Character Distance Odometer
+    -- =========================================================================
+    local cbOdometer = CreateSettingCheckbox("enableOdometer", "Enable Trip Meter", "Displays an independent, draggable 6-drum Trip Meter tracking distance traveled.", "TOPLEFT", cbLocked, "BOTTOMLEFT", 0, -14, function()
+        if addon.Odometer and addon.Odometer.ApplyState then addon.Odometer:ApplyState() end
+        addon:UpdateOptionsUI()
+    end)
+    uiWidgets.cbOdometer = cbOdometer
+
+    local cbOdometerLock = CreateSettingCheckbox("odometerLock", "Lock Trip Meter Position", "Prevents dragging the Trip Meter frame.", "TOPLEFT", cbOdometer, "BOTTOMLEFT", 20, -4)
+    uiWidgets.cbOdometerLock = cbOdometerLock
+
+    local odoStyleHeader = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    odoStyleHeader:SetPoint("TOPLEFT", cbOdometerLock, "BOTTOMLEFT", 0, -8)
+    odoStyleHeader:SetText("Trip Meter Style:")
+    uiWidgets.odoStyleHeader = odoStyleHeader
+
+    local function CreateOdoStyleRadio(themeVal, label, anchorPoint, relativeTo, relPoint, x, y)
+        local rb = CreateFrame("CheckButton", nil, panel, "UIRadioButtonTemplate")
+        rb:SetPoint(anchorPoint, relativeTo, relPoint, x, y)
+        rb.Text = rb:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+        rb.Text:SetPoint("LEFT", rb, "RIGHT", 4, 0)
+        rb.Text:SetText(label)
+        rb:SetScript("OnClick", function()
+            if not LazySpeedBigginsDB then LazySpeedBigginsDB = {} end
+            LazySpeedBigginsDB.odometerTheme = themeVal
+            addon:UpdateOptionsUI()
+            if addon.Odometer and addon.Odometer.ApplyThemeAndScale then
+                addon.Odometer:ApplyThemeAndScale()
+            end
+        end)
+        return rb
+    end
+
+    local rbOdoBiggins = CreateOdoStyleRadio("biggins", "Biggins", "TOPLEFT", odoStyleHeader, "BOTTOMLEFT", 4, -4)
+    uiWidgets.rbOdoBiggins = rbOdoBiggins
+    local rbOdoBlizzard = CreateOdoStyleRadio("blizzard", "Blizzard", "LEFT", rbOdoBiggins.Text, "RIGHT", 16, 0)
+    uiWidgets.rbOdoBlizzard = rbOdoBlizzard
+
+    local odoUnitHeader = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    odoUnitHeader:SetPoint("TOPLEFT", rbOdoBiggins, "BOTTOMLEFT", -4, -8)
+    odoUnitHeader:SetText("Distance Unit:")
+    uiWidgets.odoUnitHeader = odoUnitHeader
+
+    local function CreateOdoUnitRadio(unitVal, label, anchorPoint, relativeTo, relPoint, x, y)
+        local rb = CreateFrame("CheckButton", nil, panel, "UIRadioButtonTemplate")
+        rb:SetPoint(anchorPoint, relativeTo, relPoint, x, y)
+        rb.Text = rb:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+        rb.Text:SetPoint("LEFT", rb, "RIGHT", 4, 0)
+        rb.Text:SetText(label)
+        rb:SetScript("OnClick", function()
+            if not LazySpeedBigginsDB then LazySpeedBigginsDB = {} end
+            LazySpeedBigginsDB.odometerUnit = unitVal
+            addon:UpdateOptionsUI()
+            if addon.Odometer then
+                if addon.Odometer.ApplyThemeAndScale then addon.Odometer:ApplyThemeAndScale() end
+                if addon.Odometer.UpdateDisplay then addon.Odometer:UpdateDisplay(false) end
+            end
+        end)
+        return rb
+    end
+
+    local rbOdoMI = CreateOdoUnitRadio("mi", "Miles (mi)", "TOPLEFT", odoUnitHeader, "BOTTOMLEFT", 4, -6)
+    uiWidgets.rbOdoMI = rbOdoMI
+    local rbOdoYD = CreateOdoUnitRadio("yd", "Yards (yd)", "TOPLEFT", rbOdoMI, "BOTTOMLEFT", 0, -6)
+    uiWidgets.rbOdoYD = rbOdoYD
+    local rbOdoKM = CreateOdoUnitRadio("km", "Kilometers (km)", "TOPLEFT", rbOdoYD, "BOTTOMLEFT", 0, -6)
+    uiWidgets.rbOdoKM = rbOdoKM
+
+    local sliderOdoScale = CreateSettingSlider("odometerScale", "Trip Meter Scale", "Adjust the size of the Trip Meter (60% - 160%).", 60, 160, 5, "TOPLEFT", rbOdoKM, "BOTTOMLEFT", -4, -20, "%")
+    uiWidgets.sliderOdoScale = sliderOdoScale
+
+    local btnResetOdoPos = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
+    btnResetOdoPos:SetPoint("TOPLEFT", sliderOdoScale, "BOTTOMLEFT", 0, -14)
+    btnResetOdoPos:SetSize(175, 22)
+    btnResetOdoPos:SetText("Reset Trip Meter Position")
+    btnResetOdoPos:SetScript("OnClick", function()
+        if addon.Odometer and addon.Odometer.ResetPosition then
+            addon.Odometer:ResetPosition()
+        end
+    end)
+    uiWidgets.btnResetOdoPos = btnResetOdoPos
+
     -- =========================================================================
     -- Right Column: Stacking Mode, Units, Dimensions & Position Reset
     -- =========================================================================
@@ -291,51 +468,6 @@ function addon:InitializeBlizzardSettings()
     local radioPCT = CreateUnitRadio(4, "Percentage (%)", "TOPLEFT", radioKMH, "BOTTOMLEFT", 0, -6)
     uiWidgets.radioPCT = radioPCT
 
-    -- Helper to create and bind sliders
-    local function CreateSettingSlider(key, label, tooltip, minVal, maxVal, step, anchorPoint, relativeTo, relPoint, x, y, unitSuffix)
-        local slider = CreateFrame("Slider", nil, panel, "OptionsSliderTemplate")
-        slider:SetPoint(anchorPoint, relativeTo, relPoint, x, y)
-        slider:SetSize(220, 16)
-        slider:SetMinMaxValues(minVal, maxVal)
-        slider:SetValueStep(step)
-        slider:SetObeyStepOnDrag(true)
-
-        local suffix = unitSuffix or " px"
-        local val = (LazySpeedBigginsDB and LazySpeedBigginsDB[key]) or addon.DB_DEFAULTS[key]
-        slider:SetValue(val)
-
-        local titleText = slider:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-        titleText:SetPoint("BOTTOMLEFT", slider, "TOPLEFT", 0, 4)
-        titleText:SetText(label)
-
-        local valueText = slider:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-        valueText:SetPoint("BOTTOMRIGHT", slider, "TOPRIGHT", 0, 4)
-        valueText:SetText(tostring(val) .. suffix)
-
-        if slider.Low then slider.Low:SetText(tostring(minVal) .. suffix) end
-        if slider.High then slider.High:SetText(tostring(maxVal) .. suffix) end
-
-        slider:SetScript("OnValueChanged", function(self, newVal)
-            newVal = floor(newVal + 0.5)
-            if not LazySpeedBigginsDB then LazySpeedBigginsDB = {} end
-            LazySpeedBigginsDB[key] = newVal
-            valueText:SetText(tostring(newVal) .. suffix)
-            addon:UpdateLayout()
-        end)
-        slider:SetScript("OnEnter", function(self)
-            if tooltip then
-                GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-                GameTooltip:SetText(tooltip, 1, 1, 1, true)
-                GameTooltip:Show()
-            end
-        end)
-        slider:SetScript("OnLeave", function() GameTooltip:Hide() end)
-
-        slider.titleText = titleText
-        slider.valueText = valueText
-        return slider
-    end
-
     -- Sliders (Anchored below unit radios)
     local sliderWidth = CreateSettingSlider("barWidth", "Bar Width", "Adjust horizontal width of HUD bars in pixels.", 100, 300, 1, "TOPLEFT", radioPCT, "BOTTOMLEFT", -4, -20)
     uiWidgets.sliderWidth = sliderWidth
@@ -373,25 +505,25 @@ function addon:InitializeBlizzardSettings()
 
     -- Slash Command Help Note (anchored below all controls across both columns)
     local helpNote = panel:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
-    helpNote:SetPoint("TOPLEFT", btnResetPos, "BOTTOMLEFT", -324, -24)
+    helpNote:SetPoint("TOPLEFT", btnResetOdoPos, "BOTTOMLEFT", -20, -14)
     helpNote:SetJustifyH("LEFT")
     helpNote:SetText("Slash commands: |cFFFFD100/lazyspeedb|r (Type |cFFFFD100/lazyspeedb ?|r for available commands)")
 
-    panel:SetScript("OnShow", function()
+    outerPanel:SetScript("OnShow", function()
         addon:UpdateOptionsUI()
     end)
 
     -- Register with modern Settings UI as a subcategory under Biggins AddOns
     if LibBigginsSuite then
-        categoryID = LibBigginsSuite:RegisterSubcategory("LazySpeedBiggins", panel, "LazySpeed")
+        categoryID = LibBigginsSuite:RegisterSubcategory("LazySpeedBiggins", outerPanel, "LazySpeed")
         _G["LazySpeedBiggins_CategoryID"] = categoryID
     elseif Settings and Settings.RegisterCanvasLayoutCategory then
-        local category = Settings.RegisterCanvasLayoutCategory(panel, "LazySpeed Biggins")
+        local category = Settings.RegisterCanvasLayoutCategory(outerPanel, "LazySpeed Biggins")
         Settings.RegisterAddOnCategory(category)
         categoryID = category:GetID()
         _G["LazySpeedBiggins_CategoryID"] = categoryID
     else
-        InterfaceOptions_AddCategory(panel)
+        InterfaceOptions_AddCategory(outerPanel)
     end
 
     addon:UpdateOptionsUI()

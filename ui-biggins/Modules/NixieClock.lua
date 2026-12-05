@@ -30,13 +30,30 @@ local C_Timer = C_Timer
 local CHASSIS_TEX = "Interface\\AddOns\\UIBiggins\\Media\\nixie_chassis.tga"
 local DIGITS_TEX  = "Interface\\AddOns\\UIBiggins\\Media\\nixie_digits.tga"
 local ODO_TEX     = "Interface\\AddOns\\UIBiggins\\Media\\nixie_odometer_base.tga"
-local ODO_FONT    = "Interface\\AddOns\\UIBiggins\\Fonts\\ShareTech-Regular.ttf"
+local FALLBACK_FONT = "Fonts\\FRIZQT__.TTF"
+
+local function GetMeterFont()
+    if _G.GameFontHighlight and _G.GameFontHighlight.GetFont then
+        local fontPath = _G.GameFontHighlight:GetFont()
+        if fontPath and fontPath ~= "" then
+            return fontPath
+        end
+    end
+    return _G.STANDARD_TEXT_FONT or FALLBACK_FONT
+end
 
 local BASE_W = 180
 local BASE_H = 77
 
 local STANDALONE_BASE_W = 240
 local STANDALONE_BASE_H = 60
+
+local BLIZZ_ODO_W = 224
+local BLIZZ_ODO_H = 44
+local BLIZZ_WHEEL_X = { 0.085, 0.165, 0.245, 0.325, 0.445, 0.525, 0.635, 0.715, 0.825, 0.905 }
+local BLIZZ_WHEEL_W = 0.068
+local BLIZZ_WHEEL_H = 0.580
+local BLIZZ_SEP_X   = { 0.385, 0.580, 0.770 }
 
 -- Normalized tube centers from shortened 512x218 visible chassis
 local TUBE_POS = {
@@ -75,6 +92,10 @@ local overlayGroup = {}
 local overlaySepLabels = {}
 
 local standaloneFrame
+local standaloneBgBiggins
+local standaloneBgBlizz
+local standaloneSlotBgs = {}
+local standaloneSepLabels = {}
 local standaloneGroup = {}
 
 local stockClockHooked = false
@@ -186,7 +207,7 @@ local function CreateWheel(parent, r, g, b)
     wheel:SetClipsChildren(true)
 
     local curText = wheel:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    pcall(curText.SetFont, curText, ODO_FONT, 12, "")
+    pcall(curText.SetFont, curText, GetMeterFont(), 12, "")
     curText:SetPoint("CENTER", wheel, "CENTER", 0, 0)
     curText:SetTextColor(r, g, b, 1)
     curText:SetShadowOffset(1, -1)
@@ -194,7 +215,7 @@ local function CreateWheel(parent, r, g, b)
     curText:SetText("0")
 
     local nextText = wheel:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    pcall(nextText.SetFont, nextText, ODO_FONT, 12, "")
+    pcall(nextText.SetFont, nextText, GetMeterFont(), 12, "")
     nextText:SetPoint("CENTER", wheel, "CENTER", 0, -14)
     nextText:SetTextColor(r, g, b, 1)
     nextText:SetShadowOffset(1, -1)
@@ -332,50 +353,90 @@ function NixieClock:UpdateScale()
         local ow = w * OVERLAY_WHEEL_W
         local oh = h * OVERLAY_WHEEL_H
         local oFont = math.max(7, math.floor(oh * 0.90 + 0.5))
+        local fontPath = GetMeterFont()
         for i = 1, #overlayGroup do
             local wheel = overlayGroup[i]
             wheel.wheelH = oh
             wheel:SetSize(ow, oh)
             wheel:ClearAllPoints()
             wheel:SetPoint("CENTER", clockFrame, "TOPLEFT", w * OVERLAY_WHEEL_X[i], -h * OVERLAY_WHEEL_Y)
-            pcall(wheel.curText.SetFont, wheel.curText, ODO_FONT, oFont, "")
-            pcall(wheel.nextText.SetFont, wheel.nextText, ODO_FONT, oFont, "")
+            pcall(wheel.curText.SetFont, wheel.curText, fontPath, oFont, "")
+            pcall(wheel.nextText.SetFont, wheel.nextText, fontPath, oFont, "")
         end
         local sepCoords = { 0.405, 0.550, 0.690 }
         for idx, lbl in ipairs(overlaySepLabels) do
             lbl:ClearAllPoints()
             lbl:SetPoint("CENTER", clockFrame, "TOPLEFT", w * sepCoords[idx], -h * OVERLAY_WHEEL_Y)
-            pcall(lbl.SetFont, lbl, ODO_FONT, math.max(6, math.floor(oFont * 0.85 + 0.5)), "")
+            pcall(lbl.SetFont, lbl, fontPath, math.max(6, math.floor(oFont * 0.85 + 0.5)), "")
         end
     end
 
     if standaloneFrame then
+        local fontPath = GetMeterFont()
         local attached = UIBigginsDB and UIBigginsDB.enableNixieClock and UIBigginsDB.enableStandaloneOdometer and UIBigginsDB.attachOdometerToClock
+        local theme = (UIBigginsDB and UIBigginsDB.odometerTheme) or addon.DB_DEFAULTS.odometerTheme
+        local isBiggins = (theme ~= "blizzard")
         local clockPct = (UIBigginsDB and UIBigginsDB.nixieClockScale) or addon.DB_DEFAULTS.nixieClockScale or 100
         local sw, sh
         if attached and clockFrame then
             local w = BASE_W * (clockPct / 100)
-            sw = w * 1.255
-            sh = sw * 0.25
+            if isBiggins then
+                sw = w * 1.255
+                sh = sw * 0.25
+            else
+                sw = w * 0.90
+                sh = sw * (BLIZZ_ODO_H / BLIZZ_ODO_W)
+            end
         else
             local odoPct = (UIBigginsDB and UIBigginsDB.odometerScale) or addon.DB_DEFAULTS.odometerScale or 100
             local omult = odoPct / 100
-            sw = STANDALONE_BASE_W * omult
-            sh = STANDALONE_BASE_H * omult
+            sw = (isBiggins and STANDALONE_BASE_W or BLIZZ_ODO_W) * omult
+            sh = (isBiggins and STANDALONE_BASE_H or BLIZZ_ODO_H) * omult
         end
         standaloneFrame:SetSize(sw, sh)
 
-        local ww = sw * STANDALONE_WHEEL_W
-        local wh = sh * STANDALONE_WHEEL_H
+        if standaloneBgBiggins then
+            if isBiggins then standaloneBgBiggins:Show() else standaloneBgBiggins:Hide() end
+        end
+        if standaloneBgBlizz then
+            if isBiggins then standaloneBgBlizz:Hide() else standaloneBgBlizz:Show() end
+        end
+
+        local xs = isBiggins and STANDALONE_WHEEL_X or BLIZZ_WHEEL_X
+        local wy = isBiggins and STANDALONE_WHEEL_Y or 0.5000
+        local ww = sw * (isBiggins and STANDALONE_WHEEL_W or BLIZZ_WHEEL_W)
+        local wh = sh * (isBiggins and STANDALONE_WHEEL_H or BLIZZ_WHEEL_H)
         local fontSize = math.max(8, math.floor(wh * 0.82 + 0.5))
         for i = 1, #standaloneGroup do
             local wheel = standaloneGroup[i]
             wheel.wheelH = wh
             wheel:SetSize(ww, wh)
             wheel:ClearAllPoints()
-            wheel:SetPoint("CENTER", standaloneFrame, "TOPLEFT", sw * STANDALONE_WHEEL_X[i], -sh * STANDALONE_WHEEL_Y)
-            pcall(wheel.curText.SetFont, wheel.curText, ODO_FONT, fontSize, "")
-            pcall(wheel.nextText.SetFont, wheel.nextText, ODO_FONT, fontSize, "")
+            wheel:SetPoint("CENTER", standaloneFrame, "TOPLEFT", sw * xs[i], -sh * wy)
+            pcall(wheel.curText.SetFont, wheel.curText, fontPath, fontSize, "")
+            pcall(wheel.nextText.SetFont, wheel.nextText, fontPath, fontSize, "")
+
+            if standaloneSlotBgs[i] then
+                if isBiggins then
+                    standaloneSlotBgs[i]:Hide()
+                else
+                    standaloneSlotBgs[i]:Show()
+                    standaloneSlotBgs[i]:SetSize(ww, wh)
+                    standaloneSlotBgs[i]:ClearAllPoints()
+                    standaloneSlotBgs[i]:SetPoint("CENTER", standaloneFrame, "TOPLEFT", sw * xs[i], -sh * wy)
+                end
+            end
+        end
+
+        for idx, lbl in ipairs(standaloneSepLabels) do
+            if isBiggins then
+                lbl:Hide()
+            else
+                lbl:Show()
+                lbl:ClearAllPoints()
+                lbl:SetPoint("CENTER", standaloneFrame, "TOPLEFT", sw * BLIZZ_SEP_X[idx], -sh * 0.5000)
+                pcall(lbl.SetFont, lbl, fontPath, math.max(7, math.floor(fontSize * 0.85 + 0.5)), "")
+            end
         end
 
         if attached then
@@ -507,7 +568,7 @@ function NixieClock:CreateClockFrame()
     local seps = { "d", ":", ":" }
     for idx, ch in ipairs(seps) do
         local lbl = clockFrame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-        pcall(lbl.SetFont, lbl, ODO_FONT, 10, "")
+        pcall(lbl.SetFont, lbl, GetMeterFont(), 10, "")
         lbl:SetTextColor(0.82, 0.68, 0.42, 1)
         lbl:SetText(ch)
         overlaySepLabels[idx] = lbl
@@ -562,12 +623,41 @@ function NixieClock:CreateStandaloneFrame()
     standaloneFrame:EnableMouse(true)
     standaloneFrame:RegisterForDrag("LeftButton")
 
-    local bg = standaloneFrame:CreateTexture(nil, "ARTWORK")
-    bg:SetAllPoints(standaloneFrame)
-    bg:SetTexture(ODO_TEX)
+    standaloneBgBiggins = standaloneFrame:CreateTexture(nil, "ARTWORK")
+    standaloneBgBiggins:SetAllPoints(standaloneFrame)
+    standaloneBgBiggins:SetTexture(ODO_TEX)
+
+    standaloneBgBlizz = CreateFrame("Frame", nil, standaloneFrame, "BackdropTemplate")
+    standaloneBgBlizz:SetAllPoints(standaloneFrame)
+    standaloneBgBlizz:SetFrameLevel(standaloneFrame:GetFrameLevel())
+    standaloneBgBlizz:SetBackdrop({
+        bgFile   = "Interface\\ChatFrame\\ChatFrameBackground",
+        edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+        tile     = true,
+        tileSize = 16,
+        edgeSize = 12,
+        insets   = { left = 3, right = 3, top = 3, bottom = 3 },
+    })
+    standaloneBgBlizz:SetBackdropColor(0.08, 0.08, 0.10, 0.88)
+    standaloneBgBlizz:SetBackdropBorderColor(0.85, 0.68, 0.25, 1.0)
 
     for i = 1, 10 do
-        standaloneGroup[i] = CreateWheel(standaloneFrame, 0.92, 0.88, 0.76)
+        local slotBg = standaloneBgBlizz:CreateTexture(nil, "ARTWORK")
+        slotBg:SetColorTexture(0.04, 0.045, 0.055, 0.95)
+        standaloneSlotBgs[i] = slotBg
+
+        local wheel = CreateWheel(standaloneFrame, 0.92, 0.88, 0.76)
+        wheel:SetFrameLevel(standaloneFrame:GetFrameLevel() + 2)
+        standaloneGroup[i] = wheel
+    end
+
+    local bSeps = { "d", ":", ":" }
+    for idx, ch in ipairs(bSeps) do
+        local lbl = standaloneFrame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+        pcall(lbl.SetFont, lbl, GetMeterFont(), 11, "")
+        lbl:SetTextColor(0.85, 0.72, 0.45, 1)
+        lbl:SetText(ch)
+        standaloneSepLabels[idx] = lbl
     end
 
     standaloneFrame:SetScript("OnDragStart", function(self)

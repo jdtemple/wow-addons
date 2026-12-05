@@ -1,3 +1,13 @@
+# LazySpeed Biggins v4.4.0
+
+### Added
+- **Character Trip Meter (`Modules/Odometer.lua`, `Media/odometer_biggins.tga`, `Media/odometer_biggins_7.tga`):**
+  - Added an independent, freely draggable, lockable, and scalable mechanical Trip Meter tracking distance traveled per character (`SavedVariablesPerCharacter: LazySpeedBigginsCharDB`), integrating smoothly with `Engine.lua`'s 20 FPS loop (plus a 20 FPS fallback when the speedometer bar is hidden).
+  - Dynamically switches between **6 drums (`5+1`, `00000.0`)** for Miles/Kilometers and **7 drums (`6+1`, `000000.0`)** for Yards!
+  - Click the textured round red reset button to zero the Trip Meter (`Shift-Click` to also reset Cumulative Total; Left-Click the body to toggle between Trip and Cumulative).
+  - Supports **two selectable themes**: **Biggins** (weathered brass & riveted dark-iron housing with inverted cream tenths wheel and textured red reset button) and **Blizzard** (native gold tooltip border & dark slate styling).
+  - Supports independently selectable distance units: **Miles (`mi`)**, **Yards (`yd`, default)**, and **Kilometers (`km`)**.
+
 # LazySpeed Biggins v4.3.2
 
 ### Changed

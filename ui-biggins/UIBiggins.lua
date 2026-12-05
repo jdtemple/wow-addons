@@ -27,7 +27,7 @@
 
 local addonName, addon = ...
 _G["UIBiggins"] = addon
-addon.version = "1.6.1"
+addon.version = "1.6.2"
 
 -- Cache upvalues
 local _G = _G
@@ -53,6 +53,7 @@ addon.DB_DEFAULTS = {
     enableStandaloneOdometer = true,
     lockStandaloneOdometer   = false,
     attachOdometerToClock    = false,
+    odometerTheme            = "biggins",
     odometerScale            = 100,
     odometerPos              = nil,
 }

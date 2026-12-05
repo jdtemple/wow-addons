@@ -1,5 +1,16 @@
 # UI Biggins Changelog
 
+## v1.6.2 (2026-12-05)
+
+### Time Played Odometer Skins, Font Inheritance & UI Polish
+* **Blizzard Odometer Skin (`Modules/NixieClock.lua`, `Core/Options.lua`):**
+  * Added **Odometer Style** (`Biggins` / `Blizzard`) for the Time Played Odometer, matching `LazySpeed`'s gold `UI-Tooltip-Border` and dark slate drum styling. Works both standalone and while attached to the Nixie clock baseplate.
+* **Dynamic Typography (`Modules/NixieClock.lua`):**
+  * Time Played Odometer numerals and separators now dynamically inherit your active **UI Biggins** font selection (falling back cleanly to Blizzard's default font).
+* **Options & Addon Compartment (`Core/Options.lua`, `LibBigginsSuite.lua`):**
+  * Moved the **Reload UI** button, reload notice, and slash command note below both option columns to prevent text overlap.
+  * Updated `LibBigginsSuite` (`MINOR = 10`) to register **Biggins AddOns** in Blizzard's Addon Compartment dropdown.
+
 ## v1.6.1 (2026-12-05)
 
 ### Nixie Clock & Odometer Fixes

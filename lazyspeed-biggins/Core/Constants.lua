@@ -132,6 +132,8 @@ addon.FORMAT_VIGOR_CHG  = "%d / %d (%.1fs)"
 -- Unit Conversion Multipliers from Base Yards/Second
 addon.MULTIPLIER_MPH = 2.04545       -- 1 yard/sec = 2.04545 mph
 addon.MULTIPLIER_KMH = 3.29184       -- 1 yard/sec = 3.29184 km/h
+addon.YARDS_PER_MILE = 1760.0        -- 1 mile = 1,760 yards
+addon.YARDS_PER_KM   = 1093.613      -- 1 kilometer = 1,093.613 yards
 addon.MULTIPLIER_PCT = 100.0 / 7.0   -- 7 yards/sec = 100% base run speed
 
 -- Maximum Speed Caps for 100% Status Bar Fill
@@ -205,4 +207,12 @@ addon.DB_DEFAULTS = {
     relativePoint = "CENTER",
     xOfs          = 0,
     yOfs          = -200,
+    -- Distance Odometer
+    enableOdometer = true,
+    odometerLock   = false,
+    odometerMode   = "trip",         -- "trip" (Resettable Trip) or "odo" (Cumulative)
+    odometerUnit   = "yd",           -- "mi", "yd", or "km" (Yards is Blizzard default)
+    odometerTheme  = "blizzard",     -- "blizzard" or "biggins"
+    odometerScale  = 100,            -- 60 - 160 (%)
+    odometerPos    = nil,
 }

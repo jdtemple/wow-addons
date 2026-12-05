@@ -8,8 +8,8 @@
 
 local addonName, addon = ...
 _G["LazySpeedBiggins"] = addon
-addon.version = "4.3.2"
-_G["LazySpeedBiggins_Version"] = "4.3.2"
+addon.version = "4.4.0"
+_G["LazySpeedBiggins_Version"] = "4.4.0"
 
 -- Cache global functions
 local CreateFrame         = CreateFrame
@@ -45,6 +45,9 @@ EventWatcherFrame:RegisterUnitEvent("UNIT_AURA", "player")     -- Aura/buff upda
 EventWatcherFrame:SetScript("OnEvent", function(self, event, arg1)
     if event == "ADDON_LOADED" and arg1 == "LazySpeedBiggins" then
         LazySpeedBigginsDB = LazySpeedBigginsDB or {}
+        LazySpeedBigginsCharDB = LazySpeedBigginsCharDB or {}
+        if LazySpeedBigginsCharDB.totalYards == nil then LazySpeedBigginsCharDB.totalYards = 0 end
+        if LazySpeedBigginsCharDB.tripYards == nil then LazySpeedBigginsCharDB.tripYards = 0 end
 
         for key, value in pairs(addon.DB_DEFAULTS) do
             if LazySpeedBigginsDB[key] == nil then
@@ -54,6 +57,9 @@ EventWatcherFrame:SetScript("OnEvent", function(self, event, arg1)
 
         addon:RestorePosition()
         addon:UpdateLayout()
+        if addon.Odometer and addon.Odometer.Initialize then
+            addon.Odometer:Initialize()
+        end
         addon:InitializeBlizzardSettings()
 
     elseif event == "PLAYER_REGEN_DISABLED" then
@@ -69,6 +75,9 @@ EventWatcherFrame:SetScript("OnEvent", function(self, event, arg1)
         or event == "SPELL_UPDATE_CHARGES" or event == "UPDATE_SHAPESHIFT_FORM"
         or event == "CHALLENGE_MODE_COMPLETED" or event == "CHALLENGE_MODE_RESET" or event == "ZONE_CHANGED_NEW_AREA" then
         addon:UpdateLayout()
+        if event == "PLAYER_ENTERING_WORLD" and addon.Odometer and addon.Odometer.ApplyThemeAndScale then
+            addon.Odometer:ApplyThemeAndScale()
+        end
     end
 end)
 

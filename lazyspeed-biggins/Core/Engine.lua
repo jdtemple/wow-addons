@@ -44,9 +44,10 @@ local function SpeedometerUpdateLoop(self, elapsed)
     -- Frame Throttling: Accumulate elapsed time until 0.05 seconds (20 FPS) have passed
     addon.updateTimer = addon.updateTimer + elapsed
     if addon.updateTimer < 0.05 then return end
+    local dt = addon.updateTimer
     addon.updateTimer = 0
 
-    -- 1. SPEEDOMETER TELEMETRY UPDATE
+    -- 1. SPEEDOMETER & ODOMETER TELEMETRY UPDATE
     if barSpeed.container:IsShown() then
         local isGliding, _, forwardSpeed = GetGlidingInfo()
         local rawGroundSpeed = GetUnitSpeed("player")
@@ -88,6 +89,10 @@ local function SpeedometerUpdateLoop(self, elapsed)
         if addon:IsSecret(currentSpeed) then
             LazySpeed_StopEngine()
             return
+        end
+
+        if addon.Odometer and addon.Odometer.AddDistance then
+            addon.Odometer:AddDistance(currentSpeed, dt)
         end
 
         -- Landing / State Termination Debounce

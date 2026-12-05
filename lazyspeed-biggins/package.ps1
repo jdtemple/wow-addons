@@ -56,8 +56,8 @@ foreach ($file in $releaseFiles) {
     }
 }
 
-# Copy subdirectories (Core, Modules)
-$subDirs = @('Core', 'Modules')
+# Copy subdirectories (Core, Modules, Fonts, Media)
+$subDirs = @('Core', 'Modules', 'Fonts', 'Media')
 foreach ($dir in $subDirs) {
     $sourceDir = Join-Path $addonDir $dir
     if (Test-Path $sourceDir) {

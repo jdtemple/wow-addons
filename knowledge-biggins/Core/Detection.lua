@@ -1,8 +1,8 @@
 --[[ ==============================================================================
     Knowledge Biggins - Detection Engine
     ------------------------------------------------------------------------------
-    Universal profession knowledge and skill item detection via dynamic tooltip line
-    scanning and instant block list exclusion.
+    Universal profession knowledge, openable container, and collection item
+    detection via single-pass tooltip scanning with positive & negative caching.
 ============================================================================== ]]--
 
 local addonName, addon = ...
@@ -10,6 +10,7 @@ local addonName, addon = ...
 -- Cache global functions
 local ipairs                   = ipairs
 local type                     = type
+local wipe                     = wipe
 local math_max                 = math.max
 local table_insert             = table.insert
 local table_sort               = table.sort
@@ -24,19 +25,40 @@ local ITEM_OPENABLE                = ITEM_OPENABLE
 local ITEM_ALREADY_KNOWN           = ITEM_ALREADY_KNOWN
 local LOCKED                       = LOCKED
 
+-- Positive & negative per-session caches (itemID -> category / true)
 addon.knowledgeItemCache = {}
+addon.openableItemCache  = {}
+addon.nonMatchCache      = {}
 
-function addon:IsDefaultKnowledgeItem(bag, slot, itemID, itemLink)
-    if not itemID then return false end
+function addon:ClearDetectionCache()
+    wipe(addon.knowledgeItemCache)
+    wipe(addon.openableItemCache)
+    wipe(addon.nonMatchCache)
+end
 
-    -- Check if item data is cached by client; request if missing
+local function ExtractLineText(line)
+    local text = line.leftText
+    if not text and line.args then
+        for _, arg in ipairs(line.args) do
+            if arg and arg.stringVal and type(arg.stringVal) == "string" and arg.stringVal ~= "" then
+                return arg.stringVal
+            end
+        end
+    end
+    return text
+end
+
+local function FetchTooltipData(bag, slot, itemID, itemLink)
+    if not itemID then return nil end
+
     if C_Item and C_Item.IsItemDataCachedByID and not C_Item.IsItemDataCachedByID(itemID) then
         if C_Item.RequestLoadItemDataByID then
             C_Item.RequestLoadItemDataByID(itemID)
         end
+        return nil
     end
 
-    if not C_TooltipInfo then return false end
+    if not C_TooltipInfo then return nil end
 
     local data = nil
     if bag and slot and C_TooltipInfo.GetBagItem then
@@ -50,107 +72,48 @@ function addon:IsDefaultKnowledgeItem(bag, slot, itemID, itemLink)
     end
 
     if not data or not data.lines or #data.lines == 0 then
-        return false
+        return nil
     end
 
     if TooltipUtil and TooltipUtil.SurfaceArgs then
         TooltipUtil.SurfaceArgs(data)
     end
 
-    for _, line in ipairs(data.lines) do
-        local text = line.leftText
-        if not text and line.args then
-            for _, arg in ipairs(line.args) do
-                if arg and arg.stringVal and type(arg.stringVal) == "string" and arg.stringVal ~= "" then
-                    text = arg.stringVal
-                    break
-                end
-            end
-        end
+    return data
+end
 
+local function EvaluateTooltipLines(data)
+    local isKnowledge  = false
+    local isOpenable   = false
+    local isLocked     = false
+    local isCollection = false
+    local alreadyKnown = false
+
+    for _, line in ipairs(data.lines) do
+        local text = ExtractLineText(line)
         if text and type(text) == "string" then
+            if (LOCKED and text:find(LOCKED, 1, true)) or text:lower() == "locked" then
+                isLocked = true
+            end
+            if ITEM_OPENABLE and text:find(ITEM_OPENABLE, 1, true) then
+                isOpenable = true
+            end
+            if (ITEM_ALREADY_KNOWN and text:find(ITEM_ALREADY_KNOWN, 1, true)) or text:lower() == "already known" then
+                alreadyKnown = true
+            end
+
             local lower = text:lower()
-            -- Match standard Blizzard profession knowledge and skill patterns (case-insensitive)
+
+            -- 1. Profession Knowledge & Skill Items
             if lower:find("study to")
                 or lower:find("increase.-knowledge")
                 or lower:find("grant.-knowledge")
                 or lower:find("gain.-knowledge")
                 or lower:find("increase your .- skill") then
-                return true
-            end
-        end
-    end
-
-    return false
-end
-
-function addon:IsOpenableItem(bag, slot, itemID, itemLink)
-    if not itemID then return false end
-
-    -- Check if item data is cached by client; request if missing
-    if C_Item and C_Item.IsItemDataCachedByID and not C_Item.IsItemDataCachedByID(itemID) then
-        if C_Item.RequestLoadItemDataByID then
-            C_Item.RequestLoadItemDataByID(itemID)
-        end
-    end
-
-    if not C_TooltipInfo then
-        if bag and slot and C_Container and C_Container.GetContainerItemInfo then
-            local info = C_Container.GetContainerItemInfo(bag, slot)
-            return (info and info.hasLoot) or false
-        end
-        return false
-    end
-
-    local data = nil
-    if bag and slot and C_TooltipInfo.GetBagItem then
-        data = C_TooltipInfo.GetBagItem(bag, slot)
-    end
-    if (not data or not data.lines or #data.lines == 0) and itemLink and C_TooltipInfo.GetHyperlink then
-        data = C_TooltipInfo.GetHyperlink(itemLink)
-    end
-    if (not data or not data.lines or #data.lines == 0) and C_TooltipInfo.GetItemByID then
-        data = C_TooltipInfo.GetItemByID(itemID)
-    end
-
-    if not data or not data.lines or #data.lines == 0 then
-        if bag and slot and C_Container and C_Container.GetContainerItemInfo then
-            local info = C_Container.GetContainerItemInfo(bag, slot)
-            return (info and info.hasLoot) or false
-        end
-        return false
-    end
-
-    if TooltipUtil and TooltipUtil.SurfaceArgs then
-        TooltipUtil.SurfaceArgs(data)
-    end
-
-    local isOpenable = false
-    local isLocked = false
-
-    for _, line in ipairs(data.lines) do
-        local text = line.leftText
-        if not text and line.args then
-            for _, arg in ipairs(line.args) do
-                if arg and arg.stringVal and type(arg.stringVal) == "string" and arg.stringVal ~= "" then
-                    text = arg.stringVal
-                    break
-                end
-            end
-        end
-
-        if text and type(text) == "string" then
-            -- Check for locked requirement (e.g. locked lockbox)
-            if (LOCKED and text:find(LOCKED, 1, true)) or text:lower() == "locked" then
-                isLocked = true
+                isKnowledge = true
             end
 
-            -- Check for Blizzard's localized ITEM_OPENABLE (<Right Click to Open>)
-            if ITEM_OPENABLE and text:find(ITEM_OPENABLE, 1, true) then
-                isOpenable = true
-            end
-
-            local lower = text:lower()
+            -- 2. Openable Containers & Pouches
             if lower:find("right click to open")
                 or lower:find("<right click to open>")
                 or lower:find("click to open")
@@ -158,38 +121,43 @@ function addon:IsOpenableItem(bag, slot, itemID, itemLink)
                 or lower:find("^use: open to ") then
                 isOpenable = true
             end
+
+            -- 3. Collections (Housing Decor, Toys, Mounts)
+            if lower:find("add.-decor to your house chest")
+                or lower:find("add this decor to your house chest")
+                or lower:find("housing decor")
+                or lower:find("adds this toy to your toy box")
+                or lower:find("add this toy to your toy box")
+                or lower:find("teaches you how to summon this mount")
+                or lower:find("teach you how to summon this mount") then
+                isCollection = true
+            end
         end
     end
 
-    if isLocked then
-        return false
-    end
+    return isKnowledge, (isOpenable and not isLocked), (isCollection and not alreadyKnown)
+end
 
-    if isOpenable then
-        return true
-    end
+function addon:IsDefaultKnowledgeItem(bag, slot, itemID, itemLink)
+    local data = FetchTooltipData(bag, slot, itemID, itemLink)
+    if not data then return false end
+    local isKnowledge = EvaluateTooltipLines(data)
+    return isKnowledge
+end
 
-    -- Fall back to hasLoot if tooltip didn't explicitly have the line but engine marked hasLoot
-    if bag and slot and C_Container and C_Container.GetContainerItemInfo then
-        local info = C_Container.GetContainerItemInfo(bag, slot)
-        if info and info.hasLoot then
+function addon:IsOpenableItem(bag, slot, itemID, itemLink, containerInfo)
+    local data = FetchTooltipData(bag, slot, itemID, itemLink)
+    if data then
+        local _, isOpenable = EvaluateTooltipLines(data)
+        if isOpenable then
             return true
         end
     end
-
-    return false
+    local info = containerInfo or (bag and slot and C_Container and C_Container.GetContainerItemInfo and C_Container.GetContainerItemInfo(bag, slot))
+    return (info and info.hasLoot) or false
 end
 
 function addon:IsCollectionItem(bag, slot, itemID, itemLink)
-    if not itemID then return false end
-
-    -- Check if item data is cached by client; request if missing
-    if C_Item and C_Item.IsItemDataCachedByID and not C_Item.IsItemDataCachedByID(itemID) then
-        if C_Item.RequestLoadItemDataByID then
-            C_Item.RequestLoadItemDataByID(itemID)
-        end
-    end
-
     local link = itemLink
     if not link and bag and slot and C_Container and C_Container.GetContainerItemInfo then
         local info = C_Container.GetContainerItemInfo(bag, slot)
@@ -197,79 +165,13 @@ function addon:IsCollectionItem(bag, slot, itemID, itemLink)
             link = info.hyperlink
         end
     end
-
-    if not C_TooltipInfo then return false end
-
-    local data = nil
-    if bag and slot and C_TooltipInfo.GetBagItem then
-        data = C_TooltipInfo.GetBagItem(bag, slot)
-    end
-    if (not data or not data.lines or #data.lines == 0) and link and C_TooltipInfo.GetHyperlink then
-        data = C_TooltipInfo.GetHyperlink(link)
-    end
-    if (not data or not data.lines or #data.lines == 0) and C_TooltipInfo.GetItemByID then
-        data = C_TooltipInfo.GetItemByID(itemID)
-    end
-
-    if not data or not data.lines or #data.lines == 0 then
-        return false
-    end
-
-    if TooltipUtil and TooltipUtil.SurfaceArgs then
-        TooltipUtil.SurfaceArgs(data)
-    end
-
-    local isCollection = false
-    local alreadyKnown = false
-
-    for _, line in ipairs(data.lines) do
-        local text = line.leftText
-        if not text and line.args then
-            for _, arg in ipairs(line.args) do
-                if arg and arg.stringVal and type(arg.stringVal) == "string" and arg.stringVal ~= "" then
-                    text = arg.stringVal
-                    break
-                end
-            end
-        end
-
-        if text and type(text) == "string" then
-            -- Guardrail: Skip if already collected/learned
-            if (ITEM_ALREADY_KNOWN and text:find(ITEM_ALREADY_KNOWN, 1, true)) or text:lower() == "already known" then
-                alreadyKnown = true
-            end
-
-            local lower = text:lower()
-
-            -- 1. Midnight Player Housing Decor
-            if lower:find("add.-decor to your house chest")
-                or lower:find("add this decor to your house chest")
-                or lower:find("housing decor") then
-                isCollection = true
-            end
-
-            -- 2. Toys
-            if lower:find("adds this toy to your toy box")
-                or lower:find("add this toy to your toy box") then
-                isCollection = true
-            end
-
-            -- 3. Mounts
-            if lower:find("teaches you how to summon this mount")
-                or lower:find("teach you how to summon this mount") then
-                isCollection = true
-            end
-        end
-    end
-
-    if alreadyKnown then
-        return false
-    end
-
+    local data = FetchTooltipData(bag, slot, itemID, link)
+    if not data then return false end
+    local _, _, isCollection = EvaluateTooltipLines(data)
     return isCollection
 end
 
-function addon:IsKnowledgeItem(bag, slot, itemID, itemLink)
+function addon:IsKnowledgeItem(bag, slot, itemID, itemLink, containerInfo)
     if not itemID then return false, nil end
 
     local db = KnowledgeBigginsDB or addon.defaults
@@ -279,29 +181,54 @@ function addon:IsKnowledgeItem(bag, slot, itemID, itemLink)
         return false, nil
     end
 
-    -- 2. Cache Check (Instant hit for confirmed knowledge items)
+    -- 2. Positive Cache Hits (Instant O(1))
     if addon.knowledgeItemCache[itemID] then
         return true, 1
     end
+    if (db.detectOpenable ~= false) and addon.openableItemCache[itemID] then
+        return true, 2
+    end
 
-    -- 3. Dynamic Tooltip Evaluation for Profession Knowledge
-    if addon:IsDefaultKnowledgeItem(bag, slot, itemID, itemLink) then
+    -- 3. Negative Cache Hit (Instant O(1) skip for reagents, gear, consumables, etc.)
+    if addon.nonMatchCache[itemID] then
+        return false, nil
+    end
+
+    -- 4. Single-pass tooltip evaluation (1 C_TooltipInfo call instead of 3)
+    local data = FetchTooltipData(bag, slot, itemID, itemLink)
+    if not data then
+        if (db.detectOpenable ~= false) and containerInfo and containerInfo.hasLoot then
+            addon.openableItemCache[itemID] = true
+            return true, 2
+        end
+        return false, nil
+    end
+
+    local isKnowledge, isOpenable, isCollection = EvaluateTooltipLines(data)
+
+    if isKnowledge then
         addon.knowledgeItemCache[itemID] = true
         return true, 1
     end
 
-    -- 4. Dynamic Evaluation for Openable Containers & Pouches (Default: Enabled)
-    if (db.detectOpenable ~= false) and addon:IsOpenableItem(bag, slot, itemID, itemLink) then
-        addon.knowledgeItemCache[itemID] = true
-        return true, 2
+    if isOpenable or (containerInfo and containerInfo.hasLoot) then
+        addon.openableItemCache[itemID] = true
+        if db.detectOpenable ~= false then
+            return true, 2
+        end
+        return false, nil
     end
 
-    -- 5. Dynamic Evaluation for Collections (Decor, Mounts, Toys)
-    -- Intentionally evaluated dynamically without static caching to ensure "Already known" status is fresh
-    if (db.detectCollections ~= false) and addon:IsCollectionItem(bag, slot, itemID, itemLink) then
-        return true, 3
+    if isCollection then
+        -- Not cached negatively so "Already known" status stays fresh
+        if db.detectCollections ~= false then
+            return true, 3
+        end
+        return false, nil
     end
 
+    -- Confirmed non-knowledge / non-openable / non-collection item: cache negatively
+    addon.nonMatchCache[itemID] = true
     return false, nil
 end
 
@@ -318,7 +245,7 @@ function addon:ScanBagsForKnowledge()
         for slot = 1, numSlots do
             local info = C_Container.GetContainerItemInfo(bag, slot)
             if info and info.itemID then
-                local isMatch, category = addon:IsKnowledgeItem(bag, slot, info.itemID, info.hyperlink)
+                local isMatch, category = addon:IsKnowledgeItem(bag, slot, info.itemID, info.hyperlink, info)
                 if isMatch then
                     local name = (info.hyperlink and info.hyperlink:match("%[(.-)%]")) or (C_Item and C_Item.GetItemNameByID and C_Item.GetItemNameByID(info.itemID)) or ""
                     local quality = info.quality or (C_Item and C_Item.GetItemQualityByID and C_Item.GetItemQualityByID(info.itemID)) or 1
@@ -344,20 +271,19 @@ function addon:ScanBagsForKnowledge()
         local sortOrder = db.sortOrder or "name"
 
         table_sort(found, function(a, b)
-            -- 1. Primary sort by user-configured order
             if sortOrder == "category" then
                 if a.category ~= b.category then
                     return a.category < b.category
                 end
             elseif sortOrder == "quality" then
                 if a.quality ~= b.quality then
-                    return a.quality > b.quality -- Higher quality first
+                    return a.quality > b.quality
                 end
             elseif sortOrder == "loot" then
                 if a.lootIndex ~= b.lootIndex then
-                    return a.lootIndex < b.lootIndex -- Earlier looted items first
+                    return a.lootIndex < b.lootIndex
                 end
-            else -- "name" (Default)
+            else
                 local aName = a.name:lower()
                 local bName = b.name:lower()
                 if aName ~= bName then
@@ -365,7 +291,6 @@ function addon:ScanBagsForKnowledge()
                 end
             end
 
-            -- 2. Secondary: Group identical items together
             if a.itemID ~= b.itemID then
                 local aName = a.name:lower()
                 local bName = b.name:lower()
@@ -375,7 +300,6 @@ function addon:ScanBagsForKnowledge()
                 return a.itemID < b.itemID
             end
 
-            -- 3. Tertiary: Deterministic bag slot ordering (Bag 0 -> 5, Slot 1 -> N)
             if a.bag ~= b.bag then
                 return a.bag < b.bag
             end
@@ -414,4 +338,3 @@ function addon:GetQueueSummary()
 
     return queue, totalItems, #items
 end
-

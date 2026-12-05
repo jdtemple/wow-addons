@@ -443,6 +443,9 @@ function addon:CreateSettingsPanel()
     local cbStandaloneOdo
     local cbAttachOdo
     local cbLockOdo
+    local odoStyleHeader
+    local rbOdoBiggins
+    local rbOdoBlizzard
     local sliderOdoScale
     local btnOdoReset
 
@@ -477,6 +480,18 @@ function addon:CreateSettingsPanel()
             local lockOdoAvail = odoOn and (not attached)
             cbLockOdo:SetEnabled(lockOdoAvail)
             cbLockOdo:SetAlpha(lockOdoAvail and 1.0 or 0.4)
+        end
+        local styleAvail = odoOn
+        if odoStyleHeader then odoStyleHeader:SetAlpha(styleAvail and 1.0 or 0.4) end
+        if rbOdoBiggins then
+            rbOdoBiggins:SetEnabled(styleAvail)
+            rbOdoBiggins:SetAlpha(styleAvail and 1.0 or 0.4)
+            rbOdoBiggins:SetChecked((UIBigginsDB and UIBigginsDB.odometerTheme) ~= "blizzard")
+        end
+        if rbOdoBlizzard then
+            rbOdoBlizzard:SetEnabled(styleAvail)
+            rbOdoBlizzard:SetAlpha(styleAvail and 1.0 or 0.4)
+            rbOdoBlizzard:SetChecked((UIBigginsDB and UIBigginsDB.odometerTheme) == "blizzard")
         end
         if sliderOdoScale then
             local scaleAvail = odoOn and (not attached)
@@ -566,12 +581,36 @@ function addon:CreateSettingsPanel()
         "TOPLEFT", cbAttachOdo, "BOTTOMLEFT", 0, -2
     )
 
+    odoStyleHeader = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    odoStyleHeader:SetPoint("TOPLEFT", cbLockOdo, "BOTTOMLEFT", 0, -6)
+    odoStyleHeader:SetText("Odometer Style:")
+
+    local function CreateOdoStyleRadio(themeVal, label, anchorPoint, relativeTo, relPoint, x, y)
+        local rb = CreateFrame("CheckButton", nil, panel, "UIRadioButtonTemplate")
+        rb:SetPoint(anchorPoint, relativeTo, relPoint, x, y)
+        rb.Text = rb:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+        rb.Text:SetPoint("LEFT", rb, "RIGHT", 4, 0)
+        rb.Text:SetText(label)
+        rb:SetScript("OnClick", function()
+            if not UIBigginsDB then UIBigginsDB = {} end
+            UIBigginsDB.odometerTheme = themeVal
+            UpdateNixieControlsState()
+            if addon.NixieClock and addon.NixieClock.UpdateScale then
+                addon.NixieClock:UpdateScale()
+            end
+        end)
+        return rb
+    end
+
+    rbOdoBiggins = CreateOdoStyleRadio("biggins", "Biggins", "TOPLEFT", odoStyleHeader, "BOTTOMLEFT", 4, -4)
+    rbOdoBlizzard = CreateOdoStyleRadio("blizzard", "Blizzard", "LEFT", rbOdoBiggins.Text, "RIGHT", 16, 0)
+
     sliderOdoScale = CreateSettingSlider(
         "odometerScale",
         "Odometer Scale",
         "Adjust the size of the Standalone Time Played Odometer (60% - 160%). Default is 100%.",
         60, 160, 5,
-        "TOPLEFT", cbLockOdo, "BOTTOMLEFT", -12, -18,
+        "TOPLEFT", rbOdoBiggins, "BOTTOMLEFT", -16, -18,
         "%"
     )
 
@@ -588,9 +627,9 @@ function addon:CreateSettingsPanel()
     UpdateNixieControlsState()
     panel.UpdateNixieControlsState = UpdateNixieControlsState
 
-    -- Reload UI Button (dedicated, cleanly placed below the options)
+    -- Reload UI Button (dedicated, cleanly placed below both columns)
     reloadBtn:SetSize(120, 24)
-    reloadBtn:SetPoint("TOPLEFT", sliderTMWOpacity, "BOTTOMLEFT", -20, -22)
+    reloadBtn:SetPoint("TOPLEFT", btnOdoReset, "BOTTOMLEFT", -339, -18)
     reloadBtn:SetText("Reload UI")
     reloadBtn:SetScript("OnClick", function()
         if C_UI and C_UI.Reload then
@@ -605,7 +644,7 @@ function addon:CreateSettingsPanel()
 
     -- Slash Command Help Note
     local helpNote = panel:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
-    helpNote:SetPoint("TOPLEFT", reloadBtn, "BOTTOMLEFT", 0, -18)
+    helpNote:SetPoint("TOPLEFT", reloadBtn, "BOTTOMLEFT", 0, -12)
     helpNote:SetJustifyH("LEFT")
     helpNote:SetText("Slash command: |cFFFFD100/uibiggins|r (Type |cFFFFD100/uibiggins ?|r for available commands)")
 

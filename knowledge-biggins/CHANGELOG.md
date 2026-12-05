@@ -1,3 +1,8 @@
+# Knowledge Biggins v2.0.1
+
+### Performance
+- **Single-Pass Tooltip Scan & Negative Caching (`Core/Detection.lua`):** Replaced 3 separate `C_TooltipInfo.GetBagItem()` calls per non-matching bag item with a single-pass tooltip evaluation and per-session `nonMatchCache[itemID]`. Eliminates hundreds of temporary Lua table allocations on every `BAG_UPDATE_DELAYED` event, drastically reducing addon memory churn.
+
 # Knowledge Biggins v2.0.0
 
 ### Added

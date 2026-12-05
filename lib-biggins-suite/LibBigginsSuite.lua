@@ -5,7 +5,7 @@
     Compatibility: World of Warcraft: Midnight / The War Within (Patch 11.x - 12.x)
 ============================================================================== ]]--
 
-local MAJOR, MINOR = "LibBigginsSuite-1.0", 9
+local MAJOR, MINOR = "LibBigginsSuite-1.0", 10
 local Suite = _G["LibBigginsSuite"]
 if Suite and Suite.minor and Suite.minor >= MINOR then return end
 
@@ -261,6 +261,37 @@ function Suite:GetOrCreateParentCategory(addonDir)
         if Settings and Settings.OpenToCategory and Suite.categoryID then
             Settings.OpenToCategory(Suite.categoryID)
         end
+    end
+
+    -- Register a single unified "Biggins AddOns" entry in Blizzard's Addon Compartment
+    if not self.compartmentRegistered and _G.AddonCompartmentFrame and _G.AddonCompartmentFrame.RegisterAddon then
+        self.compartmentRegistered = true
+        _G.AddonCompartmentFrame:RegisterAddon({
+            text = "Biggins AddOns",
+            icon = "Interface\\AddOns\\" .. (addonDir or "AutoJoinBiggins") .. "\\suite-logo.jpg",
+            notCheckable = true,
+            func = function()
+                if Suite.Refresh then
+                    Suite:Refresh()
+                end
+                if Settings and Settings.OpenToCategory and Suite.categoryID then
+                    Settings.OpenToCategory(Suite.categoryID)
+                end
+            end,
+            funcOnEnter = function(button)
+                if GameTooltip then
+                    GameTooltip:SetOwner(button, "ANCHOR_LEFT")
+                    GameTooltip:AddLine("Biggins AddOns", 1, 0.82, 0)
+                    GameTooltip:AddLine("Click to open Biggins AddOns settings.", 1, 1, 1)
+                    GameTooltip:Show()
+                end
+            end,
+            funcOnLeave = function()
+                if GameTooltip then
+                    GameTooltip:Hide()
+                end
+            end,
+        })
     end
 
     return parentCategory
