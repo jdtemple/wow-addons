@@ -42,7 +42,7 @@ addon.defaults = {
 
 local KnowledgeBiggins = {}
 _G["KnowledgeBiggins"] = KnowledgeBiggins
-KnowledgeBiggins.version = "2.0.0"
+KnowledgeBiggins.version = "2.1.0"
 
 -- Native Blizzard Keybinding strings
 _G["BINDING_HEADER_KNOWLEDGEBIGGINS_HEADER"] = "Knowledge Biggins"
@@ -110,6 +110,7 @@ eventFrame:RegisterEvent("ADDON_LOADED")
 eventFrame:RegisterEvent("PLAYER_LOGIN")
 eventFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
 eventFrame:RegisterEvent("BAG_UPDATE_DELAYED")
+eventFrame:RegisterEvent("ITEM_DATA_LOAD_RESULT")
 eventFrame:RegisterEvent("PLAYER_REGEN_DISABLED")
 eventFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
 
@@ -136,7 +137,7 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1, ...)
         addon:UpdateKnowledgeButton()
         if C_Timer and C_Timer.After then
             C_Timer.After(0.5, function()
-                if not InCombatLockdown and addon.UpdateKnowledgeButton then
+                if not InCombatLockdown() and addon.UpdateKnowledgeButton then
                     addon:UpdateLootOrderTracking()
                     addon:UpdateKnowledgeButton()
                 end
@@ -147,11 +148,16 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1, ...)
         addon:UpdateKnowledgeButton()
         if C_Timer and C_Timer.After then
             C_Timer.After(0.25, function()
-                if not InCombatLockdown and addon.UpdateKnowledgeButton then
+                if not InCombatLockdown() and addon.UpdateKnowledgeButton then
                     addon:UpdateLootOrderTracking()
                     addon:UpdateKnowledgeButton()
                 end
             end)
+        end
+    elseif event == "ITEM_DATA_LOAD_RESULT" then
+        local loadedItemID, success = arg1, ...
+        if success and loadedItemID and not (addon.nonMatchCache and addon.nonMatchCache[loadedItemID]) then
+            addon:UpdateKnowledgeButton()
         end
     elseif event == "PLAYER_REGEN_DISABLED" then
         -- In combat: lock button state
@@ -295,12 +301,21 @@ SlashCmdList["KNOWLEDGEBIGGINS"] = function(msg)
     elseif cmd == "reset" then
         KnowledgeBiggins:ResetPosition()
     elseif cmd == "scan" or cmd == "update" then
+        if addon.ClearDetectionCache then
+            addon:ClearDetectionCache()
+        end
+        addon:UpdateLootOrderTracking()
         addon:UpdateKnowledgeButton()
         addon:PrintMsg("Bag scan completed.")
+    elseif cmd == "weekly" or cmd == "kp" then
+        if addon.PrintWeeklySummary then
+            addon:PrintWeeklySummary()
+        end
     elseif cmd == "help" or cmd == "?" then
         addon:PrintMsg("Commands:")
         print("  |cFFFFD100/knowledgeb|r - Open settings panel")
         print("  |cFFFFD100/knowledgeb list|r - Print ordered queue of items in bags")
+        print("  |cFFFFD100/knowledgeb weekly|r - Print Midnight weekly knowledge and catch-up status")
         print("  |cFFFFD100/knowledgeb sort [name|category|quality|loot]|r - Change queue sort order")
         print("  |cFFFFD100/knowledgeb blocklist|r - Open the Block List Manager window")
         print("  |cFFFFD100/knowledgeb toggle|r - Toggle addon enabled/disabled")

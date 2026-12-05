@@ -1,3 +1,14 @@
+# Knowledge Biggins v2.1.0
+
+### Added
+- **Event-Driven Midnight Weekly Knowledge Tracker (`Core/Weekly.lua`)**: Added event-driven tracking for Midnight profession weekly knowledge points and catch-up currency across all 11 primary professions (Alchemy, Blacksmithing, Enchanting, Engineering, Herbalism, Inscription, Jewelcrafting, Leatherworking, Mining, Skinning, Tailoring), updating strictly on `PLAYER_ENTERING_WORLD`, `QUEST_TURNED_IN`, `CURRENCY_DISPLAY_UPDATE`, `SKILL_LINES_CHANGED`, and `BAG_UPDATE_DELAYED` with zero `OnUpdate` polling. Also shows numeric progress (`0/6`..`Done`) for gathering/disenchanting weekly drops.
+- **Button Tooltip Integration**: The `KnowledgeBiggins` button hover tooltip now displays your Midnight weekly knowledge checklist (nodes, treasures, weekly quests, treatises) and remaining catch-up points for your active tracked professions.
+- **Slash Command (`/knowledgeb weekly`)**: Added `/knowledgeb weekly` (alias `/knowledgeb kp`) to print your Midnight weekly knowledge and catch-up status in chat anytime, even when the button is hidden.
+- **Custom Idle Icon (`Media/idle_icon.tga`)**: Replaced the default gray question mark (`134400`) shown when bags have no knowledge items with a custom steampunk tome icon matching the addon logo.
+
+### Fixed
+- **Freshly Looted Item Detection & Delayed Rescan**: Fixed `InCombatLockdown()` missing parentheses in the `PLAYER_ENTERING_WORLD` and `BAG_UPDATE_DELAYED` fallback timers (`KnowledgeBiggins.lua`), registered `ITEM_DATA_LOAD_RESULT` for newly looted uncached items, prevented `IsKnowledgeItem` (`Core/Detection.lua`) from negatively caching items while `"Retrieving item information"` is present, and made `/knowledgeb scan` clear the detection cache before rescanning.
+
 # Knowledge Biggins v2.0.1
 
 ### Performance

@@ -274,7 +274,16 @@ local function ShowButtonTooltip(self)
         end
         GameTooltip:AddLine("|cFF888888Tip: Alt + Right-Click on an item to block it from showing.|r")
     end
+    if addon.AppendWeeklyTooltipLines then
+        addon:AppendWeeklyTooltipLines(GameTooltip)
+    end
     GameTooltip:Show()
+end
+
+function addon:RefreshButtonTooltip()
+    if button and button:IsShown() and button:IsMouseOver() and GameTooltip:IsOwned(button) then
+        ShowButtonTooltip(button)
+    end
 end
 
 button:SetScript("OnEnter", ShowButtonTooltip)
@@ -306,8 +315,8 @@ function addon:UpdateKnowledgeButton()
     if #items == 0 then
         addon.currentLootedItem = nil
         if db.alwaysShow or not db.locked then
-            button.Icon:SetTexture(134400)
-            button.Icon:SetDesaturated(true)
+            button.Icon:SetTexture("Interface\\AddOns\\KnowledgeBiggins\\Media\\idle_icon.tga")
+            button.Icon:SetDesaturated(false)
             button.Count:SetText("")
             button:SetAttribute("type", nil)
             button:SetAttribute("type1", nil)

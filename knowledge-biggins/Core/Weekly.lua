@@ -1,0 +1,328 @@
+local addonName, addon = ...
+
+local ipairs = ipairs
+local math_max = math.max
+local string_format = string.format
+
+local WEEKLY_PROFESSIONS = {
+    {
+        skillLine = 171,
+        name = "Alchemy",
+        checks = {
+            { label = "Lightbloomed Spore", questID = 93528 },
+            { label = "Aged Cruor", questID = 93529 },
+            { label = "Crafting Order", questID = 93690 },
+            { label = "Treatise", questID = 95127 },
+        },
+        catchupCurrencyID = 3189,
+    },
+    {
+        skillLine = 164,
+        name = "Blacksmithing",
+        checks = {
+            { label = "Thalassian Whetstone", questID = 93530 },
+            { label = "Infused Quenching Oil", questID = 93531 },
+            { label = "Crafting Order", questID = 93691 },
+            { label = "Treatise", questID = 95128 },
+        },
+        catchupCurrencyID = 3199,
+    },
+    {
+        skillLine = 333,
+        name = "Enchanting",
+        checks = {
+            { label = "Voidstorm Ashes", questID = 93532 },
+            { label = "Lost Vellum", questID = 93533 },
+            { label = "Disenchanting", questIDs = { 95048, 95049, 95050, 95051, 95052, 95053 }, mode = "count" },
+            { label = "Weekly Quest", questIDs = { 93697, 93698, 93699 }, mode = "any" },
+            { label = "Treatise", questID = 95129 },
+        },
+        catchupCurrencyID = 3198,
+    },
+    {
+        skillLine = 202,
+        name = "Engineering",
+        checks = {
+            { label = "Dawn Capacitor", questID = 93535 },
+            { label = "Dance Gear", questID = 93534 },
+            { label = "Crafting Order", questID = 93692 },
+            { label = "Treatise", questID = 95138 },
+        },
+        catchupCurrencyID = 3197,
+    },
+    {
+        skillLine = 182,
+        name = "Herbalism",
+        checks = {
+            { label = "Weekly Herbs", questIDs = { 81425, 81426, 81427, 81428, 81429, 81430 }, mode = "count" },
+            { label = "Weekly Quest", questIDs = { 93700, 93701, 93702, 93703, 93704 }, mode = "any" },
+            { label = "Treatise", questID = 95130 },
+        },
+        catchupCurrencyID = 3196,
+    },
+    {
+        skillLine = 773,
+        name = "Inscription",
+        checks = {
+            { label = "Brilliant Phoenix Ink", questID = 93536 },
+            { label = "Loa-Blessed Rune", questID = 93537 },
+            { label = "Crafting Order", questID = 93693 },
+            { label = "Treatise", questID = 95131 },
+        },
+        catchupCurrencyID = 3195,
+    },
+    {
+        skillLine = 755,
+        name = "Jewelcrafting",
+        checks = {
+            { label = "Diamond Fragments", questID = 93538 },
+            { label = "Harandar Stone", questID = 93539 },
+            { label = "Crafting Order", questID = 93694 },
+            { label = "Treatise", questID = 95133 },
+        },
+        catchupCurrencyID = 3194,
+    },
+    {
+        skillLine = 165,
+        name = "Leatherworking",
+        checks = {
+            { label = "Amani Tanning Oil", questID = 93540 },
+            { label = "Thalassian Mana Oil", questID = 93541 },
+            { label = "Crafting Order", questID = 93695 },
+            { label = "Treatise", questID = 95134 },
+        },
+        catchupCurrencyID = 3193,
+    },
+    {
+        skillLine = 186,
+        name = "Mining",
+        checks = {
+            { label = "Weekly Nodes", questIDs = { 88673, 88674, 88675, 88676, 88677, 88678 }, mode = "count" },
+            { label = "Weekly Quest", questIDs = { 93705, 93706, 93707, 93708, 93709 }, mode = "any" },
+            { label = "Treatise", questID = 95135 },
+        },
+        catchupCurrencyID = 3192,
+    },
+    {
+        skillLine = 393,
+        name = "Skinning",
+        checks = {
+            { label = "Weekly Hides", questIDs = { 88534, 88549, 88537, 88536, 88530, 88529 }, mode = "count" },
+            { label = "Weekly Quest", questIDs = { 93710, 93711, 93712, 93713, 93714 }, mode = "any" },
+            { label = "Treatise", questID = 95136 },
+        },
+        catchupCurrencyID = 3191,
+    },
+    {
+        skillLine = 197,
+        name = "Tailoring",
+        checks = {
+            { label = "Embroidered Memento", questID = 93542 },
+            { label = "Lynx Collar", questID = 93543 },
+            { label = "Crafting Order", questID = 93696 },
+            { label = "Treatise", questID = 95137 },
+        },
+        catchupCurrencyID = 3190,
+    },
+}
+
+local function FindProfessionConfig(skillLine, name)
+    for _, cfg in ipairs(WEEKLY_PROFESSIONS) do
+        if skillLine and cfg.skillLine == skillLine then
+            return cfg
+        end
+    end
+    if name then
+        for _, cfg in ipairs(WEEKLY_PROFESSIONS) do
+            if cfg.name == name then
+                return cfg
+            end
+        end
+    end
+    return nil
+end
+
+local function IsQuestDone(questID)
+    if C_QuestLog and C_QuestLog.IsQuestFlaggedCompleted then
+        return C_QuestLog.IsQuestFlaggedCompleted(questID) == true
+    end
+    return false
+end
+
+local function EvaluateCheck(check)
+    if check.questIDs then
+        if check.mode == "count" then
+            local completed = 0
+            local total = #check.questIDs
+            for _, qID in ipairs(check.questIDs) do
+                if IsQuestDone(qID) then
+                    completed = completed + 1
+                end
+            end
+            return completed >= total, completed, total
+        else
+            for _, qID in ipairs(check.questIDs) do
+                if IsQuestDone(qID) then
+                    return true, 1, 1
+                end
+            end
+            return false, 0, 1
+        end
+    end
+    local done = IsQuestDone(check.questID)
+    return done, done and 1 or 0, 1
+end
+
+local function FormatCheckStatus(check)
+    if check.done then
+        return "|cFF00FF00Done|r"
+    end
+    if check.total and check.total > 1 then
+        local color = (check.completed > 0) and "|cFFFFD100" or "|cFFFF5555"
+        return string_format("%s%d/%d|r", color, check.completed, check.total)
+    end
+    return "|cFFFF5555Missing|r"
+end
+
+local function GetCatchupInfo(currencyID)
+    if not currencyID or not C_CurrencyInfo or not C_CurrencyInfo.GetCurrencyInfo then
+        return nil
+    end
+    local info = C_CurrencyInfo.GetCurrencyInfo(currencyID)
+    if not info then
+        return nil
+    end
+    local earned = info.totalEarned or 0
+    local maxQty = info.maxQuantity or 0
+    local remaining = math_max(0, maxQty - earned)
+    return {
+        earned = earned,
+        maxQuantity = maxQty,
+        remaining = remaining,
+    }
+end
+
+function addon:RefreshWeeklyStatus()
+    local summary = {}
+    if not GetProfessions or not GetProfessionInfo then
+        addon.weeklySummary = summary
+        return summary
+    end
+
+    local prof1, prof2 = GetProfessions()
+    local profIndices = { prof1, prof2 }
+    local seenSkillLines = {}
+
+    for _, profIndex in ipairs(profIndices) do
+        if profIndex then
+            local name, icon, _, _, _, _, skillLine = GetProfessionInfo(profIndex)
+            local cfg = FindProfessionConfig(skillLine, name)
+            if cfg and not seenSkillLines[cfg.skillLine] then
+                seenSkillLines[cfg.skillLine] = true
+
+                local checks = {}
+                local doneCount = 0
+                for _, check in ipairs(cfg.checks) do
+                    local done, completed, total = EvaluateCheck(check)
+                    if done then
+                        doneCount = doneCount + 1
+                    end
+                    checks[#checks + 1] = {
+                        label = check.label,
+                        done = done,
+                        completed = completed,
+                        total = total,
+                    }
+                end
+
+                summary[#summary + 1] = {
+                    name = name or cfg.name,
+                    skillLine = cfg.skillLine,
+                    icon = icon,
+                    doneCount = doneCount,
+                    totalCount = #cfg.checks,
+                    checks = checks,
+                    catchup = GetCatchupInfo(cfg.catchupCurrencyID),
+                }
+            end
+        end
+    end
+
+    addon.weeklySummary = summary
+    return summary
+end
+
+function addon:AppendWeeklyTooltipLines(tooltip)
+    if not tooltip then return end
+    local summary = addon.weeklySummary or addon:RefreshWeeklyStatus()
+    if not summary or #summary == 0 then return end
+
+    tooltip:AddLine(" ")
+    tooltip:AddLine("|cFFFFD100Midnight Weekly Knowledge:|r")
+
+    for _, prof in ipairs(summary) do
+        local progressColor = (prof.doneCount >= prof.totalCount) and "|cFF00FF00" or "|cFFFFD100"
+        tooltip:AddDoubleLine(
+            string_format("|cFFFFFFFF%s|r", prof.name),
+            string_format("%s%d/%d|r", progressColor, prof.doneCount, prof.totalCount)
+        )
+
+        for _, check in ipairs(prof.checks) do
+            tooltip:AddDoubleLine("  " .. check.label, FormatCheckStatus(check), 0.8, 0.8, 0.8)
+        end
+
+        if prof.catchup then
+            local catchup = prof.catchup
+            local catchupText
+            if catchup.maxQuantity <= 0 then
+                catchupText = "|cFF888888N/A|r"
+            elseif catchup.remaining == 0 then
+                catchupText = string_format("|cFF00FF00Maxed|r |cFF888888(%d/%d)|r", catchup.earned, catchup.maxQuantity)
+            else
+                catchupText = string_format("|cFF00CCFF%d left|r |cFF888888(%d/%d)|r", catchup.remaining, catchup.earned, catchup.maxQuantity)
+            end
+            tooltip:AddDoubleLine("  Catch-Up", catchupText, 0.8, 0.8, 0.8)
+        end
+    end
+end
+
+function addon:PrintWeeklySummary()
+    local summary = addon:RefreshWeeklyStatus()
+    if not summary or #summary == 0 then
+        addon:PrintMsg("No tracked Midnight primary professions found on this character.")
+        return
+    end
+
+    addon:PrintMsg("Midnight Weekly Knowledge:")
+    for _, prof in ipairs(summary) do
+        local parts = {}
+        for _, check in ipairs(prof.checks) do
+            parts[#parts + 1] = string_format("%s: %s", check.label, FormatCheckStatus(check))
+        end
+        if prof.catchup then
+            local catchup = prof.catchup
+            if catchup.maxQuantity <= 0 then
+                parts[#parts + 1] = "Catch-Up: |cFF888888N/A|r"
+            elseif catchup.remaining == 0 then
+                parts[#parts + 1] = string_format("Catch-Up: |cFF00FF00Maxed|r (%d/%d)", catchup.earned, catchup.maxQuantity)
+            else
+                parts[#parts + 1] = string_format("Catch-Up: |cFF00CCFF%d left|r (%d/%d)", catchup.remaining, catchup.earned, catchup.maxQuantity)
+            end
+        end
+        print(string_format("  |cFFFFD100%s (%d/%d):|r %s", prof.name, prof.doneCount, prof.totalCount, table.concat(parts, " | ")))
+    end
+end
+
+local weeklyEventFrame = CreateFrame("Frame", "KnowledgeBigginsWeeklyEventFrame")
+weeklyEventFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
+weeklyEventFrame:RegisterEvent("QUEST_TURNED_IN")
+weeklyEventFrame:RegisterEvent("CURRENCY_DISPLAY_UPDATE")
+weeklyEventFrame:RegisterEvent("SKILL_LINES_CHANGED")
+weeklyEventFrame:RegisterEvent("BAG_UPDATE_DELAYED")
+
+weeklyEventFrame:SetScript("OnEvent", function()
+    addon:RefreshWeeklyStatus()
+    if addon.RefreshButtonTooltip then
+        addon:RefreshButtonTooltip()
+    end
+end)

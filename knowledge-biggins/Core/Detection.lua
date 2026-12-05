@@ -88,21 +88,24 @@ local function EvaluateTooltipLines(data)
     local isLocked     = false
     local isCollection = false
     local alreadyKnown = false
+    local isRetrieving = false
 
     for _, line in ipairs(data.lines) do
         local text = ExtractLineText(line)
         if text and type(text) == "string" then
-            if (LOCKED and text:find(LOCKED, 1, true)) or text:lower() == "locked" then
+            local lower = text:lower()
+            if (RETRIEVING_ITEM_INFO and text:find(RETRIEVING_ITEM_INFO, 1, true)) or lower:find("retrieving item information", 1, true) then
+                isRetrieving = true
+            end
+            if (LOCKED and text:find(LOCKED, 1, true)) or lower == "locked" then
                 isLocked = true
             end
             if ITEM_OPENABLE and text:find(ITEM_OPENABLE, 1, true) then
                 isOpenable = true
             end
-            if (ITEM_ALREADY_KNOWN and text:find(ITEM_ALREADY_KNOWN, 1, true)) or text:lower() == "already known" then
+            if (ITEM_ALREADY_KNOWN and text:find(ITEM_ALREADY_KNOWN, 1, true)) or lower == "already known" then
                 alreadyKnown = true
             end
-
-            local lower = text:lower()
 
             -- 1. Profession Knowledge & Skill Items
             if lower:find("study to")
@@ -135,7 +138,7 @@ local function EvaluateTooltipLines(data)
         end
     end
 
-    return isKnowledge, (isOpenable and not isLocked), (isCollection and not alreadyKnown)
+    return isKnowledge, (isOpenable and not isLocked), (isCollection and not alreadyKnown), isRetrieving
 end
 
 function addon:IsDefaultKnowledgeItem(bag, slot, itemID, itemLink)
@@ -204,7 +207,7 @@ function addon:IsKnowledgeItem(bag, slot, itemID, itemLink, containerInfo)
         return false, nil
     end
 
-    local isKnowledge, isOpenable, isCollection = EvaluateTooltipLines(data)
+    local isKnowledge, isOpenable, isCollection, isRetrieving = EvaluateTooltipLines(data)
 
     if isKnowledge then
         addon.knowledgeItemCache[itemID] = true
@@ -228,7 +231,10 @@ function addon:IsKnowledgeItem(bag, slot, itemID, itemLink, containerInfo)
     end
 
     -- Confirmed non-knowledge / non-openable / non-collection item: cache negatively
-    addon.nonMatchCache[itemID] = true
+    -- Skip negative caching if tooltip is still retrieving item information
+    if not isRetrieving and data.lines and #data.lines >= 2 then
+        addon.nonMatchCache[itemID] = true
+    end
     return false, nil
 end
 

@@ -4,6 +4,7 @@
 
 ### Features
 - **Universal Tooltip Detection:** Uses live tooltip parsing (`C_TooltipInfo`) to automatically detect any consumable item that increases Profession Knowledge or skill across all professions (Mining, Herbalism, Skinning, Inscription, Blacksmithing, etc.) and expansions. No static item databases to maintain.
+- **Midnight Weekly Knowledge Tracker (All 11 Primary Professions):** Displays an event-driven weekly knowledge checklist (gathering/disenchanting drops, world treasures, weekly quests/crafting orders, treatises) and remaining catch-up points right in the button tooltip and via `/knowledgeb weekly`.
 - **Drag & Drop Custom Allow List:** Drag any click-to-use or openable item (including satchels, patron order payouts, and coin purses) from your bags and drop it directly onto the floating button or settings tray to allow it for instant one-click consumption or opening.
 - **One-Click Ignore (Block List):** Hold `Alt + Right-Click` on the button or drag items directly into the Block List tray to immediately block unwanted items from showing or save items in your bags for later without consumption prompts.
 - **Visual Settings Trays:** Inspect active allowed and blocked items in `Options -> AddOns -> Biggins AddOns -> Knowledge` with mouseover tooltips and right-click removal.
@@ -32,5 +33,6 @@ Configure or position your button via the native Blizzard Settings panel or by t
 /knowledgeb clear    - Clear all custom allow and block list items
 /knowledgeb reset    - Reset button position to center
 /knowledgeb scan     - Force an immediate bag scan for knowledge items
+/knowledgeb weekly   - Print Midnight weekly knowledge and catch-up status
 /knowledgeb help     - Show available commands (also: /knowledgeb ?)
 ```
