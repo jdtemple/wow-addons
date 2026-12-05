@@ -38,7 +38,13 @@ Part of the **Biggins Suite**, it modernizes your default action buttons and com
 * **Clean Action Slots:** Hotkey labels are hidden during normal play.
 * **Dynamic Binding Assist:** Automatically reveals keybinding text whenever you drag spells or reorganize buttons, giving you immediate layout awareness.
 
-### 7. 100% Non-Invasive Architecture
+### 7. Nixie Tube Clock
+* **Custom Brass & Dark-Iron Housing:** Replaces the stock minimap clock with a freely draggable 4-tube Nixie clock featuring real glowing wire-filament digit textures (`0`-`9` and a pulsing center neon colon bulb).
+* **Zone Label Preserved:** Automatically hides only Blizzard's stock minimap clock (`TimeManagerClockButton`) when enabled, leaving your minimap zone text untouched.
+* **Time Manager Sync:** Mirrors your Blizzard Time Manager settings (Server/Local Time and 12h/24h mode), opens the Time Manager on Left-Click, and displays both Server and Local time in the hover tooltip.
+* **Adjustable Scale & Position:** Freely draggable anywhere on screen with saved position, a 60%-160% scale slider, and a one-click Reset Clock Position button.
+
+### 8. 100% Non-Invasive Architecture
 * Does not alter Edit Mode, unit frames, nameplates, chat, CVars, or keybindings.
 * Buff and debuff frames remain 100% untouched to preserve stock Blizzard dispel type color indicators (Magic blue, Curse purple, Poison green, Disease brown, Physical red).
 
@@ -57,11 +63,15 @@ Configure your preferences via the native Blizzard Settings panel (**Game Menu -
 
 ### Configurable Options:
 1. **Flatten Action Bar Buttons:** Strips bulky metallic frames on action bars and standalone buttons (including Knowledge Biggins). *(Requires UI Reload)*
-2. **Hide Macro Names:** Hides macro text labels; automatically reveals them while dragging abilities. *(Live)*
-3. **Hide Keybind Labels:** Hides hotkey labels; automatically reveals them while dragging abilities. *(Live)*
+2. **Hide Macro Names:** Hides macro text labels; automatically reveals them while dragging abilities.
+3. **Hide Keybind Labels:** Hides hotkey labels; automatically reveals them while dragging abilities.
 4. **Typography & Fonts:** Selects global UI font: Blizzard Default, Roboto, Fira Sans, Oxanium, Share Tech, IM Fell English, Fira Code. *(Requires UI Reload)*
 5. **TellMeWhen:**
    * **Skin Icons & Bars:** Applies 45-degree squircle masks to TMW icons and signature gold tooltip borders to status bars. *(Requires UI Reload)*
-   * **Bar Background Opacity:** Adjusts TellMeWhen status bar background opacity (0% - 100%, default 25%). *(Live)*
-6. **Defaults:** Restores all settings back to default.
-7. **Reload UI:** Dedicated button to immediately reload your interface and apply pending skin changes.
+   * **Bar Background Opacity:** Adjusts TellMeWhen status bar background opacity (0% - 100%, default 25%).
+6. **Nixie Tube Clock:**
+   * **Enable Nixie Tube Clock:** Toggles the draggable 4-tube Nixie clock and hides the stock minimap clock.
+   * **Nixie Clock Scale:** Adjusts the clock size (60% - 160%, default 100%).
+   * **Reset Clock Position:** Snaps the clock back to its default anchor below the minimap.
+7. **Defaults:** Restores all settings back to default.
+8. **Reload UI:** Dedicated button to immediately reload your interface and apply pending skin changes.
