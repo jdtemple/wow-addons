@@ -27,7 +27,7 @@
 
 local addonName, addon = ...
 _G["UIBiggins"] = addon
-addon.version = "1.4.2"
+addon.version = "1.5.0"
 
 -- Cache upvalues
 local _G = _G
@@ -45,6 +45,9 @@ addon.DB_DEFAULTS = {
     hideMacroText     = true,
     hideKeybindText   = true,
     fontChoice        = "default",
+    enableNixieClock  = true,
+    nixieClockScale   = 100,
+    nixieClockPos     = nil,
 }
 
 -- ==============================================================================
@@ -110,6 +113,9 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1)
         end
         if addon.Chat then
             addon.Chat:Initialize()
+        end
+        if addon.NixieClock then
+            addon.NixieClock:Initialize()
         end
         addon:CreateSettingsPanel()
     elseif event == "PLAYER_ENTERING_WORLD" then

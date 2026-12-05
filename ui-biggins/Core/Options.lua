@@ -75,11 +75,17 @@ function addon:CreateSettingsPanel()
         if panel.UpdateTMWControlsState then
             panel.UpdateTMWControlsState()
         end
+        if panel.UpdateNixieControlsState then
+            panel.UpdateNixieControlsState()
+        end
         if addon.TellMeWhen and addon.TellMeWhen.UpdateBarOpacity then
             addon.TellMeWhen:UpdateBarOpacity()
         end
         if addon.ActionBars then
             addon.ActionBars:UpdateAllText()
+        end
+        if addon.NixieClock then
+            addon.NixieClock:ApplyState()
         end
         if UpdateReloadState then
             UpdateReloadState()
@@ -156,6 +162,8 @@ function addon:CreateSettingsPanel()
             valueText:SetText(tostring(newVal) .. suffix)
             if key == "tmwBarOpacity" and addon.TellMeWhen and addon.TellMeWhen.UpdateBarOpacity then
                 addon.TellMeWhen:UpdateBarOpacity()
+            elseif key == "nixieClockScale" and addon.NixieClock and addon.NixieClock.UpdateScale then
+                addon.NixieClock:UpdateScale()
             end
         end)
         slider:SetScript("OnEnter", function(self)
@@ -233,6 +241,9 @@ function addon:CreateSettingsPanel()
 
     local fontDesc = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
     fontDesc:SetPoint("TOPLEFT", fontHeader, "BOTTOMLEFT", 0, -4)
+    fontDesc:SetWidth(310)
+    fontDesc:SetJustifyH("LEFT")
+    fontDesc:SetWordWrap(true)
     fontDesc:SetText("Select an in-game typeface or choose Blizzard Default. 2D interface updates with /reload; 3D world overhead names require a relog.")
 
     -- Dedicated, immutable font objects for the dropdown menu & button preview
@@ -423,6 +434,56 @@ function addon:CreateSettingsPanel()
     panel.sliderTMWOpacity = sliderTMWOpacity
     UpdateTMWControlsState()
 
+    -- Nixie Tube Clock Controls (Right Column)
+    local cbNixie
+    local sliderNixieScale
+    local btnNixieReset
+
+    local function UpdateNixieControlsState()
+        local enabled = UIBigginsDB and UIBigginsDB.enableNixieClock
+        if sliderNixieScale then
+            sliderNixieScale:SetEnabled(enabled)
+            sliderNixieScale:SetAlpha(enabled and 1.0 or 0.4)
+        end
+        if btnNixieReset then
+            btnNixieReset:SetEnabled(enabled)
+            btnNixieReset:SetAlpha(enabled and 1.0 or 0.4)
+        end
+    end
+
+    cbNixie = CreateSettingCheckbox(
+        "enableNixieClock",
+        "Enable Nixie Tube Clock",
+        "Displays a freely draggable 4-tube Nixie clock and hides the stock minimap clock (while keeping the zone label).",
+        "TOPLEFT", panel, "TOPLEFT", 355, -145,
+        function()
+            if addon.NixieClock then addon.NixieClock:ApplyState() end
+            UpdateNixieControlsState()
+    panel.UpdateNixieControlsState = UpdateNixieControlsState
+        end
+    )
+
+    sliderNixieScale = CreateSettingSlider(
+        "nixieClockScale",
+        "Nixie Clock Scale",
+        "Adjust the size of the Nixie Tube Clock (60% - 160%). Default is 100%.",
+        60, 160, 5,
+        "TOPLEFT", cbNixie, "BOTTOMLEFT", 4, -22,
+        "%"
+    )
+
+    btnNixieReset = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
+    btnNixieReset:SetSize(130, 22)
+    btnNixieReset:SetPoint("TOPLEFT", sliderNixieScale, "BOTTOMLEFT", -4, -18)
+    btnNixieReset:SetText("Reset Clock Position")
+    btnNixieReset:SetScript("OnClick", function()
+        if addon.NixieClock then
+            addon.NixieClock:ResetPosition()
+        end
+    end)
+    UpdateNixieControlsState()
+    panel.UpdateNixieControlsState = UpdateNixieControlsState
+
     -- Reload UI Button (dedicated, cleanly placed below the options)
     reloadBtn:SetSize(120, 24)
     reloadBtn:SetPoint("TOPLEFT", sliderTMWOpacity, "BOTTOMLEFT", -20, -22)
@@ -459,6 +520,9 @@ function addon:CreateSettingsPanel()
         end
         if panel.UpdateTMWControlsState then
             panel.UpdateTMWControlsState()
+        end
+        if panel.UpdateNixieControlsState then
+            panel.UpdateNixieControlsState()
         end
         local curChoice = (UIBigginsDB and UIBigginsDB.fontChoice) or "default"
         UpdateDropdownVisual(curChoice)

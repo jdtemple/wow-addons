@@ -1,5 +1,15 @@
 # UI Biggins Changelog
 
+## v1.5.0 (2026-12-04)
+
+### Nixie Tube Clock
+* **New Module (`Modules/NixieClock.lua`, `Media/nixie_chassis.tga`, `Media/nixie_digits.tga`):**
+  * Added a freely draggable 4-tube Nixie Tube clock with custom brass/dark-iron housing and glowing wire-filament digit textures (`0`-`9` and pulsing `:`).
+  * Automatically hides only Blizzard's stock minimap clock (`TimeManagerClockButton`) when enabled, leaving the minimap zone label (`The Bazaar`, etc.) untouched.
+  * Supports 12h/24h and Server/Local time matching Blizzard's Time Manager settings, Left-Click to toggle Time Manager, and hover tooltip showing both Server and Local time.
+* **Options (`Core/Options.lua`):**
+  * Added **Enable Nixie Tube Clock** toggle, **Nixie Clock Scale** slider (60%-160%), and **Reset Clock Position** button.
+
 ## v1.4.2 (2026-11-29)
 
 ### Typography & Encounter Warning Fixes
