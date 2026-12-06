@@ -1,3 +1,8 @@
+# Knowledge Biggins v2.1.1
+
+### Added
+- **Unspent Knowledge Points Indicator (`Core/Weekly.lua`)**: Added event-driven tracking for available unspent Midnight specialization knowledge points via `C_ProfSpecs.GetCurrencyInfoForSkillLine` (updating on `TRAIT_CONFIG_UPDATED` as well), displaying `(N to spend)` in green on the profession header in the tooltip and `/knowledgeb weekly` whenever you have unspent points.
+
 # Knowledge Biggins v2.1.0
 
 ### Added

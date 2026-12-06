@@ -7,6 +7,7 @@ local string_format = string.format
 local WEEKLY_PROFESSIONS = {
     {
         skillLine = 171,
+        midnightSkillLine = 2906,
         name = "Alchemy",
         checks = {
             { label = "Lightbloomed Spore", questID = 93528 },
@@ -18,6 +19,7 @@ local WEEKLY_PROFESSIONS = {
     },
     {
         skillLine = 164,
+        midnightSkillLine = 2907,
         name = "Blacksmithing",
         checks = {
             { label = "Thalassian Whetstone", questID = 93530 },
@@ -29,6 +31,7 @@ local WEEKLY_PROFESSIONS = {
     },
     {
         skillLine = 333,
+        midnightSkillLine = 2909,
         name = "Enchanting",
         checks = {
             { label = "Voidstorm Ashes", questID = 93532 },
@@ -41,6 +44,7 @@ local WEEKLY_PROFESSIONS = {
     },
     {
         skillLine = 202,
+        midnightSkillLine = 2910,
         name = "Engineering",
         checks = {
             { label = "Dawn Capacitor", questID = 93535 },
@@ -52,6 +56,7 @@ local WEEKLY_PROFESSIONS = {
     },
     {
         skillLine = 182,
+        midnightSkillLine = 2912,
         name = "Herbalism",
         checks = {
             { label = "Weekly Herbs", questIDs = { 81425, 81426, 81427, 81428, 81429, 81430 }, mode = "count" },
@@ -62,6 +67,7 @@ local WEEKLY_PROFESSIONS = {
     },
     {
         skillLine = 773,
+        midnightSkillLine = 2913,
         name = "Inscription",
         checks = {
             { label = "Brilliant Phoenix Ink", questID = 93536 },
@@ -73,6 +79,7 @@ local WEEKLY_PROFESSIONS = {
     },
     {
         skillLine = 755,
+        midnightSkillLine = 2914,
         name = "Jewelcrafting",
         checks = {
             { label = "Diamond Fragments", questID = 93538 },
@@ -84,6 +91,7 @@ local WEEKLY_PROFESSIONS = {
     },
     {
         skillLine = 165,
+        midnightSkillLine = 2915,
         name = "Leatherworking",
         checks = {
             { label = "Amani Tanning Oil", questID = 93540 },
@@ -95,6 +103,7 @@ local WEEKLY_PROFESSIONS = {
     },
     {
         skillLine = 186,
+        midnightSkillLine = 2916,
         name = "Mining",
         checks = {
             { label = "Weekly Nodes", questIDs = { 88673, 88674, 88675, 88676, 88677, 88678 }, mode = "count" },
@@ -105,6 +114,7 @@ local WEEKLY_PROFESSIONS = {
     },
     {
         skillLine = 393,
+        midnightSkillLine = 2917,
         name = "Skinning",
         checks = {
             { label = "Weekly Hides", questIDs = { 88534, 88549, 88537, 88536, 88530, 88529 }, mode = "count" },
@@ -115,6 +125,7 @@ local WEEKLY_PROFESSIONS = {
     },
     {
         skillLine = 197,
+        midnightSkillLine = 2918,
         name = "Tailoring",
         checks = {
             { label = "Embroidered Memento", questID = 93542 },
@@ -184,6 +195,17 @@ local function FormatCheckStatus(check)
     return "|cFFFF5555Missing|r"
 end
 
+local function GetAvailableKnowledge(midnightSkillLine)
+    if not midnightSkillLine or not C_ProfSpecs or not C_ProfSpecs.GetCurrencyInfoForSkillLine then
+        return nil
+    end
+    local info = C_ProfSpecs.GetCurrencyInfoForSkillLine(midnightSkillLine)
+    if info and type(info.numAvailable) == "number" then
+        return info.numAvailable
+    end
+    return nil
+end
+
 local function GetCatchupInfo(currencyID)
     if not currencyID or not C_CurrencyInfo or not C_CurrencyInfo.GetCurrencyInfo then
         return nil
@@ -242,6 +264,7 @@ function addon:RefreshWeeklyStatus()
                     doneCount = doneCount,
                     totalCount = #cfg.checks,
                     checks = checks,
+                    availableKnowledge = GetAvailableKnowledge(cfg.midnightSkillLine),
                     catchup = GetCatchupInfo(cfg.catchupCurrencyID),
                 }
             end
@@ -262,8 +285,11 @@ function addon:AppendWeeklyTooltipLines(tooltip)
 
     for _, prof in ipairs(summary) do
         local progressColor = (prof.doneCount >= prof.totalCount) and "|cFF00FF00" or "|cFFFFD100"
+        local unspentStr = (prof.availableKnowledge and prof.availableKnowledge > 0)
+            and string_format(" |cFF00FF00(%d to spend)|r", prof.availableKnowledge)
+            or ""
         tooltip:AddDoubleLine(
-            string_format("|cFFFFFFFF%s|r", prof.name),
+            string_format("|cFFFFFFFF%s|r%s", prof.name, unspentStr),
             string_format("%s%d/%d|r", progressColor, prof.doneCount, prof.totalCount)
         )
 
@@ -309,7 +335,10 @@ function addon:PrintWeeklySummary()
                 parts[#parts + 1] = string_format("Catch-Up: |cFF00CCFF%d left|r (%d/%d)", catchup.remaining, catchup.earned, catchup.maxQuantity)
             end
         end
-        print(string_format("  |cFFFFD100%s (%d/%d):|r %s", prof.name, prof.doneCount, prof.totalCount, table.concat(parts, " | ")))
+        local unspentStr = (prof.availableKnowledge and prof.availableKnowledge > 0)
+            and string_format(", |cFF00FF00%d to spend|r", prof.availableKnowledge)
+            or ""
+        print(string_format("  |cFFFFD100%s (%d/%d%s):|r %s", prof.name, prof.doneCount, prof.totalCount, unspentStr, table.concat(parts, " | ")))
     end
 end
 
@@ -319,6 +348,7 @@ weeklyEventFrame:RegisterEvent("QUEST_TURNED_IN")
 weeklyEventFrame:RegisterEvent("CURRENCY_DISPLAY_UPDATE")
 weeklyEventFrame:RegisterEvent("SKILL_LINES_CHANGED")
 weeklyEventFrame:RegisterEvent("BAG_UPDATE_DELAYED")
+weeklyEventFrame:RegisterEvent("TRAIT_CONFIG_UPDATED")
 
 weeklyEventFrame:SetScript("OnEvent", function()
     addon:RefreshWeeklyStatus()
