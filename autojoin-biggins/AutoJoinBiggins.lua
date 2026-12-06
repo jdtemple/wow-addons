@@ -13,7 +13,7 @@
 
 local addonName, addon = ...
 _G["AutoJoinBiggins"] = addon
-addon.version = "1.4.2"
+addon.version = "1.4.3"
 
 -- Cache global functions
 local CreateFrame = CreateFrame

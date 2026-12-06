@@ -1,6 +1,6 @@
 # SafeRelease Biggins
 
-**SafeRelease Biggins** is an ultra-lightweight, dedicated World of Warcraft addon designed to prevent accidental and reflexive "Release Spirit" clicks during wipes across raids, Mythic+ dungeons, and delves when combat resurrections, soulstones, or mass resurrections are available.
+**SafeRelease Biggins** is an ultra-lightweight, dedicated World of Warcraft addon designed to prevent accidental and reflexive "Release Spirit" clicks during wipes across raids, Mythic+ dungeons, and delves when combat resurrections, soulstones, or mass resurrections are available. *(Includes experimental support for **World of Warcraft: Forever (`16001`)** - please report any issues!)*
 
 ### Features
 - **Zero-Taint Secure Hooking:** Hooks into Blizzard death dialogs with zero script replacement and zero Lua execution taint.

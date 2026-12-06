@@ -1,6 +1,6 @@
 # AutoJoin Biggins
 
-**AutoJoin Biggins** is an ultra-lightweight, dedicated World of Warcraft addon that automatically accepts party invitations from configurable sources:
+**AutoJoin Biggins** is an ultra-lightweight, dedicated World of Warcraft addon that automatically accepts party invitations from configurable sources *(includes experimental support for **World of Warcraft: Forever (`16001`)** - please report any issues!)*:
 
 - **Guild Members** (Current guildmates)
 - **Character Friends** (In-game friends list)

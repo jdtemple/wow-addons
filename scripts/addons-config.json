@@ -10,7 +10,8 @@
     },
     "autojoin-biggins": {
       "name": "AutoJoin Biggins",
-      "projectId": 1760364
+      "projectId": 1760364,
+      "includeForever": true
     },
     "chatlink-biggins": {
       "name": "ChatLink Biggins",
@@ -31,7 +32,8 @@
     },
     "saferelease-biggins": {
       "name": "SafeRelease Biggins",
-      "projectId": 1763542
+      "projectId": 1763542,
+      "includeForever": true
     },
     "summonpet-biggins": {
       "name": "SummonPet Biggins",

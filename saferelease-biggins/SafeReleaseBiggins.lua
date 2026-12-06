@@ -25,7 +25,7 @@
 
 local addonName, addon = ...
 _G["SafeReleaseBiggins"] = addon
-addon.version = "1.1.2"
+addon.version = "1.1.3"
 
 -- Cache global functions
 local CreateFrame  = CreateFrame
