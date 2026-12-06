@@ -30,17 +30,19 @@ local UnitCastingInfo          = UnitCastingInfo
 local UnitChannelInfo          = UnitChannelInfo
 local select                   = select
 
--- Check if the player currently has the Surface Tension buff (Underlight Angler water walking & trait active)
+-- Check if the player currently has an active Underlight Angler buff (Surface Tension water walking or Underlight Blessing fish form)
 function addon:HasSurfaceTensionBuff()
     if AuraUtil and AuraUtil.FindAuraByName then
-        local aura = AuraUtil.FindAuraByName("Surface Tension", "player")
-        if aura then return true end
+        if AuraUtil.FindAuraByName("Surface Tension", "player")
+            or AuraUtil.FindAuraByName("Underlight Blessing", "player") then
+            return true
+        end
     end
     if C_UnitAuras and C_UnitAuras.GetAuraDataByIndex then
         for i = 1, 40 do
             local aura = C_UnitAuras.GetAuraDataByIndex("player", i, "HELPFUL")
             if not aura then break end
-            if aura.name == "Surface Tension" then
+            if aura.name == "Surface Tension" or aura.name == "Underlight Blessing" then
                 return true
             end
         end

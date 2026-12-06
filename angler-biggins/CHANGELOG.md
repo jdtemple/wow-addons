@@ -1,3 +1,8 @@
+# Angler Biggins v2.2.3
+
+### Fixed
+- **Fish Form Gear-Swap Loop (`Core/State.lua`, `AnglerBiggins.lua`)**: Updated `HasSurfaceTensionBuff()` to recognize both `"Surface Tension"` (water walking) and `"Underlight Blessing"` (fish form), preventing an infinite unequip/re-equip loop while swimming or wading in fish form. Also prevented `UNIT_SPELLCAST_STOP` from forcing `isAwake = false` when the Underlight Angler buff is still active.
+
 # Angler Biggins v2.2.2
 
 ### Refactor

@@ -8,7 +8,7 @@
 
 local addonName, addon = ...
 _G["AnglerBiggins"] = addon
-addon.version = "2.2.2"
+addon.version = "2.2.3"
 
 -- Cache global functions
 local CreateFrame              = CreateFrame
@@ -122,9 +122,8 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1, ...)
         end
     elseif event == "UNIT_SPELLCAST_STOP" or event == "UNIT_SPELLCAST_CHANNEL_STOP" then
         if arg1 == "player" then
-            -- Completed casting/gathering (e.g. mining or herbing): evaluate water state if in water
-            if not addon.isActivating and addon:IsPlayerInWater() and addon:IsUnderlightSlotted() then
-                addon.isAwake = false
+            -- Completed casting/gathering (e.g. mining or herbing): re-evaluate only if Underlight Angler lost its buff
+            if not addon.isActivating and addon:IsPlayerInWater() and addon:IsUnderlightSlotted() and not addon:IsUnderlightAwake() then
                 C_Timer.After(0.3, function()
                     addon:EvaluateWaterState()
                 end)
