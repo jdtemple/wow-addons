@@ -144,6 +144,9 @@ end
 
 -- Consolidated Pre-Condition Guard (Single Source of Truth)
 function addon:CanSummon()
+    if not C_PetJournal or not C_PetJournal.GetSummonedPetGUID then
+        return false
+    end
     if not (SummonPetBigginsDB and SummonPetBigginsDB.enabled) then
         return false
     end

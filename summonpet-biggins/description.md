@@ -1,6 +1,6 @@
 # SummonPet Biggins
 
-**SummonPet Biggins** is an ultra-lightweight, high-performance companion pet summoner for *World of Warcraft: Midnight* and *The War Within*.
+**SummonPet Biggins** is an ultra-lightweight, high-performance companion pet summoner for *World of Warcraft: Midnight* and *The War Within* *(with experimental support for **World of Warcraft: Forever (`16001`)** - please report any issues!)*.
 
 Engineered from the ground up to keep your favorite companion pet by your side automatically, it delivers flawless pet management with **0% movement CPU usage, zero library bloat, and clean native Blizzard UI integration**.
 

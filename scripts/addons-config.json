@@ -39,7 +39,8 @@
     },
     "summonpet-biggins": {
       "name": "SummonPet Biggins",
-      "projectId": 1747339
+      "projectId": 1747339,
+      "includeForever": true
     },
     "ui-biggins": {
       "name": "UI Biggins",

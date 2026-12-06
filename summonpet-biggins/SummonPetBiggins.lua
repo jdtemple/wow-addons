@@ -15,7 +15,7 @@
 
 local addonName, addon = ...
 _G["SummonPetBiggins"] = addon
-addon.version = "1.5.5"
+addon.version = "1.5.6"
 
 -- Localize Keybinding Labels in WoW Settings
 _G["BINDING_HEADER_SUMMONPETBIGGINS_HEADER"] = "SummonPet Biggins"
@@ -98,16 +98,23 @@ local function OnSpellcastStopped(unit)
     addon:ScheduleCastIdleSummon()
 end
 
+local function SafeRegisterEvent(frameRef, eventName)
+    if C_EventUtils and C_EventUtils.IsEventValid and not C_EventUtils.IsEventValid(eventName) then
+        return
+    end
+    pcall(frameRef.RegisterEvent, frameRef, eventName)
+end
+
 local function OnPlayerLogin(frameRef)
     -- Register game-state events
-    frameRef:RegisterEvent("PLAYER_REGEN_ENABLED")         -- Left combat
-    frameRef:RegisterEvent("PLAYER_MOUNT_DISPLAY_CHANGED") -- Mounted/Dismounted
-    frameRef:RegisterEvent("UPDATE_STEALTH")               -- Stealthed/Unstealthed
-    frameRef:RegisterEvent("PLAYER_ENTERING_WORLD")        -- Zone load
-    frameRef:RegisterEvent("ZONE_CHANGED_NEW_AREA")        -- Zone/subzone transition
-    frameRef:RegisterEvent("SCENARIO_UPDATE")              -- Scenario/Delve state change
-    frameRef:RegisterEvent("CHALLENGE_MODE_START")         -- Mythic+ key started
-    frameRef:RegisterEvent("CHALLENGE_MODE_COMPLETED")     -- Mythic+ key finished
+    frameRef:RegisterEvent("PLAYER_REGEN_ENABLED")                        -- Left combat
+    SafeRegisterEvent(frameRef, "PLAYER_MOUNT_DISPLAY_CHANGED")           -- Mounted/Dismounted
+    frameRef:RegisterEvent("UPDATE_STEALTH")                              -- Stealthed/Unstealthed
+    frameRef:RegisterEvent("PLAYER_ENTERING_WORLD")                       -- Zone load
+    SafeRegisterEvent(frameRef, "ZONE_CHANGED_NEW_AREA")                  -- Zone/subzone transition
+    SafeRegisterEvent(frameRef, "SCENARIO_UPDATE")                        -- Scenario/Delve state change
+    SafeRegisterEvent(frameRef, "CHALLENGE_MODE_START")                   -- Mythic+ key started
+    SafeRegisterEvent(frameRef, "CHALLENGE_MODE_COMPLETED")               -- Mythic+ key finished
 
     -- Register spellcast events for cast/channel idle debounce (player-filtered)
     frameRef:RegisterUnitEvent("UNIT_SPELLCAST_START", "player")

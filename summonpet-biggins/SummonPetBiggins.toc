@@ -1,9 +1,9 @@
-## Interface: 120107, 120105
+## Interface: 120107, 120105, 16001
 ## Title: |cFFFFD100SummonPet Biggins|r
 ## Notes: Ultra-lightweight, event-driven companion pet summoner with native keybind, zero PetJournal hooking, and clean settings.
 ## Author: Biggins
 ## X-Credits: Callie (Caliaha) - Creator of the original BartrubySummonPet
-## Version: 1.5.5
+## Version: 1.5.6
 ## SavedVariables: SummonPetBigginsDB
 ## Category: Collections
 ## IconTexture: Interface\AddOns\SummonPetBiggins\logo.jpg

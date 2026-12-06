@@ -1,3 +1,8 @@
+# SummonPet Biggins v1.5.6 (2026-12-06)
+
+### WoW Forever Compatibility (Experimental)
+- **WoW Forever (`16001`) Support (`SummonPetBiggins.toc`, `SummonPetBiggins.lua`, `Core/Constants.lua`):** Added `16001` to `## Interface:`, guarded Retail-only event registrations (`SCENARIO_UPDATE`, `CHALLENGE_MODE_*`, `PLAYER_MOUNT_DISPLAY_CHANGED`, `ZONE_CHANGED_NEW_AREA`) with `SafeRegisterEvent`, added `C_PetJournal` availability guard in `CanSummon()`, and enabled automated WoW Forever CurseForge tagging alongside Retail (`120107`, `120105`). Experimental WoW Forever support - please report any issues!
+
 # SummonPet Biggins v1.5.5 (2026-11-27)
 
 ### Architecture Modularization & Settings Decoupling
