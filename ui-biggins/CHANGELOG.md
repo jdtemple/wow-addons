@@ -1,5 +1,11 @@
 # UI Biggins Changelog
 
+## v1.6.3 (2026-12-06)
+
+### WoW Forever Compatibility (Experimental)
+* **WoW Forever (`16001`) Interface Support (`UIBiggins.toc`):** Added `16001` to `## Interface:` for **experimental** WoW Forever support alongside Retail (`120107`, `120105`). Fonts, Chat Box, Nixie Clock, `/played` Odometer, and Hide Macro/Keybind Text are expected to work cleanly; **Flatten Action Bar Buttons** may have minor visual quirks depending on Forever's button layering and is marked experimental while testers verify it.
+* **Graceful Mask Atlas Fallback (`Core/Skinning.lua`):** Guarded `GetSquircleMaskAtlas()` with `C_Texture.GetAtlasInfo()` so missing Retail squircle mask atlases skip masking cleanly instead of applying an invalid atlas.
+
 ## v1.6.2 (2026-12-05)
 
 ### Time Played Odometer Skins, Font Inheritance & UI Polish

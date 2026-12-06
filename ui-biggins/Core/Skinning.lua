@@ -7,12 +7,16 @@ local C_Texture = C_Texture
 local Skinning = {}
 addon.Skinning = Skinning
 
--- Returns the atlas name for the 45-degree chamfer squircle mask
+-- Returns the atlas name for the 45-degree chamfer squircle mask, or nil if unavailable
 local function GetSquircleMaskAtlas()
-    if C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo("UI-HUD-CoolDownManager-Mask") then
-        return "UI-HUD-CoolDownManager-Mask"
+    if C_Texture and C_Texture.GetAtlasInfo then
+        if C_Texture.GetAtlasInfo("UI-HUD-CoolDownManager-Mask") then
+            return "UI-HUD-CoolDownManager-Mask"
+        elseif C_Texture.GetAtlasInfo("UI-HUD-ActionBar-IconFrame-Mask") then
+            return "UI-HUD-ActionBar-IconFrame-Mask"
+        end
     end
-    return "UI-HUD-ActionBar-IconFrame-Mask"
+    return nil
 end
 
 -- Returns the atlas/texture for the subtle drop shadow
@@ -30,8 +34,10 @@ function Skinning:ApplySquircleMask(texture, parentFrame)
     if not parentFrame then return end
 
     if not parentFrame.__bigginsMask then
+        local maskAtlas = GetSquircleMaskAtlas()
+        if not maskAtlas then return nil end
         local mask = parentFrame:CreateMaskTexture()
-        mask:SetAtlas(GetSquircleMaskAtlas())
+        mask:SetAtlas(maskAtlas)
         mask:SetAllPoints(texture)
         parentFrame.__bigginsMask = mask
     end

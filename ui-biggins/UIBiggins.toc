@@ -1,8 +1,8 @@
-## Interface: 120107, 120105
+## Interface: 120107, 120105, 16001
 ## Title: |cFFFFD100UI Biggins|r
 ## Notes: Clean, flat action bar and TellMeWhen styling, with global modern font replacement.
 ## Author: Biggins
-## Version: 1.6.2
+## Version: 1.6.3
 ## SavedVariables: UIBigginsDB
 ## Category: User Interface
 ## IconTexture: Interface\AddOns\UIBiggins\logo.jpg

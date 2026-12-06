@@ -1,6 +1,8 @@
 # UI Biggins
 
-**UI Biggins** is an ultra-clean, lightweight action bar and interface visual enhancer for *World of Warcraft: Midnight* and *The War Within*.
+**UI Biggins** is an ultra-clean, lightweight action bar and interface visual enhancer for *World of Warcraft: Midnight* and *The War Within* (with **experimental support for *World of Warcraft: Forever* (`16001`)**).
+
+> **WoW Forever Note:** Forever (`16001`) compatibility is experimental and currently being tested. Fonts, Chat Box, Nixie Clock, `/played` Odometer, and Hide Macro/Keybind Text should work out of the box; please report any visual quirks with **Flatten Action Bar Buttons**!
 
 Part of the **Biggins Suite**, it modernizes your default action buttons and companion addons with clean, flat squircle geometry, soft drop shadows matching Blizzard's Cooldown Manager, signature gold telemetry status bar framing, and intelligent contextual text management.
 
