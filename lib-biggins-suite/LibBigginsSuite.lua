@@ -128,7 +128,7 @@ function Suite:GetOrCreateParentCategory(addonDir)
         {
             name  = "AnglerBiggins",
             title = "Angler Biggins",
-            desc  = "Automates Underlight Angler water walking, fish form, and underwater breathing.",
+            desc  = "Automates Underlight Angler water walking, fish form, swim speed, and underwater breathing.",
         },
         {
             name  = "AutoJoinBiggins",
@@ -163,7 +163,7 @@ function Suite:GetOrCreateParentCategory(addonDir)
         {
             name  = "SummonPetBiggins",
             title = "SummonPet Biggins",
-            desc  = "Ultra-lightweight companion pet summoner with native keybind & smart auto-dismiss.",
+            desc  = "Lightweight companion pet summoner with native keybind & smart auto-dismiss.",
         },
         {
             name  = "UIBiggins",

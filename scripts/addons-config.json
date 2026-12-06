@@ -24,7 +24,8 @@
     },
     "lazyspeed-biggins": {
       "name": "LazySpeed Biggins",
-      "projectId": 1678350
+      "projectId": 1678350,
+      "includeForever": true
     },
     "perf-biggins": {
       "name": "Perf Biggins",

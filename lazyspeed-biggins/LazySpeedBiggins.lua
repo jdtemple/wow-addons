@@ -8,8 +8,8 @@
 
 local addonName, addon = ...
 _G["LazySpeedBiggins"] = addon
-addon.version = "4.4.0"
-_G["LazySpeedBiggins_Version"] = "4.4.0"
+addon.version = "4.4.1"
+_G["LazySpeedBiggins_Version"] = "4.4.1"
 
 -- Cache global functions
 local CreateFrame         = CreateFrame
@@ -29,18 +29,25 @@ local GetGlidingInfo      = C_PlayerInfo and C_PlayerInfo.GetGlidingInfo
 -- ==============================================================================
 local EventWatcherFrame = CreateFrame("Frame")
 
-EventWatcherFrame:RegisterEvent("ADDON_LOADED")                -- SavedVariables ready
-EventWatcherFrame:RegisterEvent("PLAYER_ENTERING_WORLD")       -- Login or zoning
-EventWatcherFrame:RegisterEvent("PLAYER_REGEN_DISABLED")        -- Entering combat
-EventWatcherFrame:RegisterEvent("PLAYER_REGEN_ENABLED")         -- Exiting combat
-EventWatcherFrame:RegisterEvent("PLAYER_MOUNT_DISPLAY_CHANGED") -- Mounting / Dismounting
-EventWatcherFrame:RegisterEvent("SPELL_UPDATE_CHARGES")        -- Vigor / Surge Forward charges update
-EventWatcherFrame:RegisterEvent("UPDATE_SHAPESHIFT_FORM")      -- Flight style / stance update
-EventWatcherFrame:RegisterEvent("CHALLENGE_MODE_START")         -- Mythic+ key started
-EventWatcherFrame:RegisterEvent("CHALLENGE_MODE_COMPLETED")     -- Mythic+ key completed
-EventWatcherFrame:RegisterEvent("CHALLENGE_MODE_RESET")         -- Mythic+ key reset
-EventWatcherFrame:RegisterEvent("ZONE_CHANGED_NEW_AREA")        -- Zone change
-EventWatcherFrame:RegisterUnitEvent("UNIT_AURA", "player")     -- Aura/buff updates (Thrill/Skim)
+local function SafeRegisterEvent(frame, eventName)
+    if C_EventUtils and C_EventUtils.IsEventValid and not C_EventUtils.IsEventValid(eventName) then
+        return
+    end
+    pcall(frame.RegisterEvent, frame, eventName)
+end
+
+EventWatcherFrame:RegisterEvent("ADDON_LOADED")                         -- SavedVariables ready
+EventWatcherFrame:RegisterEvent("PLAYER_ENTERING_WORLD")                -- Login or zoning
+EventWatcherFrame:RegisterEvent("PLAYER_REGEN_DISABLED")                -- Entering combat
+EventWatcherFrame:RegisterEvent("PLAYER_REGEN_ENABLED")                 -- Exiting combat
+SafeRegisterEvent(EventWatcherFrame, "PLAYER_MOUNT_DISPLAY_CHANGED")    -- Mounting / Dismounting
+SafeRegisterEvent(EventWatcherFrame, "SPELL_UPDATE_CHARGES")            -- Vigor / Surge Forward charges update
+SafeRegisterEvent(EventWatcherFrame, "UPDATE_SHAPESHIFT_FORM")          -- Flight style / stance update
+SafeRegisterEvent(EventWatcherFrame, "CHALLENGE_MODE_START")            -- Mythic+ key started
+SafeRegisterEvent(EventWatcherFrame, "CHALLENGE_MODE_COMPLETED")        -- Mythic+ key completed
+SafeRegisterEvent(EventWatcherFrame, "CHALLENGE_MODE_RESET")            -- Mythic+ key reset
+SafeRegisterEvent(EventWatcherFrame, "ZONE_CHANGED_NEW_AREA")           -- Zone change
+EventWatcherFrame:RegisterUnitEvent("UNIT_AURA", "player")              -- Aura/buff updates (Thrill/Skim)
 
 EventWatcherFrame:SetScript("OnEvent", function(self, event, arg1)
     if event == "ADDON_LOADED" and arg1 == "LazySpeedBiggins" then

@@ -1,3 +1,8 @@
+# LazySpeed Biggins v4.4.1
+
+### WoW Forever Compatibility (Experimental)
+- **WoW Forever (`16001`) Support (`LazySpeedBiggins.toc`, `LazySpeedBiggins.lua`):** Added `16001` to `## Interface:`, guarded Retail-only event registrations (`SPELL_UPDATE_CHARGES`, `CHALLENGE_MODE_*`, `PLAYER_MOUNT_DISPLAY_CHANGED`) with `SafeRegisterEvent`, and enabled automated WoW Forever CurseForge tagging alongside Retail (`120107`, `120105`). Experimental WoW Forever support - please report any issues!
+
 # LazySpeed Biggins v4.4.0
 
 ### Added

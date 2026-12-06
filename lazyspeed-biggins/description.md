@@ -1,6 +1,6 @@
 # LazySpeed Biggins
 
-**LazySpeed Biggins** is an ultra-lightweight, high-performance flight, swim, and movement speedometer for *World of Warcraft: Midnight* and *The War Within*.
+**LazySpeed Biggins** is an ultra-lightweight, high-performance flight, swim, and movement speedometer for *World of Warcraft: Midnight* and *The War Within* *(with experimental support for **World of Warcraft: Forever (`16001`)** - please report any issues!)*.
 
 Engineered with a sleek, modern **nameplate-style HUD** and a classic **Blizzard Metallic Gold** border, it provides real-time velocity telemetry without ever cluttering your screen or impacting your frame rates.
 
