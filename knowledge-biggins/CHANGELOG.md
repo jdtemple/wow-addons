@@ -1,3 +1,8 @@
+# Knowledge Biggins v2.2.0
+
+### Added
+- **Pickup Sound Notification (`KnowledgeBiggins.lua`, `Modules/Button.lua`, `Core/Options.lua`)**: Added an audio notification when a new matched item enters your bags (suppressed on login and `/reload`). Includes a **Pickup Sound** dropdown (`None (Muted)`, `WoW Level Up` ID `569593` as default, `Clockwork Ratchet` ID `2906067`, plus Gnome, Mechagnome, and Goblin Female/Male Cheers), a **Play Test** button, and a **Sound Channel** selector (`SFX`, `Master`, `Dialog`, `Ambience`) in Options.
+
 # Knowledge Biggins v2.1.1
 
 ### Added

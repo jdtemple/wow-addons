@@ -198,10 +198,108 @@ function addon:RegisterSettingsUI()
     end
 
     -- --------------------------------------------------------------------------
+    -- Pickup Sound Settings (Indented 20px)
+    -- --------------------------------------------------------------------------
+    local soundHeader = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    soundHeader:SetPoint("TOPLEFT", sortDropdown, "BOTTOMLEFT", 0, -14)
+    soundHeader:SetText("Pickup Sound:")
+
+    local soundChoices = addon.PICKUP_SOUNDS or {
+        { id = "none", name = "None (Muted)" },
+    }
+    local channelChoices = {
+        { id = "SFX",      name = "SFX" },
+        { id = "Master",   name = "Master" },
+        { id = "Dialog",   name = "Dialog" },
+        { id = "Ambience", name = "Ambience" },
+    }
+
+    local soundDropdown = CreateFrame("DropdownButton", "KnowledgeBigginsSoundDropdown", panel, "WowStyle1DropdownTemplate")
+    soundDropdown:SetPoint("TOPLEFT", soundHeader, "BOTTOMLEFT", 0, -6)
+    soundDropdown:SetSize(180, 24)
+
+    local function UpdateSoundDropdownVisual(choiceId)
+        local curId = choiceId or (KnowledgeBigginsDB and KnowledgeBigginsDB.pickupSound) or addon.defaults.pickupSound or "wow_levelup"
+        local displayName = "None (Muted)"
+        for _, c in ipairs(soundChoices) do
+            if c.id == curId then
+                displayName = c.name
+                break
+            end
+        end
+        if soundDropdown.SetDefaultText then soundDropdown:SetDefaultText(displayName) end
+        if soundDropdown.SetText then soundDropdown:SetText(displayName) end
+    end
+    panel.UpdateSoundDropdownVisual = UpdateSoundDropdownVisual
+
+    if soundDropdown.SetupMenu then
+        soundDropdown:SetupMenu(function(btn, rootDescription)
+            rootDescription:SetTag("KNOWLEDGEBIGGINS_SOUND_DROPDOWN")
+            for _, c in ipairs(soundChoices) do
+                local isSelected = function()
+                    local cur = (KnowledgeBigginsDB and KnowledgeBigginsDB.pickupSound) or addon.defaults.pickupSound or "wow_levelup"
+                    return cur == c.id
+                end
+                local setSelected = function()
+                    local db = KnowledgeBigginsDB or addon.defaults
+                    db.pickupSound = c.id
+                    UpdateSoundDropdownVisual(c.id)
+                end
+                rootDescription:CreateRadio(c.name, isSelected, setSelected)
+            end
+        end)
+    end
+
+    local btnTestSound = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
+    btnTestSound:SetPoint("LEFT", soundDropdown, "RIGHT", 8, 0)
+    btnTestSound:SetSize(80, 24)
+    btnTestSound:SetText("Play Test")
+    btnTestSound:SetScript("OnClick", function()
+        if addon.PlayPickupSound then
+            addon:PlayPickupSound()
+        end
+    end)
+    btnTestSound:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetText("Preview the currently selected pickup sound.", 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    btnTestSound:SetScript("OnLeave", function() GameTooltip:Hide() end)
+
+    local channelDropdown = CreateFrame("DropdownButton", "KnowledgeBigginsChannelDropdown", panel, "WowStyle1DropdownTemplate")
+    channelDropdown:SetPoint("LEFT", btnTestSound, "RIGHT", 8, 0)
+    channelDropdown:SetSize(110, 24)
+
+    local function UpdateChannelDropdownVisual(choiceId)
+        local curId = choiceId or (KnowledgeBigginsDB and KnowledgeBigginsDB.pickupSoundChannel) or addon.defaults.pickupSoundChannel or "SFX"
+        if channelDropdown.SetDefaultText then channelDropdown:SetDefaultText(curId) end
+        if channelDropdown.SetText then channelDropdown:SetText(curId) end
+    end
+    panel.UpdateChannelDropdownVisual = UpdateChannelDropdownVisual
+
+    if channelDropdown.SetupMenu then
+        channelDropdown:SetupMenu(function(btn, rootDescription)
+            rootDescription:SetTag("KNOWLEDGEBIGGINS_CHANNEL_DROPDOWN")
+            for _, c in ipairs(channelChoices) do
+                local isSelected = function()
+                    local cur = (KnowledgeBigginsDB and KnowledgeBigginsDB.pickupSoundChannel) or addon.defaults.pickupSoundChannel or "SFX"
+                    return cur == c.id
+                end
+                local setSelected = function()
+                    local db = KnowledgeBigginsDB or addon.defaults
+                    db.pickupSoundChannel = c.id
+                    UpdateChannelDropdownVisual(c.id)
+                end
+                rootDescription:CreateRadio(c.name, isSelected, setSelected)
+            end
+        end)
+    end
+
+    -- --------------------------------------------------------------------------
     -- Block List Management (Indented 20px under Enable)
     -- --------------------------------------------------------------------------
     local blHeader = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-    blHeader:SetPoint("TOPLEFT", sortDropdown, "BOTTOMLEFT", 0, -16)
+    blHeader:SetPoint("TOPLEFT", soundDropdown, "BOTTOMLEFT", 0, -16)
     blHeader:SetText("Block List:")
 
     local blCount = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
@@ -326,12 +424,31 @@ function addon:RegisterSettingsUI()
         if UpdateSortDropdownVisual then
             UpdateSortDropdownVisual(db.sortOrder or "name")
         end
+        if UpdateSoundDropdownVisual then
+            UpdateSoundDropdownVisual(db.pickupSound or addon.defaults.pickupSound)
+        end
+        if UpdateChannelDropdownVisual then
+            UpdateChannelDropdownVisual(db.pickupSoundChannel or addon.defaults.pickupSoundChannel)
+        end
         local childAlpha = isEnabled and 1.0 or 0.5
         if sortHeader then sortHeader:SetAlpha(childAlpha) end
         if sortDesc then sortDesc:SetAlpha(childAlpha) end
         if sortDropdown then
             sortDropdown:SetEnabled(isEnabled)
             sortDropdown:SetAlpha(childAlpha)
+        end
+        if soundHeader then soundHeader:SetAlpha(childAlpha) end
+        if soundDropdown then
+            soundDropdown:SetEnabled(isEnabled)
+            soundDropdown:SetAlpha(childAlpha)
+        end
+        if btnTestSound then
+            btnTestSound:SetEnabled(isEnabled)
+            btnTestSound:SetAlpha(childAlpha)
+        end
+        if channelDropdown then
+            channelDropdown:SetEnabled(isEnabled)
+            channelDropdown:SetAlpha(childAlpha)
         end
         if blHeader then blHeader:SetAlpha(childAlpha) end
         if blCount then blCount:SetAlpha(childAlpha) end

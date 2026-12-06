@@ -37,12 +37,14 @@ addon.defaults = {
     detectOpenable = true,
     detectCollections = true,
     sortOrder = "name",
+    pickupSound = "wow_levelup",
+    pickupSoundChannel = "SFX",
     blacklist = {},
 }
 
 local KnowledgeBiggins = {}
 _G["KnowledgeBiggins"] = KnowledgeBiggins
-KnowledgeBiggins.version = "2.1.1"
+KnowledgeBiggins.version = "2.2.0"
 
 -- Native Blizzard Keybinding strings
 _G["BINDING_HEADER_KNOWLEDGEBIGGINS_HEADER"] = "Knowledge Biggins"
@@ -54,6 +56,39 @@ addon.currentLootedItem = nil
 addon.optionsPanel = nil
 addon.lootOrderHistory = {}
 addon.lootSequence = 0
+addon.knownBagItems = {}
+addon.initialScanDone = false
+
+addon.PICKUP_SOUNDS = {
+    { id = "none",               name = "None (Muted)" },
+    { id = "ratchet",            name = "Clockwork Ratchet",       type = "fileid", value = 2906067 },
+    { id = "gnome_f_cheer",      name = "Gnome Female Cheer",      type = "fileid", value = 540434 },
+    { id = "gnome_m_cheer",      name = "Gnome Male Cheer",        type = "fileid", value = 540493 },
+    { id = "goblin_f_cheer",     name = "Goblin Female Cheer",     type = "fileid", value = 541792 },
+    { id = "goblin_m_cheer",     name = "Goblin Male Cheer",       type = "fileid", value = 542010 },
+    { id = "mechagnome_f_cheer", name = "Mechagnome Female Cheer", type = "fileid", value = 3107638 },
+    { id = "mechagnome_m_cheer", name = "Mechagnome Male Cheer",   type = "fileid", value = 3107169 },
+    { id = "wow_levelup",        name = "WoW Level Up",            type = "fileid", value = 569593 },
+}
+
+function addon:PlayPickupSound(soundId, channel)
+    local db = KnowledgeBigginsDB or addon.defaults
+    local targetId = soundId or db.pickupSound or "wow_levelup"
+    if targetId == "none" then return end
+
+    local targetChannel = channel or db.pickupSoundChannel or "SFX"
+    for i = 1, #addon.PICKUP_SOUNDS do
+        local entry = addon.PICKUP_SOUNDS[i]
+        if entry.id == targetId and entry.value then
+            if entry.type == "soundkit" and PlaySound then
+                PlaySound(entry.value, targetChannel)
+            elseif PlaySoundFile then
+                PlaySoundFile(entry.value, targetChannel)
+            end
+            return
+        end
+    end
+end
 
 local math_max = math.max
 local NUM_TOTAL_EQUIPPED_BAG_SLOTS = NUM_TOTAL_EQUIPPED_BAG_SLOTS
@@ -133,13 +168,17 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1, ...)
         addon:ApplyPosition()
         addon:RegisterSettingsUI()
     elseif event == "PLAYER_ENTERING_WORLD" then
+        addon.initialScanDone = false
         addon:UpdateLootOrderTracking()
         addon:UpdateKnowledgeButton()
+        addon.initialScanDone = true
         if C_Timer and C_Timer.After then
             C_Timer.After(0.5, function()
                 if not InCombatLockdown() and addon.UpdateKnowledgeButton then
+                    addon.initialScanDone = false
                     addon:UpdateLootOrderTracking()
                     addon:UpdateKnowledgeButton()
+                    addon.initialScanDone = true
                 end
             end)
         end

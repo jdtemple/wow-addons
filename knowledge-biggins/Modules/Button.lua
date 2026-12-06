@@ -312,6 +312,20 @@ function addon:UpdateKnowledgeButton()
     button:SetScale(db.scale or 1.0)
 
     local items = addon:ScanBagsForKnowledge()
+    local newKnown = {}
+    local hasNewPickup = false
+    for i = 1, #items do
+        local entry = items[i]
+        newKnown[entry.itemID] = true
+        if addon.initialScanDone and not (addon.knownBagItems and addon.knownBagItems[entry.itemID]) then
+            hasNewPickup = true
+        end
+    end
+    addon.knownBagItems = newKnown
+    if hasNewPickup and addon.PlayPickupSound then
+        addon:PlayPickupSound()
+    end
+
     if #items == 0 then
         addon.currentLootedItem = nil
         if db.alwaysShow or not db.locked then
