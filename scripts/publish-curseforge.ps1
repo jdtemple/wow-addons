@@ -169,6 +169,28 @@ if ($GameVersions.Count -gt 0) {
                 Write-Warning "CurseForge does not currently list version '$verStr' under Retail; skipping."
             }
         }
+
+        # Optional WoW Forever tagging when addon enables includeForever
+        if ($addonMeta.includeForever -eq $true) {
+            $cfVersionTypes = Invoke-RestMethod -Uri "https://wow.curseforge.com/api/game/version-types" -Headers @{ "X-Api-Token" = $ApiKey } -Method Get
+            $foreverType = $cfVersionTypes | Where-Object { $_.name -match "Forever" -or $_.slug -match "forever" } | Select-Object -First 1
+            if ($foreverType) {
+                $foreverVersions = @($cfVersions | Where-Object { $_.gameVersionTypeID -eq $foreverType.id })
+                Write-Host "Found Forever version type: $($foreverType.name) (TypeID: $($foreverType.id), Slug: $($foreverType.slug))"
+                $foreverMatch = $foreverVersions | Where-Object { $_.name -in @("1.16.1", "16.0.1", "1.16.0") } | Sort-Object id -Descending | Select-Object -First 1
+                if (-not $foreverMatch) {
+                    $foreverMatch = $foreverVersions | Sort-Object id -Descending | Select-Object -First 1
+                }
+                if ($foreverMatch) {
+                    $resolvedVersions += $foreverMatch.id
+                    Write-Host "Matched Forever game version: $($foreverMatch.name) (CurseForge ID: $($foreverMatch.id))"
+                } else {
+                    Write-Warning "No versions found under Forever TypeID $($foreverType.id)."
+                }
+            } else {
+                Write-Warning "Could not find a WoW Forever gameVersionTypeID from CurseForge API."
+            }
+        }
     } catch {
         Write-Warning "Could not fetch game versions from CurseForge API: $_"
     }

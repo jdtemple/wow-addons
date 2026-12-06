@@ -1,5 +1,10 @@
 # UI Biggins Changelog
 
+## v1.6.4 (2026-12-06)
+
+### Release Tagging
+* Re-released with **WoW Forever (`16001`)** CurseForge game version tagging enabled alongside Retail (`12.1.7`, `12.1.5`). Experimental WoW Forever support — please report any visual quirks with **Flatten Action Bar Buttons**!
+
 ## v1.6.3 (2026-12-06)
 
 ### WoW Forever Compatibility (Experimental)

@@ -38,7 +38,8 @@
     },
     "ui-biggins": {
       "name": "UI Biggins",
-      "projectId": 1834817
+      "projectId": 1834817,
+      "includeForever": true
     }
   }
 }
