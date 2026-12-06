@@ -92,11 +92,15 @@ local function EvaluateTooltipLines(data)
     local isCollection = false
     local alreadyKnown = false
     local isRetrieving = false
+    local hasUseLine   = false
 
     for _, line in ipairs(data.lines) do
         local text = ExtractLineText(line)
         if text and type(text) == "string" then
             local lower = text:lower()
+            if lower:find("^use:") or lower:find("right click", 1, true) then
+                hasUseLine = true
+            end
             if (RETRIEVING_ITEM_INFO and text:find(RETRIEVING_ITEM_INFO, 1, true)) or lower:find("retrieving item information", 1, true) then
                 isRetrieving = true
             end
@@ -141,7 +145,7 @@ local function EvaluateTooltipLines(data)
         end
     end
 
-    return isKnowledge, (isOpenable and not isLocked), (isCollection and not alreadyKnown), isRetrieving
+    return isKnowledge, (isOpenable and not isLocked), (isCollection and not alreadyKnown), isRetrieving, hasUseLine
 end
 
 function addon:IsDefaultKnowledgeItem(bag, slot, itemID, itemLink)
@@ -210,7 +214,7 @@ function addon:IsKnowledgeItem(bag, slot, itemID, itemLink, containerInfo)
         return false, nil
     end
 
-    local isKnowledge, isOpenable, isCollection, isRetrieving = EvaluateTooltipLines(data)
+    local isKnowledge, isOpenable, isCollection, isRetrieving, hasUseLine = EvaluateTooltipLines(data)
 
     if isKnowledge then
         addon.knowledgeItemCache[itemID] = true
@@ -234,9 +238,11 @@ function addon:IsKnowledgeItem(bag, slot, itemID, itemLink, containerInfo)
     end
 
     -- Confirmed non-knowledge / non-openable / non-collection item: cache negatively
-    -- Skip negative caching if tooltip is still retrieving item information, and require
-    -- a 1.5s grace period so freshly looted items with partial tooltip lines are not locked out.
-    if not isRetrieving and data.lines and #data.lines >= 2 then
+    -- Skip negative caching if tooltip is incomplete (retrieving, < 2 lines, or usable spell without Use: line yet),
+    -- and require a 1.5s grace period so freshly looted items are not locked out prematurely.
+    local hasSpell = C_Item and C_Item.GetItemSpell and (C_Item.GetItemSpell(itemID) ~= nil)
+    local tooltipIncomplete = isRetrieving or not data.lines or #data.lines < 2 or (hasSpell and not hasUseLine)
+    if not tooltipIncomplete then
         local now = GetTime()
         local firstSeen = addon.nonMatchPending[itemID]
         if not firstSeen then

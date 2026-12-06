@@ -157,6 +157,14 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1, ...)
                 if not InCombatLockdown() and addon.UpdateKnowledgeButton then
                     addon:UpdateLootOrderTracking()
                     addon:UpdateKnowledgeButton()
+                    if addon.nonMatchPending and next(addon.nonMatchPending) ~= nil then
+                        C_Timer.After(2.0, function()
+                            if not InCombatLockdown() and addon.UpdateKnowledgeButton then
+                                addon:UpdateLootOrderTracking()
+                                addon:UpdateKnowledgeButton()
+                            end
+                        end)
+                    end
                 end
             end)
         end
