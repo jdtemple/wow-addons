@@ -313,12 +313,18 @@ function addon:UpdateKnowledgeButton()
 
     local items = addon:ScanBagsForKnowledge()
     local newKnown = {}
-    local hasNewPickup = false
     for i = 1, #items do
         local entry = items[i]
-        newKnown[entry.itemID] = true
-        if addon.initialScanDone and not (addon.knownBagItems and addon.knownBagItems[entry.itemID]) then
-            hasNewPickup = true
+        newKnown[entry.itemID] = (newKnown[entry.itemID] or 0) + (entry.count or 1)
+    end
+    local hasNewPickup = false
+    if addon.initialScanDone then
+        for itemID, newCount in pairs(newKnown) do
+            local prevCount = (addon.knownBagItems and addon.knownBagItems[itemID]) or 0
+            if newCount > prevCount then
+                hasNewPickup = true
+                break
+            end
         end
     end
     addon.knownBagItems = newKnown

@@ -1,3 +1,8 @@
+# Knowledge Biggins v2.2.1
+
+### Fixed
+- **Stacked Item Pickup Sound (`Modules/Button.lua`)**: Track total bag count per `itemID` instead of a boolean flag so looting additional copies of a matched item already in your bags (e.g., a 2nd or 3rd *Cloudy Quartz*) triggers the pickup sound, while clicking through stacks or splitting stacks remains silent.
+
 # Knowledge Biggins v2.2.0
 
 ### Added
