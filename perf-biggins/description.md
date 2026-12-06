@@ -1,6 +1,6 @@
 # Perf Biggins
 
-**Perf Biggins** is an ultra-lightweight, dedicated World of Warcraft HUD addon that displays a sleek tri-bar gauge for **FPS**, **World Latency**, and **Home Latency** with zero memory churn and instant responsiveness.
+**Perf Biggins** is an ultra-lightweight, dedicated World of Warcraft HUD addon that displays a sleek tri-bar gauge for **FPS**, **World Latency**, and **Home Latency** with zero memory churn and instant responsiveness. *(Includes experimental support for **World of Warcraft: Forever (`16001`)** - please report any issues!)*
 
 ### Features
 - **Integrated Tri-Bar HUD:** Real-time telemetry for FPS, World ping, and Home ping in a single cohesive unit.

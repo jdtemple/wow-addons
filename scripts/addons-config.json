@@ -26,7 +26,8 @@
     },
     "perf-biggins": {
       "name": "Perf Biggins",
-      "projectId": 1760380
+      "projectId": 1760380,
+      "includeForever": true
     },
     "saferelease-biggins": {
       "name": "SafeRelease Biggins",

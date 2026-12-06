@@ -1,3 +1,8 @@
+# Perf Biggins v1.7.2 (2026-12-06)
+
+### WoW Forever Compatibility (Experimental)
+- **WoW Forever (`16001`) Support (`PerfBiggins.toc`):** Added `16001` to `## Interface:` and enabled automated WoW Forever CurseForge tagging alongside Retail (`120107`, `120105`). Experimental WoW Forever support - please report any issues!
+
 # Perf Biggins v1.7.1 (2026-11-27)
 
 ### Architecture Modularization & Settings Decoupling
