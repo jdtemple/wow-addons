@@ -153,6 +153,12 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1, ...)
                     addon:UpdateKnowledgeButton()
                 end
             end)
+            C_Timer.After(1.6, function()
+                if not InCombatLockdown() and addon.UpdateKnowledgeButton then
+                    addon:UpdateLootOrderTracking()
+                    addon:UpdateKnowledgeButton()
+                end
+            end)
         end
     elseif event == "ITEM_DATA_LOAD_RESULT" then
         local loadedItemID, success = arg1, ...

@@ -19,6 +19,7 @@ local C_Container              = C_Container
 local C_TooltipInfo            = C_TooltipInfo
 local C_Item                   = C_Item
 local TooltipUtil              = TooltipUtil
+local GetTime                  = GetTime
 
 local NUM_TOTAL_EQUIPPED_BAG_SLOTS = NUM_TOTAL_EQUIPPED_BAG_SLOTS
 local ITEM_OPENABLE                = ITEM_OPENABLE
@@ -29,11 +30,13 @@ local LOCKED                       = LOCKED
 addon.knowledgeItemCache = {}
 addon.openableItemCache  = {}
 addon.nonMatchCache      = {}
+addon.nonMatchPending    = {}
 
 function addon:ClearDetectionCache()
     wipe(addon.knowledgeItemCache)
     wipe(addon.openableItemCache)
     wipe(addon.nonMatchCache)
+    wipe(addon.nonMatchPending)
 end
 
 local function ExtractLineText(line)
@@ -231,9 +234,17 @@ function addon:IsKnowledgeItem(bag, slot, itemID, itemLink, containerInfo)
     end
 
     -- Confirmed non-knowledge / non-openable / non-collection item: cache negatively
-    -- Skip negative caching if tooltip is still retrieving item information
+    -- Skip negative caching if tooltip is still retrieving item information, and require
+    -- a 1.5s grace period so freshly looted items with partial tooltip lines are not locked out.
     if not isRetrieving and data.lines and #data.lines >= 2 then
-        addon.nonMatchCache[itemID] = true
+        local now = GetTime()
+        local firstSeen = addon.nonMatchPending[itemID]
+        if not firstSeen then
+            addon.nonMatchPending[itemID] = now
+        elseif (now - firstSeen) >= 1.5 then
+            addon.nonMatchPending[itemID] = nil
+            addon.nonMatchCache[itemID] = true
+        end
     end
     return false, nil
 end

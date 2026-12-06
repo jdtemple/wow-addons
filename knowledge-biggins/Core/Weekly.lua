@@ -277,7 +277,7 @@ end
 
 function addon:AppendWeeklyTooltipLines(tooltip)
     if not tooltip then return end
-    local summary = addon.weeklySummary or addon:RefreshWeeklyStatus()
+    local summary = addon:RefreshWeeklyStatus()
     if not summary or #summary == 0 then return end
 
     tooltip:AddLine(" ")
@@ -342,6 +342,16 @@ function addon:PrintWeeklySummary()
     end
 end
 
+local pendingWeeklyRefresh = false
+
+local function DoWeeklyRefresh()
+    pendingWeeklyRefresh = false
+    addon:RefreshWeeklyStatus()
+    if addon.RefreshButtonTooltip then
+        addon:RefreshButtonTooltip()
+    end
+end
+
 local weeklyEventFrame = CreateFrame("Frame", "KnowledgeBigginsWeeklyEventFrame")
 weeklyEventFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
 weeklyEventFrame:RegisterEvent("QUEST_TURNED_IN")
@@ -350,9 +360,13 @@ weeklyEventFrame:RegisterEvent("SKILL_LINES_CHANGED")
 weeklyEventFrame:RegisterEvent("BAG_UPDATE_DELAYED")
 weeklyEventFrame:RegisterEvent("TRAIT_CONFIG_UPDATED")
 
-weeklyEventFrame:SetScript("OnEvent", function()
+weeklyEventFrame:SetScript("OnEvent", function(_, event)
     addon:RefreshWeeklyStatus()
     if addon.RefreshButtonTooltip then
         addon:RefreshButtonTooltip()
+    end
+    if not pendingWeeklyRefresh and C_Timer and C_Timer.After and (event == "BAG_UPDATE_DELAYED" or event == "QUEST_TURNED_IN" or event == "CURRENCY_DISPLAY_UPDATE") then
+        pendingWeeklyRefresh = true
+        C_Timer.After(0.5, DoWeeklyRefresh)
     end
 end)
