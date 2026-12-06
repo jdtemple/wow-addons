@@ -1,6 +1,6 @@
 # ChatLink Biggins
 
-**ChatLink Biggins** is an ultra-lightweight, dedicated World of Warcraft addon designed to make web links shared in chat clickable for instant copy-pasting (`Ctrl+C` -> `Enter`) and display native player tooltips when hovering over character names in chat.
+**ChatLink Biggins** is an ultra-lightweight, dedicated World of Warcraft addon designed to make web links shared in chat clickable for instant copy-pasting (`Ctrl+C` -> `Enter`) and display native player tooltips when hovering over character names in chat. *(Includes experimental support for **World of Warcraft: Forever (`16001`)** - please report any issues!)*
 
 ---
 

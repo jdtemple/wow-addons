@@ -30,7 +30,7 @@
 
 local addonName, addon = ...
 _G["ChatLinkBiggins"] = addon
-addon.version = "1.2.2"
+addon.version = "1.2.3"
 
 -- Cache global functions
 local CreateFrame = CreateFrame

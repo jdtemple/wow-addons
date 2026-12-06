@@ -15,7 +15,8 @@
     },
     "chatlink-biggins": {
       "name": "ChatLink Biggins",
-      "projectId": 1763882
+      "projectId": 1763882,
+      "includeForever": true
     },
     "knowledge-biggins": {
       "name": "Knowledge Biggins",
