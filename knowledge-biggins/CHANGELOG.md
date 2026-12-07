@@ -1,3 +1,8 @@
+# Knowledge Biggins v2.2.3
+
+### Fixed
+- **Login Pickup Sound Suppression (`KnowledgeBiggins.lua`, `Modules/Button.lua`)**: Added a 4-second post-`PLAYER_ENTERING_WORLD` grace window (`loginSuppressUntil`) so delayed bag/item-data load events on cold login never trigger the pickup sound for items already sitting in your bags.
+
 # Knowledge Biggins v2.2.2
 
 ### Fixed

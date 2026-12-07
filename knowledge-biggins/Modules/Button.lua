@@ -22,6 +22,7 @@ local math_min                     = math.min
 local GetCursorInfo                = GetCursorInfo
 local ClearCursor                  = ClearCursor
 
+local GetTime                      = GetTime
 local C_Texture                    = C_Texture
 local C_Item                       = C_Item
 local GetItemCount                 = GetItemCount
@@ -323,7 +324,8 @@ function addon:UpdateKnowledgeButton()
         newKnown[entry.itemID] = (newKnown[entry.itemID] or 0) + (entry.count or 1)
     end
     local hasNewPickup = false
-    if addon.initialScanDone then
+    local canPlaySound = addon.initialScanDone and (not addon.loginSuppressUntil or (GetTime and GetTime() or 0) >= addon.loginSuppressUntil)
+    if canPlaySound then
         for itemID, newCount in pairs(newKnown) do
             local prevCount = (addon.knownBagItems and addon.knownBagItems[itemID]) or 0
             if newCount > prevCount then

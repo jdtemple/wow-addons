@@ -2,7 +2,7 @@
 ## Title: Knowledge Biggins
 ## Notes: Lightweight popup button to instantly study and consume profession knowledge items from your bags without menu diving.
 ## Author: Biggins
-## Version: 2.2.2
+## Version: 2.2.3
 ## SavedVariables: KnowledgeBigginsDB
 ## Category: Professions
 ## IconTexture: Interface\Icons\INV_Misc_Book_11

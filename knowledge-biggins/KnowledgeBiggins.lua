@@ -44,7 +44,7 @@ addon.defaults = {
 
 local KnowledgeBiggins = {}
 _G["KnowledgeBiggins"] = KnowledgeBiggins
-KnowledgeBiggins.version = "2.2.2"
+KnowledgeBiggins.version = "2.2.3"
 
 -- Native Blizzard Keybinding strings
 _G["BINDING_HEADER_KNOWLEDGEBIGGINS_HEADER"] = "Knowledge Biggins"
@@ -58,6 +58,7 @@ addon.lootOrderHistory = {}
 addon.lootSequence = 0
 addon.knownBagItems = {}
 addon.initialScanDone = false
+addon.loginSuppressUntil = 0
 
 addon.PICKUP_SOUNDS = {
     { id = "none",               name = "None (Muted)" },
@@ -169,6 +170,7 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1, ...)
         addon:RegisterSettingsUI()
     elseif event == "PLAYER_ENTERING_WORLD" then
         addon.initialScanDone = false
+        addon.loginSuppressUntil = (GetTime and GetTime() or 0) + 4.0
         addon:UpdateLootOrderTracking()
         addon:UpdateKnowledgeButton()
         addon.initialScanDone = true
