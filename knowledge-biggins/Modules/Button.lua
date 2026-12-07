@@ -311,6 +311,11 @@ function addon:UpdateKnowledgeButton()
 
     button:SetScale(db.scale or 1.0)
 
+    -- Abort scan if Backpack (bag 0) has not finished loading yet (e.g., mid-loading-screen)
+    if not C_Container or not C_Container.GetContainerNumSlots or (C_Container.GetContainerNumSlots(0) or 0) == 0 then
+        return
+    end
+
     local items = addon:ScanBagsForKnowledge()
     local newKnown = {}
     for i = 1, #items do

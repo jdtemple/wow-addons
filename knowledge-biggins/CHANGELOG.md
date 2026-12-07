@@ -1,3 +1,8 @@
+# Knowledge Biggins v2.2.2
+
+### Fixed
+- **Loading-Screen Bag Scan Guard (`Modules/Button.lua`)**: Skip bag scanning and `knownBagItems` updates when `C_Container.GetContainerNumSlots(0)` is `0` (inventory not yet initialized during zone/instance transitions), preventing false pickup sound triggers after zoning into dungeons or raids.
+
 # Knowledge Biggins v2.2.1
 
 ### Fixed
