@@ -8,7 +8,7 @@
 
 local addonName, addon = ...
 _G["AnglerBiggins"] = addon
-addon.version = "2.2.3"
+addon.version = "2.2.4"
 
 -- Cache global functions
 local CreateFrame              = CreateFrame
@@ -220,11 +220,7 @@ SlashCmdList["ANGLERBIGGINS"] = function(msg)
     else
         -- Open Settings Panel if empty or 'options'/'config', otherwise display help hint
         if cmd == "" or cmd == "options" or cmd == "config" then
-            if addon.categoryID and Settings and Settings.OpenToCategory then
-                Settings.OpenToCategory(addon.categoryID)
-            else
-                addon:PrintMsg("Type |cFFFFD100/anglerb help|r to view available commands.")
-            end
+            addon:PrintMsg("Options available in Esc -> Options -> AddOns -> Biggins AddOns -> Angler. Type |cFFFFD100/anglerb help|r for commands.")
         else
             addon:PrintMsg("Unknown command '|cFFFFD100" .. cmd .. "|r'. Type |cFFFFD100/anglerb help|r for available commands.")
         end

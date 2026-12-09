@@ -1,3 +1,8 @@
+# Perf Biggins v1.7.3 (2026-12-09)
+
+### Fixed
+- **Slash Command Taint Fix (`Core/Options.lua`, `LibBigginsSuite.lua`)**: Removed `Settings.OpenToCategory()` from `/perfb` (plus `/biggins` and the Addon Compartment entry in `LibBigginsSuite`) so running slash commands no longer taints Blizzard's `SettingsPanel` / `UIParentPanelManager`. Settings remain accessible via **Esc -> Options -> AddOns -> Biggins AddOns -> Perf**.
+
 # Perf Biggins v1.7.2 (2026-12-06)
 
 ### WoW Forever Compatibility (Experimental)

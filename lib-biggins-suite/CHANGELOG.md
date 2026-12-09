@@ -1,5 +1,9 @@
 # LibBigginsSuite Changelog
 
+## v1.0.10 (2026-12-09)
+### Fixed
+- **Taint Elimination (`LibBigginsSuite.lua`)**: Removed the Addon Compartment registration and `/biggins` slash command (`Settings.OpenToCategory()`) to prevent `SettingsPanel` / `UIParentPanelManager` taint (`"Interface action failed because of an AddOn"`). Settings remain accessible cleanly via **Esc -> Options -> AddOns -> Biggins AddOns**.
+
 ## v1.0.9
 
 ### Fixed

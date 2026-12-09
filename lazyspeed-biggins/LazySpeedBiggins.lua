@@ -8,8 +8,8 @@
 
 local addonName, addon = ...
 _G["LazySpeedBiggins"] = addon
-addon.version = "4.4.1"
-_G["LazySpeedBiggins_Version"] = "4.4.1"
+addon.version = "4.4.2"
+_G["LazySpeedBiggins_Version"] = "4.4.2"
 
 -- Cache global functions
 local CreateFrame         = CreateFrame
@@ -145,14 +145,7 @@ SlashCmdList["LAZYSPEED"] = function(msg)
     local db = LazySpeedBigginsDB or addon.DB_DEFAULTS
 
     if command == "" or command == "options" or command == "config" or command == "settings" then
-        local catID = _G["LazySpeedBiggins_CategoryID"]
-        if catID and Settings and Settings.OpenToCategory then
-            Settings.OpenToCategory(catID)
-        elseif Settings and Settings.OpenToCategory then
-            Settings.OpenToCategory("LazySpeed Biggins")
-        else
-            DEFAULT_CHAT_FRAME:AddMessage("|cFFFFD100LazySpeed Biggins|r: Options available in Game Menu -> Options -> AddOns -> LazySpeed Biggins.")
-        end
+        DEFAULT_CHAT_FRAME:AddMessage("|cFFFFD100LazySpeed Biggins|r: Options available in Esc -> Options -> AddOns -> Biggins AddOns -> LazySpeed.")
     elseif command == "toggle" then
         if not LazySpeedBigginsDB then LazySpeedBigginsDB = {} end
         LazySpeedBigginsDB.enabled = not (LazySpeedBigginsDB.enabled ~= false)

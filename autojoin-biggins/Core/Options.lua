@@ -185,11 +185,7 @@ end
 
 function addon:OpenSettings()
     addon:UpdateOptionsUI()
-    if addon.categoryID and Settings and Settings.OpenToCategory then
-        Settings.OpenToCategory(addon.categoryID)
-    else
-        addon:PrintMsg("Options panel available in Game Menu -> Options -> AddOns -> AutoJoin Biggins.")
-    end
+    addon:PrintMsg("Options panel available in Esc -> Options -> AddOns -> Biggins AddOns -> AutoJoin.")
 end
 
 function addon:PrintStatus()

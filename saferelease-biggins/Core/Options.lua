@@ -341,9 +341,5 @@ end
 
 function addon:OpenSettings()
     addon:UpdateOptionsUI()
-    if addon.categoryID and Settings and Settings.OpenToCategory then
-        Settings.OpenToCategory(addon.categoryID)
-    else
-        addon:PrintMsg("Options available in Game Menu -> Options -> AddOns -> Biggins AddOns -> SafeRelease.")
-    end
+    addon:PrintMsg("Options available in Esc -> Options -> AddOns -> Biggins AddOns -> SafeRelease.")
 end

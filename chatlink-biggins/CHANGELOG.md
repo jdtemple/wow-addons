@@ -1,3 +1,8 @@
+# ChatLink Biggins v1.2.4 (2026-12-09)
+
+### Fixed
+- **Slash Command Taint Fix (`ChatLinkBiggins.lua`, `LibBigginsSuite.lua`)**: Removed `Settings.OpenToCategory()` from `/chatlinkb` (plus `/biggins` and the Addon Compartment entry in `LibBigginsSuite`) so running slash commands no longer taints Blizzard's `SettingsPanel` / `UIParentPanelManager`. Settings remain accessible via **Esc -> Options -> AddOns -> Biggins AddOns -> ChatLink**.
+
 # ChatLink Biggins v1.2.3 (2026-12-06)
 
 ### WoW Forever Compatibility (Experimental)

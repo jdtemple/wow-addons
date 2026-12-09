@@ -44,7 +44,7 @@ addon.defaults = {
 
 local KnowledgeBiggins = {}
 _G["KnowledgeBiggins"] = KnowledgeBiggins
-KnowledgeBiggins.version = "2.2.6"
+KnowledgeBiggins.version = "2.2.7"
 
 -- Native Blizzard Keybinding strings
 _G["BINDING_HEADER_KNOWLEDGEBIGGINS_HEADER"] = "Knowledge Biggins"
@@ -128,13 +128,7 @@ function KnowledgeBiggins:ResetPosition()
 end
 
 function KnowledgeBiggins:OpenSettings()
-    if KnowledgeBiggins.categoryID and Settings and Settings.OpenToCategory then
-        Settings.OpenToCategory(KnowledgeBiggins.categoryID)
-    elseif LibBigginsSuite and LibBigginsSuite.OpenToSubcategory then
-        LibBigginsSuite:OpenToSubcategory("KnowledgeBiggins")
-    else
-        addon:PrintMsg("Settings panel available in Options -> AddOns -> Biggins AddOns -> Knowledge.")
-    end
+    addon:PrintMsg("Settings panel available in Esc -> Options -> AddOns -> Biggins AddOns -> Knowledge. Type |cFFFFD100/knowledgeb help|r for commands.")
 end
 
 -- ==============================================================================

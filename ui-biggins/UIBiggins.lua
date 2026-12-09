@@ -27,7 +27,7 @@
 
 local addonName, addon = ...
 _G["UIBiggins"] = addon
-addon.version = "1.6.4"
+addon.version = "1.6.5"
 
 -- Cache upvalues
 local _G = _G
@@ -225,16 +225,5 @@ SlashCmdList["UIBIGGINS"] = function(msg)
         return
     end
 
-    if Settings and Settings.OpenToCategory then
-        local catID = _G["UIBiggins_CategoryID"]
-        if catID then
-            Settings.OpenToCategory(catID)
-            return
-        end
-    end
-    if LibBigginsSuite and LibBigginsSuite.OpenToSubcategory then
-        LibBigginsSuite:OpenToSubcategory("UIBiggins")
-        return
-    end
-    print("|cFFFFD100UI Biggins|r: Settings available in Game Menu -> Options -> AddOns -> Biggins Suite -> UI.")
+    print("|cFFFFD100UI Biggins|r: Settings available in Esc -> Options -> AddOns -> Biggins AddOns -> UI. Type |cFFFFD100/uibiggins help|r for commands.")
 end

@@ -30,7 +30,7 @@
 
 local addonName, addon = ...
 _G["ChatLinkBiggins"] = addon
-addon.version = "1.2.3"
+addon.version = "1.2.4"
 
 -- Cache global functions
 local CreateFrame = CreateFrame
@@ -74,11 +74,7 @@ SlashCmdList["CHATLINKBIGGINS"] = function(msg)
     local db = ChatLinkBigginsDB or addon.defaults
 
     if msg == "" or msg == "options" or msg == "config" then
-        if addon.categoryID and Settings and Settings.OpenToCategory then
-            Settings.OpenToCategory(addon.categoryID)
-        else
-            addon:PrintMsg("Open Options -> AddOns -> Biggins AddOns -> ChatLink.")
-        end
+        addon:PrintMsg("Options available in Esc -> Options -> AddOns -> Biggins AddOns -> ChatLink.")
     elseif msg == "toggle" then
         db.enabled = not db.enabled
         if addon.settingsPanel and addon.settingsPanel.RefreshControls then

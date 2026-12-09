@@ -1,5 +1,9 @@
 # UI Biggins Changelog
 
+## v1.6.5 (2026-12-09)
+### Fixed
+- **Slash Command Taint Fix (`UIBiggins.lua`, `LibBigginsSuite.lua`)**: Removed `Settings.OpenToCategory()` from `/uibiggins` (plus `/biggins` and the Addon Compartment entry in `LibBigginsSuite`) so running slash commands no longer taints Blizzard's `SettingsPanel` / `UIParentPanelManager`. Settings remain accessible via **Esc -> Options -> AddOns -> Biggins AddOns -> UI**.
+
 ## v1.6.4 (2026-12-06)
 
 ### Release Tagging

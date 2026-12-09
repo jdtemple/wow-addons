@@ -1,3 +1,8 @@
+# AutoJoin Biggins v1.4.4 (2026-12-09)
+
+### Fixed
+- **Slash Command Taint Fix (`Core/Options.lua`, `LibBigginsSuite.lua`)**: Removed `Settings.OpenToCategory()` from `/autojoinb` (plus `/biggins` and the Addon Compartment entry in `LibBigginsSuite`) so running slash commands no longer taints Blizzard's `SettingsPanel` / `UIParentPanelManager`. Settings remain accessible via **Esc -> Options -> AddOns -> Biggins AddOns -> AutoJoin**.
+
 # AutoJoin Biggins v1.4.3 (2026-12-06)
 
 ### WoW Forever Compatibility (Experimental)
