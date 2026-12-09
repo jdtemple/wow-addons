@@ -160,6 +160,28 @@ local function IsQuestDone(questID)
     return false
 end
 
+local TREATISE_QUEST_BY_ITEM = {
+    [245755] = 95127, -- Thalassian Treatise on Alchemy
+    [245763] = 95128, -- Thalassian Treatise on Blacksmithing
+    [245759] = 95129, -- Thalassian Treatise on Enchanting
+    [245809] = 95138, -- Thalassian Treatise on Engineering
+    [245761] = 95130, -- Thalassian Treatise on Herbalism
+    [245757] = 95131, -- Thalassian Treatise on Inscription
+    [245760] = 95133, -- Thalassian Treatise on Jewelcrafting
+    [245758] = 95134, -- Thalassian Treatise on Leatherworking
+    [245762] = 95135, -- Thalassian Treatise on Mining
+    [245828] = 95136, -- Thalassian Treatise on Skinning
+    [245756] = 95137, -- Thalassian Treatise on Tailoring
+}
+
+function addon:IsItemOnWeeklyCooldown(itemID)
+    local questID = itemID and TREATISE_QUEST_BY_ITEM[itemID]
+    if questID then
+        return IsQuestDone(questID)
+    end
+    return false
+end
+
 local function EvaluateCheck(check)
     if check.questIDs then
         if check.mode == "count" then

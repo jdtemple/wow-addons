@@ -1,3 +1,8 @@
+# Knowledge Biggins v2.2.4
+
+### Added
+- **Weekly Treatise Cooldown Filter (`Core/Weekly.lua`, `Core/Detection.lua`)**: Automatically hides extra copies of Midnight Treatises (e.g., from Multicraft procs) once you have already consumed that profession's Treatise for the week, preventing them from log-jamming the button queue. They automatically reappear after the weekly Tuesday reset.
+
 # Knowledge Biggins v2.2.3
 
 ### Fixed

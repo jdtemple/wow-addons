@@ -191,6 +191,11 @@ function addon:IsKnowledgeItem(bag, slot, itemID, itemLink, containerInfo)
         return false, nil
     end
 
+    -- 1b. Weekly-capped Treatise Check (auto-hides extra copies once read this week, returns on Tuesday reset)
+    if addon.IsItemOnWeeklyCooldown and addon:IsItemOnWeeklyCooldown(itemID) then
+        return false, nil
+    end
+
     -- 2. Positive Cache Hits (Instant O(1))
     if addon.knowledgeItemCache[itemID] then
         return true, 1
