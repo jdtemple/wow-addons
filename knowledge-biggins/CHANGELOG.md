@@ -1,3 +1,13 @@
+# Knowledge Biggins v2.2.6
+
+### Fixed
+- **Lockbox Post-Pick Refresh Timing (`KnowledgeBiggins.lua`)**: Added follow-up button refreshes (`0.15s`, `0.5s`, `1.0s`) and spell-name fallback after `UNIT_SPELLCAST_SUCCEEDED` for **Pick Lock** so the button reliably switches from `/cast Pick Lock` to `/use <bag> <slot>` even if the server tooltip update arrives after 0.2s, preventing `"Invalid target"` on the second click.
+
+# Knowledge Biggins v2.2.5
+
+### Added
+- **Smart Lockbox & Pick Lock Support (`Core/Detection.lua`, `Modules/Button.lua`, `KnowledgeBiggins.lua`)**: Detects locked lockboxes per bag slot instead of caching them as generic openables. Characters with **Pick Lock** (Rogue `1804` or Mechagnome **Skeleton Pinkie** `312480`) who meet the Lockpicking skill requirement can click the button once to cast **Pick Lock** on the box, automatically refresh on cast completion (`UNIT_SPELLCAST_SUCCEEDED`), and click again to open it. Characters without Pick Lock or with insufficient skill automatically skip locked lockboxes so they never log-jam the button.
+
 # Knowledge Biggins v2.2.4
 
 ### Added

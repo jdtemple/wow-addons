@@ -44,7 +44,7 @@ addon.defaults = {
 
 local KnowledgeBiggins = {}
 _G["KnowledgeBiggins"] = KnowledgeBiggins
-KnowledgeBiggins.version = "2.2.4"
+KnowledgeBiggins.version = "2.2.6"
 
 -- Native Blizzard Keybinding strings
 _G["BINDING_HEADER_KNOWLEDGEBIGGINS_HEADER"] = "Knowledge Biggins"
@@ -149,6 +149,7 @@ eventFrame:RegisterEvent("BAG_UPDATE_DELAYED")
 eventFrame:RegisterEvent("ITEM_DATA_LOAD_RESULT")
 eventFrame:RegisterEvent("PLAYER_REGEN_DISABLED")
 eventFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
+eventFrame:RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED", "player")
 
 eventFrame:SetScript("OnEvent", function(self, event, arg1, ...)
     if event == "ADDON_LOADED" and arg1 == addonName then
@@ -213,6 +214,21 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1, ...)
         local loadedItemID, success = arg1, ...
         if success and loadedItemID and not (addon.nonMatchCache and addon.nonMatchCache[loadedItemID]) then
             addon:UpdateKnowledgeButton()
+        end
+    elseif event == "UNIT_SPELLCAST_SUCCEEDED" then
+        local _, spellID = ...
+        local pickLockName = addon.GetPickLockSpellName and addon:GetPickLockSpellName()
+        local castName = spellID and C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(spellID)
+        if spellID == 1804 or spellID == 312480 or (pickLockName and castName == pickLockName) then
+            if C_Timer and C_Timer.After then
+                for _, delay in ipairs({ 0.15, 0.5, 1.0 }) do
+                    C_Timer.After(delay, function()
+                        if not InCombatLockdown() and addon.UpdateKnowledgeButton then
+                            addon:UpdateKnowledgeButton()
+                        end
+                    end)
+                end
+            end
         end
     elseif event == "PLAYER_REGEN_DISABLED" then
         -- In combat: lock button state

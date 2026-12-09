@@ -18,8 +18,28 @@ local table_sort               = table.sort
 local C_Container              = C_Container
 local C_TooltipInfo            = C_TooltipInfo
 local C_Item                   = C_Item
+local C_Spell                  = C_Spell
+local C_SpellBook              = C_SpellBook
 local TooltipUtil              = TooltipUtil
 local GetTime                  = GetTime
+local IsPlayerSpell            = IsPlayerSpell
+local GetSpellInfo             = GetSpellInfo
+
+local PICK_LOCK_SPELL_IDS      = { 1804, 312480 } -- Rogue Pick Lock, Mechagnome Skeleton Pinkie Pick Lock
+
+--- Returns the localized Pick Lock spell name if the player knows Rogue or Mechagnome Pick Lock.
+function addon:GetPickLockSpellName()
+    for _, spellID in ipairs(PICK_LOCK_SPELL_IDS) do
+        local known = (C_SpellBook and C_SpellBook.IsSpellKnown and C_SpellBook.IsSpellKnown(spellID))
+            or (IsPlayerSpell and IsPlayerSpell(spellID))
+        if known then
+            local name = (C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(spellID))
+                or (GetSpellInfo and GetSpellInfo(spellID))
+            return name or "Pick Lock"
+        end
+    end
+    return nil
+end
 
 local NUM_TOTAL_EQUIPPED_BAG_SLOTS = NUM_TOTAL_EQUIPPED_BAG_SLOTS
 local ITEM_OPENABLE                = ITEM_OPENABLE
@@ -86,13 +106,14 @@ local function FetchTooltipData(bag, slot, itemID, itemLink)
 end
 
 local function EvaluateTooltipLines(data)
-    local isKnowledge  = false
-    local isOpenable   = false
-    local isLocked     = false
-    local isCollection = false
-    local alreadyKnown = false
-    local isRetrieving = false
-    local hasUseLine   = false
+    local isKnowledge      = false
+    local isOpenable       = false
+    local isLocked         = false
+    local lockpickSkillMet = true
+    local isCollection     = false
+    local alreadyKnown     = false
+    local isRetrieving     = false
+    local hasUseLine       = false
 
     for _, line in ipairs(data.lines) do
         local text = ExtractLineText(line)
@@ -106,6 +127,12 @@ local function EvaluateTooltipLines(data)
             end
             if (LOCKED and text:find(LOCKED, 1, true)) or lower == "locked" then
                 isLocked = true
+            end
+            if lower:find("requires lockpicking", 1, true) then
+                local c = line.leftColor
+                if c and c.r and c.r > 0.8 and (c.g or 1) < 0.35 and (c.b or 1) < 0.35 then
+                    lockpickSkillMet = false
+                end
             end
             if ITEM_OPENABLE and text:find(ITEM_OPENABLE, 1, true) then
                 isOpenable = true
@@ -145,7 +172,7 @@ local function EvaluateTooltipLines(data)
         end
     end
 
-    return isKnowledge, (isOpenable and not isLocked), (isCollection and not alreadyKnown), isRetrieving, hasUseLine
+    return isKnowledge, (isOpenable and not isLocked), (isCollection and not alreadyKnown), isRetrieving, hasUseLine, isLocked, lockpickSkillMet
 end
 
 function addon:IsDefaultKnowledgeItem(bag, slot, itemID, itemLink)
@@ -196,12 +223,12 @@ function addon:IsKnowledgeItem(bag, slot, itemID, itemLink, containerInfo)
         return false, nil
     end
 
-    -- 2. Positive Cache Hits (Instant O(1))
+    -- 2. Positive Cache Hits (Instant O(1); lockboxes are always checked per-slot for current Locked state)
     if addon.knowledgeItemCache[itemID] then
-        return true, 1
+        return true, 1, false
     end
-    if (db.detectOpenable ~= false) and addon.openableItemCache[itemID] then
-        return true, 2
+    if (db.detectOpenable ~= false) and addon.openableItemCache[itemID] == true then
+        return true, 2, false
     end
 
     -- 3. Negative Cache Hit (Instant O(1) skip for reagents, gear, consumables, etc.)
@@ -212,24 +239,38 @@ function addon:IsKnowledgeItem(bag, slot, itemID, itemLink, containerInfo)
     -- 4. Single-pass tooltip evaluation (1 C_TooltipInfo call instead of 3)
     local data = FetchTooltipData(bag, slot, itemID, itemLink)
     if not data then
-        if (db.detectOpenable ~= false) and containerInfo and containerInfo.hasLoot then
+        if (db.detectOpenable ~= false) and containerInfo and containerInfo.hasLoot and addon.openableItemCache[itemID] ~= "lockbox" then
             addon.openableItemCache[itemID] = true
-            return true, 2
+            return true, 2, false
         end
         return false, nil
     end
 
-    local isKnowledge, isOpenable, isCollection, isRetrieving, hasUseLine = EvaluateTooltipLines(data)
+    local isKnowledge, isOpenable, isCollection, isRetrieving, hasUseLine, isLocked, lockpickSkillMet = EvaluateTooltipLines(data)
 
     if isKnowledge then
         addon.knowledgeItemCache[itemID] = true
-        return true, 1
+        return true, 1, false
+    end
+
+    if isLocked then
+        -- Locked and unlocked lockboxes share the same itemID; mark as "lockbox" so each slot is checked live.
+        addon.openableItemCache[itemID] = "lockbox"
+        if db.detectOpenable == false then
+            return false, nil
+        end
+        if lockpickSkillMet and addon:GetPickLockSpellName() ~= nil then
+            return true, 2, true
+        end
+        return false, nil
     end
 
     if isOpenable or (containerInfo and containerInfo.hasLoot) then
-        addon.openableItemCache[itemID] = true
+        if addon.openableItemCache[itemID] ~= "lockbox" then
+            addon.openableItemCache[itemID] = true
+        end
         if db.detectOpenable ~= false then
-            return true, 2
+            return true, 2, false
         end
         return false, nil
     end
@@ -273,7 +314,7 @@ function addon:ScanBagsForKnowledge()
         for slot = 1, numSlots do
             local info = C_Container.GetContainerItemInfo(bag, slot)
             if info and info.itemID then
-                local isMatch, category = addon:IsKnowledgeItem(bag, slot, info.itemID, info.hyperlink, info)
+                local isMatch, category, isLocked = addon:IsKnowledgeItem(bag, slot, info.itemID, info.hyperlink, info)
                 if isMatch then
                     local name = (info.hyperlink and info.hyperlink:match("%[(.-)%]")) or (C_Item and C_Item.GetItemNameByID and C_Item.GetItemNameByID(info.itemID)) or ""
                     local quality = info.quality or (C_Item and C_Item.GetItemQualityByID and C_Item.GetItemQualityByID(info.itemID)) or 1
@@ -289,6 +330,7 @@ function addon:ScanBagsForKnowledge()
                         quality = quality,
                         name = name,
                         lootIndex = lootIdx,
+                        isLocked = isLocked or false,
                     })
                 end
             end

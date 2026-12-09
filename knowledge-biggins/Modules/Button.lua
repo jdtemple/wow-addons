@@ -220,7 +220,11 @@ local function ShowButtonTooltip(self)
             GameTooltip:SetItemByID(currentLootedItem.itemID)
         end
         GameTooltip:AddLine(" ")
-        GameTooltip:AddLine("|cFF00FF00Left-Click:|r Use / Open / Study")
+        if currentLootedItem.isLocked then
+            GameTooltip:AddLine("|cFF00FF00Left-Click:|r Pick Lock")
+        else
+            GameTooltip:AddLine("|cFF00FF00Left-Click:|r Use / Open / Study")
+        end
         if not db.locked then
             GameTooltip:AddLine("|cFF888888Shift + Drag:|r Move Button")
         else
@@ -384,7 +388,16 @@ function addon:UpdateKnowledgeButton()
     -- Configure Secure Action
     local macroText = "/use item:" .. currentLootedItem.itemID
     if currentLootedItem.bag and currentLootedItem.slot then
-        macroText = string_format("/use %d %d", currentLootedItem.bag, currentLootedItem.slot)
+        if currentLootedItem.isLocked then
+            local pickLockName = addon.GetPickLockSpellName and addon:GetPickLockSpellName()
+            if pickLockName then
+                macroText = string_format("/cast %s\n/use %d %d", pickLockName, currentLootedItem.bag, currentLootedItem.slot)
+            else
+                macroText = string_format("/use %d %d", currentLootedItem.bag, currentLootedItem.slot)
+            end
+        else
+            macroText = string_format("/use %d %d", currentLootedItem.bag, currentLootedItem.slot)
+        end
     end
 
     button:SetAttribute("type", "macro")
