@@ -216,8 +216,8 @@ function addon:CreateSettingsPanel()
 
     local cbMacro = CreateSettingCheckbox(
         "hideMacroText",
-        "Hide Macro Names (Reveals while dragging)",
-        "Hides macro names on action buttons during normal play for an uncluttered look, but automatically reveals them whenever you drag spells or macros.",
+        "Hide Macro Names (Reveals while dragging/editing)",
+        "Hides macro names on action buttons during normal play for an uncluttered look, but automatically reveals them while dragging, in Edit Mode, or in Quick Keybind Mode.",
         "TOPLEFT", cbFlatten, "BOTTOMLEFT", 0, -8,
         function()
             if addon.ActionBars then addon.ActionBars:UpdateAllText() end
@@ -226,8 +226,8 @@ function addon:CreateSettingsPanel()
 
     local cbKeybind = CreateSettingCheckbox(
         "hideKeybindText",
-        "Hide Keybind Labels (Reveals while dragging)",
-        "Hides hotkey labels on action buttons during normal play, but automatically reveals them whenever you drag spells or reorganize buttons.",
+        "Hide Keybind Labels (Reveals while dragging/editing)",
+        "Hides hotkey labels on action buttons during normal play, but automatically reveals them while dragging, in Edit Mode, or in Quick Keybind Mode.",
         "TOPLEFT", cbMacro, "BOTTOMLEFT", 0, -8,
         function()
             if addon.ActionBars then addon.ActionBars:UpdateAllText() end

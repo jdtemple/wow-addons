@@ -1,5 +1,9 @@
 # UI Biggins Changelog
 
+## v1.6.6 (2026-12-10)
+### Added
+- **Edit Mode & Quick Keybind Text Reveal (`Modules/ActionBars.lua`, `Core/Options.lua`)**: When **Hide Macro Names** or **Hide Keybind Labels** are enabled, both macro names and keybind labels now automatically reveal while in **Edit Mode** (`EditModeManagerFrame`) or **Quick Keybind Mode** (`QuickKeybindFrame` / `QuickKeybindMode`), in addition to spell/macro dragging.
+
 ## v1.6.5 (2026-12-09)
 ### Fixed
 - **Slash Command Taint Fix (`UIBiggins.lua`, `LibBigginsSuite.lua`)**: Removed `Settings.OpenToCategory()` from `/uibiggins` (plus `/biggins` and the Addon Compartment entry in `LibBigginsSuite`) so running slash commands no longer taints Blizzard's `SettingsPanel` / `UIParentPanelManager`. Settings remain accessible via **Esc -> Options -> AddOns -> Biggins AddOns -> UI**.

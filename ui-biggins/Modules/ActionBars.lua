@@ -12,7 +12,14 @@ local ActionBars = {}
 addon.ActionBars = ActionBars
 
 local isDragging = false
+local isEditMode = false
+local isQuickKeybind = false
+local quickKeybindHooked = false
 local trackedButtons = {}
+
+local function ShouldRevealText()
+    return isDragging or isEditMode or isQuickKeybind
+end
 
 local BUTTON_PREFIXES = {
     "ActionButton",
@@ -65,11 +72,13 @@ function ActionBars:UpdateButtonText(btn)
     if not btn then return end
     local db = UIBigginsDB or addon.DB_DEFAULTS
 
+    local reveal = ShouldRevealText()
+
     -- Macro Name Text
     local nameText = btn.Name or (btn.GetName and _G[btn:GetName() .. "Name"])
     if nameText then
         if db.hideMacroText then
-            nameText:SetAlpha(isDragging and 1 or 0)
+            nameText:SetAlpha(reveal and 1 or 0)
         else
             nameText:SetAlpha(1)
         end
@@ -79,7 +88,7 @@ function ActionBars:UpdateButtonText(btn)
     local hotKey = btn.HotKey or (btn.GetName and _G[btn:GetName() .. "HotKey"])
     if hotKey then
         if db.hideKeybindText then
-            hotKey:SetAlpha(isDragging and 1 or 0)
+            hotKey:SetAlpha(reveal and 1 or 0)
         else
             hotKey:SetAlpha(1)
         end
@@ -90,6 +99,24 @@ function ActionBars:UpdateAllText()
     for btn in pairs(trackedButtons) do
         self:UpdateButtonText(btn)
     end
+end
+
+local function RefreshRevealState()
+    local newEditMode = (EditModeManagerFrame and EditModeManagerFrame.IsEditModeActive and EditModeManagerFrame:IsEditModeActive())
+        or (EditModeManagerFrame and EditModeManagerFrame:IsShown()) or false
+    local newQuickKeybind = (QuickKeybindFrame and QuickKeybindFrame:IsShown()) or false
+    if isEditMode ~= newEditMode or isQuickKeybind ~= newQuickKeybind then
+        isEditMode = newEditMode
+        isQuickKeybind = newQuickKeybind
+        ActionBars:UpdateAllText()
+    end
+end
+
+local function HookQuickKeybindFrame()
+    if quickKeybindHooked or not QuickKeybindFrame then return end
+    quickKeybindHooked = true
+    QuickKeybindFrame:HookScript("OnShow", RefreshRevealState)
+    QuickKeybindFrame:HookScript("OnHide", RefreshRevealState)
 end
 
 function ActionBars:SetDragging(dragging)
@@ -211,4 +238,43 @@ function ActionBars:Initialize()
     hooksecurefunc("ClearCursor", function()
         ActionBars:SetDragging(false)
     end)
+
+    -- Edit Mode & Quick Keybind Mode hooks for instant reveal
+    if EditModeManagerFrame then
+        if EditModeManagerFrame.EnterEditMode then
+            hooksecurefunc(EditModeManagerFrame, "EnterEditMode", RefreshRevealState)
+        end
+        if EditModeManagerFrame.ExitEditMode then
+            hooksecurefunc(EditModeManagerFrame, "ExitEditMode", RefreshRevealState)
+        end
+        EditModeManagerFrame:HookScript("OnShow", RefreshRevealState)
+        EditModeManagerFrame:HookScript("OnHide", RefreshRevealState)
+    end
+
+    HookQuickKeybindFrame()
+
+    if EventRegistry and EventRegistry.RegisterCallback then
+        EventRegistry:RegisterCallback("EditMode.Enter", RefreshRevealState, ActionBars)
+        EventRegistry:RegisterCallback("EditMode.Exit", RefreshRevealState, ActionBars)
+        EventRegistry:RegisterCallback("QuickKeybindMode.Activated", function()
+            isQuickKeybind = true
+            ActionBars:UpdateAllText()
+        end, ActionBars)
+        EventRegistry:RegisterCallback("QuickKeybindMode.Deactivated", function()
+            isQuickKeybind = false
+            ActionBars:UpdateAllText()
+        end, ActionBars)
+    end
+
+    local qkWatcher = CreateFrame("Frame")
+    qkWatcher:RegisterEvent("ADDON_LOADED")
+    qkWatcher:SetScript("OnEvent", function(self, _, loadedName)
+        if loadedName == "Blizzard_QuickKeybind" then
+            HookQuickKeybindFrame()
+            RefreshRevealState()
+            self:UnregisterAllEvents()
+        end
+    end)
+
+    RefreshRevealState()
 end
