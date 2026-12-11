@@ -1,5 +1,9 @@
 # LibBigginsSuite Changelog
 
+## v1.0.11 (2026-12-10)
+### Fixed
+- **Suite Configure Button Taint Fix (`LibBigginsSuite.lua`)**: Removed the per-module **Configure** buttons (`Settings.OpenToCategory()`) from the **Biggins AddOns** overview panel so clicking inside the suite panel can no longer taint `SettingsPanel` / `UIParentPanelManager`. Use Blizzard's left-hand **AddOns -> Biggins AddOns** sidebar tree to open individual modules.
+
 ## v1.0.10 (2026-12-09)
 ### Fixed
 - **Taint Elimination (`LibBigginsSuite.lua`)**: Removed the Addon Compartment registration and `/biggins` slash command (`Settings.OpenToCategory()`) to prevent `SettingsPanel` / `UIParentPanelManager` taint (`"Interface action failed because of an AddOn"`). Settings remain accessible cleanly via **Esc -> Options -> AddOns -> Biggins AddOns**.

@@ -5,7 +5,7 @@
     Compatibility: World of Warcraft: Midnight / The War Within (Patch 11.x - 12.x)
 ============================================================================== ]]--
 
-local MAJOR, MINOR = "LibBigginsSuite-1.0", 11
+local MAJOR, MINOR = "LibBigginsSuite-1.0", 12
 local Suite = _G["LibBigginsSuite"]
 if Suite and Suite.minor and Suite.minor >= MINOR then return end
 
@@ -180,27 +180,15 @@ function Suite:GetOrCreateParentCategory(addonDir)
         row:SetPoint("TOPLEFT", prevAnchor, "BOTTOMLEFT", 0, -10)
         row:SetSize(580, 42)
 
-        local btnConfigure = CreateFrame("Button", nil, row, "UIPanelButtonTemplate")
-        btnConfigure:SetPoint("TOPRIGHT", 0, 0)
-        btnConfigure:SetSize(110, 22)
-        btnConfigure:SetText("Configure")
-        btnConfigure:SetScript("OnClick", function()
-            local catID = GetAddOnCategoryID(mod.name)
-            if catID and Settings and Settings.OpenToCategory then
-                Settings.OpenToCategory(catID)
-            end
-        end)
-        row.btnConfigure = btnConfigure
-
         local rowTitle = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
         rowTitle:SetPoint("TOPLEFT", 0, 0)
-        rowTitle:SetPoint("RIGHT", btnConfigure, "LEFT", -12)
+        rowTitle:SetPoint("RIGHT", 0, 0)
         rowTitle:SetJustifyH("LEFT")
         row.titleText = rowTitle
 
         local rowDesc = row:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
         rowDesc:SetPoint("TOPLEFT", rowTitle, "BOTTOMLEFT", 0, -2)
-        rowDesc:SetPoint("RIGHT", btnConfigure, "LEFT", -12)
+        rowDesc:SetPoint("RIGHT", 0, 0)
         rowDesc:SetJustifyH("LEFT")
         rowDesc:SetWordWrap(true)
         rowDesc:SetText(mod.desc)
@@ -227,13 +215,9 @@ function Suite:GetOrCreateParentCategory(addonDir)
                 local verStr = (ver and ver ~= "") and ("  |cFF00FF00v" .. ver .. "|r") or ""
                 row.titleText:SetText("|cFFFFD100" .. mod.title .. "|r" .. verStr)
                 row.descText:SetTextColor(0.8, 0.8, 0.8)
-                row.btnConfigure:Show()
-                row.btnConfigure:Enable()
-                row.btnConfigure:SetAlpha(1.0)
             else
                 row.titleText:SetText("|cFF888888" .. mod.title .. "|r  |cFF888888(Available on CurseForge)|r")
                 row.descText:SetTextColor(0.5, 0.5, 0.5)
-                row.btnConfigure:Hide()
             end
         end
     end

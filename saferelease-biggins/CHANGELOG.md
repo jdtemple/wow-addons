@@ -1,3 +1,8 @@
+# SafeRelease Biggins v1.1.5 (2026-12-10)
+
+### Fixed
+- **Suite Overview Taint Fix (`LibBigginsSuite.lua`)**: Updated embedded `LibBigginsSuite` (`MINOR = 12`) to remove the **Configure** buttons (`Settings.OpenToCategory()`) from the **Biggins AddOns** overview panel, preventing `SettingsPanel` / `UIParentPanelManager` taint (`"Interface action failed because of an AddOn"`). Use the left-hand **Options -> AddOns -> Biggins AddOns** sidebar tree to select individual addons.
+
 # SafeRelease Biggins v1.1.4 (2026-12-09)
 
 ### Fixed

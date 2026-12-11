@@ -8,7 +8,7 @@
 
 local addonName, addon = ...
 _G["AnglerBiggins"] = addon
-addon.version = "2.2.4"
+addon.version = "2.2.5"
 
 -- Cache global functions
 local CreateFrame              = CreateFrame

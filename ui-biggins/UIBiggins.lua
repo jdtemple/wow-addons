@@ -27,7 +27,7 @@
 
 local addonName, addon = ...
 _G["UIBiggins"] = addon
-addon.version = "1.6.6"
+addon.version = "1.6.7"
 
 -- Cache upvalues
 local _G = _G
