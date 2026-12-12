@@ -44,7 +44,7 @@ addon.defaults = {
 
 local KnowledgeBiggins = {}
 _G["KnowledgeBiggins"] = KnowledgeBiggins
-KnowledgeBiggins.version = "2.3.0"
+KnowledgeBiggins.version = "2.3.1"
 
 -- Native Blizzard Keybinding strings
 _G["BINDING_HEADER_KNOWLEDGEBIGGINS_HEADER"] = "Knowledge Biggins"
@@ -121,16 +121,17 @@ local math_max = math.max
 local NUM_TOTAL_EQUIPPED_BAG_SLOTS = NUM_TOTAL_EQUIPPED_BAG_SLOTS
 local C_Container = C_Container
 
+local seenLootIDs = {}
 function addon:UpdateLootOrderTracking()
     if not C_Container or not C_Container.GetContainerNumSlots then return end
     local maxBag = math_max(5, NUM_TOTAL_EQUIPPED_BAG_SLOTS or 5)
-    local seenIDs = {}
+    wipe(seenLootIDs)
     for bag = 0, maxBag do
         local numSlots = C_Container.GetContainerNumSlots(bag) or 0
         for slot = 1, numSlots do
             local itemID = C_Container.GetContainerItemID and C_Container.GetContainerItemID(bag, slot)
             if itemID then
-                seenIDs[itemID] = true
+                seenLootIDs[itemID] = true
                 if not addon.lootOrderHistory[itemID] then
                     addon.lootSequence = (addon.lootSequence or 0) + 1
                     addon.lootOrderHistory[itemID] = addon.lootSequence
@@ -139,7 +140,7 @@ function addon:UpdateLootOrderTracking()
         end
     end
     for id in pairs(addon.lootOrderHistory) do
-        if not seenIDs[id] then
+        if not seenLootIDs[id] then
             addon.lootOrderHistory[id] = nil
         end
     end
@@ -202,21 +203,29 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1, ...)
             end)
         end
     elseif event == "BAG_UPDATE_DELAYED" then
+        if addon.scanTimerLoot then
+            addon.scanTimerLoot:Cancel()
+            addon.scanTimerLoot = nil
+        end
+        if addon.scanTimerFollowup then
+            addon.scanTimerFollowup:Cancel()
+            addon.scanTimerFollowup = nil
+        end
+        if addon.scanTimerPending then
+            addon.scanTimerPending:Cancel()
+            addon.scanTimerPending = nil
+        end
         addon:UpdateLootOrderTracking()
         addon:UpdateKnowledgeButton()
-        if C_Timer and C_Timer.After then
-            C_Timer.After(0.25, function()
-                if not InCombatLockdown() and addon.UpdateKnowledgeButton then
-                    addon:UpdateLootOrderTracking()
-                    addon:UpdateKnowledgeButton()
-                end
-            end)
-            C_Timer.After(1.6, function()
+        if C_Timer and C_Timer.NewTimer then
+            addon.scanTimerFollowup = C_Timer.NewTimer(0.35, function()
+                addon.scanTimerFollowup = nil
                 if not InCombatLockdown() and addon.UpdateKnowledgeButton then
                     addon:UpdateLootOrderTracking()
                     addon:UpdateKnowledgeButton()
                     if addon.nonMatchPending and next(addon.nonMatchPending) ~= nil then
-                        C_Timer.After(2.0, function()
+                        addon.scanTimerPending = C_Timer.NewTimer(1.5, function()
+                            addon.scanTimerPending = nil
                             if not InCombatLockdown() and addon.UpdateKnowledgeButton then
                                 addon:UpdateLootOrderTracking()
                                 addon:UpdateKnowledgeButton()
@@ -236,8 +245,18 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1, ...)
             local itemID = tonumber(arg1:match("|Hitem:(%d+):"))
             if itemID then
                 addon.pendingLootSound[itemID] = (GetTime and GetTime() or 0) + 10.0
-                if not InCombatLockdown() and addon.UpdateKnowledgeButton then
-                    addon:UpdateKnowledgeButton()
+                if not (addon.nonMatchCache and addon.nonMatchCache[itemID]) then
+                    if addon.scanTimerLoot then
+                        addon.scanTimerLoot:Cancel()
+                    end
+                    if C_Timer and C_Timer.NewTimer then
+                        addon.scanTimerLoot = C_Timer.NewTimer(0.05, function()
+                            addon.scanTimerLoot = nil
+                            if not InCombatLockdown() and addon.UpdateKnowledgeButton then
+                                addon:UpdateKnowledgeButton()
+                            end
+                        end)
+                    end
                 end
             end
         end

@@ -308,30 +308,37 @@ function addon:ScanBagsForKnowledge()
     end
 
     local db = KnowledgeBigginsDB or addon.defaults
+    local blacklist = db.blacklist
+    local nonMatchCache = addon.nonMatchCache
+    local getItemID = C_Container.GetContainerItemID
     local maxBag = math_max(5, NUM_TOTAL_EQUIPPED_BAG_SLOTS or 5)
     for bag = 0, maxBag do
         local numSlots = C_Container.GetContainerNumSlots(bag) or 0
         for slot = 1, numSlots do
-            local info = C_Container.GetContainerItemInfo(bag, slot)
-            if info and info.itemID then
-                local isMatch, category, isLocked = addon:IsKnowledgeItem(bag, slot, info.itemID, info.hyperlink, info)
-                if isMatch then
-                    local name = (info.hyperlink and info.hyperlink:match("%[(.-)%]")) or (C_Item and C_Item.GetItemNameByID and C_Item.GetItemNameByID(info.itemID)) or ""
-                    local quality = info.quality or (C_Item and C_Item.GetItemQualityByID and C_Item.GetItemQualityByID(info.itemID)) or 1
-                    local lootIdx = (addon.lootOrderHistory and addon.lootOrderHistory[info.itemID]) or 999999
-                    table_insert(found, {
-                        bag = bag,
-                        slot = slot,
-                        itemID = info.itemID,
-                        icon = info.iconFileID or 134400,
-                        count = info.stackCount or 1,
-                        link = info.hyperlink,
-                        category = category or 1,
-                        quality = quality,
-                        name = name,
-                        lootIndex = lootIdx,
-                        isLocked = isLocked or false,
-                    })
+            local itemID = getItemID and getItemID(bag, slot)
+            local skip = itemID and ((nonMatchCache and nonMatchCache[itemID]) or (blacklist and blacklist[itemID]))
+            if (itemID or not getItemID) and not skip then
+                local info = C_Container.GetContainerItemInfo(bag, slot)
+                if info and info.itemID then
+                    local isMatch, category, isLocked = addon:IsKnowledgeItem(bag, slot, info.itemID, info.hyperlink, info)
+                    if isMatch then
+                        local name = (info.hyperlink and info.hyperlink:match("%[(.-)%]")) or (C_Item and C_Item.GetItemNameByID and C_Item.GetItemNameByID(info.itemID)) or ""
+                        local quality = info.quality or (C_Item and C_Item.GetItemQualityByID and C_Item.GetItemQualityByID(info.itemID)) or 1
+                        local lootIdx = (addon.lootOrderHistory and addon.lootOrderHistory[info.itemID]) or 999999
+                        table_insert(found, {
+                            bag = bag,
+                            slot = slot,
+                            itemID = info.itemID,
+                            icon = info.iconFileID or 134400,
+                            count = info.stackCount or 1,
+                            link = info.hyperlink,
+                            category = category or 1,
+                            quality = quality,
+                            name = name,
+                            lootIndex = lootIdx,
+                            isLocked = isLocked or false,
+                        })
+                    end
                 end
             end
         end

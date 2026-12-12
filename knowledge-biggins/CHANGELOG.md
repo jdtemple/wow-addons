@@ -1,3 +1,8 @@
+# Knowledge Biggins v2.3.1 (2026-12-12)
+
+### Performance
+- **Zero-Allocation Bag Pre-Check & Scan Debouncing (`Core/Detection.lua`, `KnowledgeBiggins.lua`)**: `ScanBagsForKnowledge()` now checks `C_Container.GetContainerItemID(bag, slot)` first to skip `nonMatchCache` and `blacklist` items without allocating `GetContainerItemInfo` tables, and coalesces multi-drop `CHAT_MSG_LOOT` / `BAG_UPDATE_DELAYED` bursts into single debounced scans.
+
 # Knowledge Biggins v2.3.0 (2026-12-12)
 
 ### Added
