@@ -1,8 +1,6 @@
-# LazySpeed Biggins (v4.3.0)
+# Speed Biggins (v4.5.0)
 
-A high-performance speedometer, flight, and swim gauge for *World of Warcraft: Midnight* (Patch 12.1+).
-
-Originally based on `LazySpeed` by Darthterac, this fork has been completely re-architected from the ground up for **maximum CPU efficiency, zero-allocation C++ memory management, modular checkbox settings, and a sleek nameplate-style integrated HUD**.
+A high-performance speedometer, flight, and swim gauge for *World of Warcraft: Midnight* (Patch 12.1+), architected from the ground up for **maximum CPU efficiency, zero-allocation C++ memory management, modular checkbox settings, and a sleek nameplate-style integrated HUD**.
 
 ---
 
@@ -35,13 +33,14 @@ Originally based on `LazySpeed` by Darthterac, this fork has been completely re-
 * **True Script Detachment Engine (`OnUpdate = nil`):** When inactive on the ground or in combat, the `OnUpdate` script is completely unhooked from the frame engine. This guarantees zero background function calls while walking, standing, or fighting in dungeons and raids.
 * **Stationary "Dirty Check":** Includes an idle gate that detects when speed is zero and skips redundant text reformatting and GPU status bar redraws while standing still.
 * **Hardware-Accelerated UI:** Single native Blizzard `StatusBar` with smooth fill and classic Blizzard Metallic Gold backdrop.
+* **Mechanical Trip Meter:** Optional independent, draggable 6-drum distance counter tracking character travel in Miles (`mi`), Yards (`yd`), or Kilometers (`km`), with **Biggins** (steampunk) and **Blizzard** themes, adjustable scale (`60%` - `160%`), and position locking.
 * **Draggable & Moveable:** Left-click and drag the frame anywhere on your screen.
 
 ---
 
 ## Blizzard Settings Integration
 
-LazySpeed Biggins integrates directly into the official game menu (`Escape -> Options -> AddOns -> Biggins AddOns -> LazySpeed` or `/lazyspeedb`):
+Speed Biggins integrates directly into the official game menu (`Escape -> Options -> AddOns -> Biggins AddOns -> Speed`):
 
 ### 1. Modular Visibility & Telemetry Checkboxes
 * **Show While Flying / Skyriding** *(Default: ON)*
@@ -68,29 +67,36 @@ LazySpeed Biggins integrates directly into the official game menu (`Escape -> Op
 * **Bar Spacing** *(0px - 50px, 1px step, Default: 4px)*
 * **Background Opacity** *(0% - 100%, 1% step, Default: 25%)* - adjust transparency from floating glass to solid dark plate!
 
-### 5. Reset to Defaults
-* **Reset to Defaults Button:** Native button in the settings panel (or `/lazyspeedb defaults`) that restores all triggers, speed measurement units, and bar dimensions back to default.
+### 5. Trip Meter
+* **Enable Trip Meter** *(Default: ON)*
+* **Lock Trip Meter Position** *(Default: OFF)*
+* **Trip Meter Style:** `Biggins` *(Default)* or `Blizzard`
+* **Distance Unit:** `Miles (mi)`, `Yards (yd)`, or `Kilometers (km)`
+* **Trip Meter Scale** *(60% - 160%, 5% step)* & **Reset Trip Meter Position**
+
+### 6. Reset to Defaults
+* **Defaults Button:** Native button in the settings panel (or `/speedb defaults`) that restores all triggers, speed measurement units, Trip Meter settings, and bar dimensions back to default.
 
 ---
 
 ## Slash Commands
 
-Commands are available via `/lazyspeedb`. In-game command help is available at any time by typing `/lazyspeedb ?` or `/lazyspeedb help`:
+Commands are available via `/speedb`. In-game command help is available at any time by typing `/speedb ?` or `/speedb help`:
 
-| Command                             | Action                                                     |
-| :---------------------------------- | :--------------------------------------------------------- |
-| `/lazyspeedb`                       | Opens the settings panel in the game menu                  |
-| `/lazyspeedb toggle`                | Toggles the master speedometer and Vigor HUD on or off     |
-| `/lazyspeedb vigor`                 | Toggles the Skyriding Vigor bar on or off                  |
-| `/lazyspeedb glow` (or `/aura`)     | Toggles recharge buff glow on or off                       |
-| `/lazyspeedb stack [horiz/vert]`    | Switches between vertical and horizontal stacking modes    |
-| `/lazyspeedb spacing <0-50>`        | Adjusts spacing between stacked bars in pixels             |
-| `/lazyspeedb opacity <0-100>`       | Adjusts background opacity percentage                      |
-| `/lazyspeedb lock`                  | Toggles locking frame position                             |
-| `/lazyspeedb reset`                 | Resets frame position to center                            |
-| `/lazyspeedb status`                | Displays current configuration in chat                     |
-| `/lazyspeedb defaults`              | Resets all settings to defaults                            |
-| `/lazyspeedb help`, `/lazyspeedb ?` | Displays available in-game slash commands and descriptions |
+| Command                      | Action                                                     |
+| :--------------------------- | :--------------------------------------------------------- |
+| `/speedb`                    | Prints the Settings path (`Biggins AddOns -> Speed`)       |
+| `/speedb toggle`             | Toggles the master speedometer and Vigor HUD on or off     |
+| `/speedb vigor`              | Toggles the Skyriding Vigor bar on or off                  |
+| `/speedb glow` (or `aura`)   | Toggles recharge buff glow on or off                       |
+| `/speedb stack [horiz/vert]` | Switches between vertical and horizontal stacking modes    |
+| `/speedb spacing <0-50>`     | Adjusts spacing between stacked bars in pixels             |
+| `/speedb opacity <0-100>`    | Adjusts background opacity percentage                      |
+| `/speedb lock`               | Toggles locking frame position                             |
+| `/speedb reset`              | Resets frame position to center                            |
+| `/speedb status`             | Displays current configuration in chat                     |
+| `/speedb defaults`           | Resets all settings to defaults                            |
+| `/speedb help`, `/speedb ?`  | Displays available in-game slash commands and descriptions |
 
 ---
 
@@ -104,16 +110,7 @@ Commands are available via `/lazyspeedb`. In-game command help is available at a
 3. Ensure the folder contains:
    * `LazySpeedBiggins.lua`
    * `LazySpeedBiggins.toc`
-4. Launch World of Warcraft (or type `/reload` if already in-game) and ensure **LazySpeed Biggins** is enabled in your AddOn list.
-
----
-
-## Credits & Attribution
-
-* **Original Addon & Concept:** Created by **Darthterac** - [LazySpeed on CurseForge](https://www.curseforge.com/wow/addons/lazyspeed)
-* **v3.0 - v3.6.1 Architecture, Zero-Allocation Engine, Swim Mode, Nameplate UI & Settings:** Biggins (US-Whisperwind)
-
-Please support and check out the original project by Darthterac at https://www.curseforge.com/wow/addons/lazyspeed!
+4. Launch World of Warcraft (or type `/reload` if already in-game) and ensure **Speed Biggins** is enabled in your AddOn list.
 
 ---
 

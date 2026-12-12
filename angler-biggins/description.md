@@ -24,10 +24,10 @@
 
 ## In-Game Configuration
 
-Configure your preferences via the native Blizzard Settings panel (**Game Menu -> Options -> AddOns -> Biggins AddOns -> Angler**) or by typing:
+Configure your preferences via the native Blizzard Settings panel (**Game Menu -> Options -> AddOns -> Biggins AddOns -> Angler**), or view available slash commands with:
 
 ```
-/anglerb
+/anglerb ?
 ```
 
 ---
@@ -38,7 +38,7 @@ Commands are available via `/anglerb`. In-game command help is available at any 
 
 | Command                       | Action                                                                    |
 | :---------------------------- | :------------------------------------------------------------------------ |
-| `/anglerb`                    | Opens the settings panel in the Blizzard Game Menu                        |
+| `/anglerb`                    | Prints the Settings path (`Biggins AddOns -> Angler`)                     |
 | `/anglerb pin`                | Pins currently equipped fishing pole as secondary rod                     |
 | `/anglerb button`             | Puts one-click rod swap button onto cursor to drop onto any action bar    |
 | `/anglerb swap`               | Manually swaps between Underlight Angler and pinned pole                  |

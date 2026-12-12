@@ -108,30 +108,37 @@ function addon:UpdateOptionsUI()
 end
 
 function addon:RegisterOptions()
-    local panel = CreateFrame("Frame", "PerfBigginsOptionsPanel", UIParent)
-    panel.name = "Perf Biggins"
-    uiWidgets.panel = panel
+    local outerPanel = CreateFrame("Frame", "PerfBigginsOptionsPanel", UIParent)
+    outerPanel.name = "Perf Biggins"
+    outerPanel:Hide()
+    uiWidgets.panel = outerPanel
+
+    local panel = LibBigginsSuite:CreateScrollContainer(outerPanel, "PerfBigginsOptionsScrollFrame", 610, 720, 4)
 
     -- Title (Blizzard Gold)
     local title = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
     title:SetPoint("TOPLEFT", 16, -16)
     title:SetText("|cFFFFD100Perf Biggins|r")
 
-    -- Subtitle / Description
-    local desc = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-    desc:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -6)
-    desc:SetText("High-performance FPS and dual-latency telemetry HUD with zero Lua garbage generation.")
-
     -- Suite Logo Texture (Top Right)
     local logo = panel:CreateTexture(nil, "ARTWORK")
     logo:SetPoint("TOPRIGHT", -24, -16)
-    logo:SetSize(64, 64)
+    local logoSize = (LibBigginsSuite and LibBigginsSuite.LOGO_SIZE) or 64
+    logo:SetSize(logoSize, logoSize)
     logo:SetTexture("Interface\\AddOns\\PerfBiggins\\logo.jpg")
+
+    -- Subtitle / Description
+    local desc = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    desc:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -6)
+    desc:SetPoint("RIGHT", logo, "LEFT", -20)
+    desc:SetJustifyH("LEFT")
+    desc:SetWordWrap(true)
+    desc:SetText("High-performance FPS and dual-latency telemetry HUD with zero Lua garbage generation.")
 
     -- Top-Right "Defaults" Button
     local btnDefaults = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
     btnDefaults:SetPoint("TOPRIGHT", logo, "BOTTOMRIGHT", 0, -8)
-    btnDefaults:SetSize(110, 22)
+    btnDefaults:SetSize(math.max(logoSize, 110), 22)
     btnDefaults:SetText("Defaults")
     btnDefaults:SetScript("OnClick", function()
         ResetAllToDefaults()
@@ -176,6 +183,7 @@ function addon:RegisterOptions()
         addon:PrintMsg("Performance HUD is now " .. status .. ".")
     end)
     uiWidgets.cbEnable = cbEnable
+    cbEnable.Text:SetFontObject("GameFontNormal")
 
     -- Child Checkboxes (Indented 20px)
     local cbFps = CreateSettingCheckbox("showFps", "Show FPS Bar", "Displays the real-time Frames Per Second bar.", "TOPLEFT", cbEnable, "BOTTOMLEFT", 20, -6)
@@ -207,7 +215,7 @@ function addon:RegisterOptions()
     local function CreateSettingSlider(key, label, tooltip, minVal, maxVal, step, anchorPoint, relativeTo, relPoint, x, y, unitSuffix)
         local slider = CreateFrame("Slider", nil, panel, "OptionsSliderTemplate")
         slider:SetPoint(anchorPoint, relativeTo, relPoint, x, y)
-        slider:SetSize(220, 16)
+        slider:SetSize(260, 16)
         slider:SetMinMaxValues(minVal, maxVal)
         slider:SetValueStep(step)
         slider:SetObeyStepOnDrag(true)
@@ -256,9 +264,9 @@ function addon:RegisterOptions()
     sliderFpsCap.valueText:SetText(tostring(addon.activeFpsCap) .. " FPS")
     uiWidgets.sliderFpsCap = sliderFpsCap
 
-    -- Right Column: Stacking Mode, Dimensions, Spacing & Position Reset
+    -- Stacking Mode, Dimensions, Spacing & Position Reset (Single Column)
     local stackHeader = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-    stackHeader:SetPoint("TOPLEFT", panel, "TOPLEFT", 340, -120)
+    stackHeader:SetPoint("TOPLEFT", sliderFpsCap, "BOTTOMLEFT", -4, -26)
     stackHeader:SetText("Stacking Mode:")
     uiWidgets.stackHeader = stackHeader
 
@@ -326,25 +334,27 @@ function addon:RegisterOptions()
     btnResetPos:SetScript("OnLeave", function() GameTooltip:Hide() end)
     uiWidgets.btnResetPos = btnResetPos
 
-    -- Slash Command Help Note (anchored below the lowest control on the panel)
+    -- Slash Command Help Note (Footnote at the very bottom)
     local helpNote = panel:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
-    helpNote:SetPoint("TOPLEFT", sliderFpsCap, "BOTTOMLEFT", -4, -30)
+    helpNote:SetPoint("TOPLEFT", btnResetPos, "BOTTOMLEFT", 0, -16)
+    helpNote:SetPoint("RIGHT", panel, "RIGHT", -24, 0)
     helpNote:SetJustifyH("LEFT")
-    helpNote:SetText("Keybinds: Game Menu -> Options -> Keybindings -> AddOns -> Perf Biggins\nSlash commands: |cFFFFD100/perfb|r (Type |cFFFFD100/perfb ?|r for available commands)")
+    helpNote:SetWordWrap(true)
+    helpNote:SetText("Keybinds: Game Menu -> Options -> Keybindings -> AddOns -> Perf Biggins\nType |cFFFFD100/perfb ?|r for available commands")
 
-    panel:SetScript("OnShow", function()
+    outerPanel:SetScript("OnShow", function()
         addon:UpdateOptionsUI()
     end)
 
     -- Register with modern Settings UI as a subcategory under Biggins AddOns
     if LibBigginsSuite then
-        addon.categoryID = LibBigginsSuite:RegisterSubcategory("PerfBiggins", panel, "Perf")
+        addon.categoryID = LibBigginsSuite:RegisterSubcategory("PerfBiggins", outerPanel, "Perf")
     elseif Settings and Settings.RegisterCanvasLayoutCategory then
-        local category = Settings.RegisterCanvasLayoutCategory(panel, "Perf Biggins")
+        local category = Settings.RegisterCanvasLayoutCategory(outerPanel, "Perf Biggins")
         Settings.RegisterAddOnCategory(category)
         addon.categoryID = category:GetID()
     elseif InterfaceOptions_AddCategory then
-        InterfaceOptions_AddCategory(panel)
+        InterfaceOptions_AddCategory(outerPanel)
     end
 
     addon:UpdateOptionsUI()

@@ -2,7 +2,6 @@
     SummonPet Biggins v1.5.5
     ------------------------------------------------------------------------------
     Author: Biggins
-    Credits: Inspired by Callie's (Caliaha) classic BartrubySummonPet
     Ultra-lightweight, event-driven companion pet summoner.
 
     Modular Architecture:
@@ -15,7 +14,7 @@
 
 local addonName, addon = ...
 _G["SummonPetBiggins"] = addon
-addon.version = "1.5.9"
+addon.version = "1.5.10"
 
 -- Localize Keybinding Labels in WoW Settings
 _G["BINDING_HEADER_SUMMONPETBIGGINS_HEADER"] = "SummonPet Biggins"
@@ -305,13 +304,13 @@ SlashCmdList["SUMMONPETBIGGINS"] = function(msg)
             tostring(SummonPetBigginsDB.dismissDelves)))
     elseif cmd == "help" or cmd == "?" then
         addon:PrintMsg("Commands:")
-        print("  |cFFFFD100/summonpetb|r - Open settings panel")
+        print("  |cFFFFD100/summonpetb|r - Show settings menu path")
         print("  |cFFFFD100/summonpetb toggle|r - Toggle companion auto-summoning on/off")
         print("  |cFFFFD100/summonpetb pin [name]|r - Pin current pet, or search and summon by name")
         print("  |cFFFFD100/summonpetb fav|r - Set mode to random favorites")
         print("  |cFFFFD100/summonpetb random|r - Set mode to completely random")
         print("  |cFFFFD100/summonpetb mount|r - Toggle companion summoning while mounted on ground")
-        print("  |cFFFFD100/summonpetb options|r - Open settings panel")
+        print("  |cFFFFD100/summonpetb options|r - Show settings menu path")
         print("  |cFFFFD100/summonpetb status|r - Display current configuration")
         print("  |cFFFFD100/summonpetb help|r or |cFFFFD100/summonpetb ?|r - Show this list of commands")
     else

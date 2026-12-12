@@ -1,3 +1,8 @@
+# Angler Biggins v2.2.6
+
+### Fixed
+- **Slash Command Help Cleanup (`AnglerBiggins.lua`)**: Updated `/anglerb ?` / `help` output to accurately state `"Show settings menu path"` instead of `"Open settings panel"` following the removal of `Settings.OpenToCategory()`.
+
 # Angler Biggins v2.2.5
 
 ### Fixed

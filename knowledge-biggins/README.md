@@ -25,7 +25,7 @@
 
 ### Slash Commands
 
-* `/knowledgeb` - Open the Blizzard Settings options panel.
+* `/knowledgeb` - Print the Settings path (`Biggins AddOns -> Knowledge`).
 * `/knowledgeb list` - Print the ordered queue of items in your bags to chat.
 * `/knowledgeb blocklist` - Open the dedicated Block List Manager window.
 * `/knowledgeb toggle` - Toggle the addon enabled or disabled.

@@ -1,3 +1,14 @@
+# Speed Biggins v4.5.0
+
+### Breaking Changes
+- **Replaced `/lazyspeedb` with `/speedb` (`LazySpeedBiggins.lua`, `Core/Options.lua`)**: Removed `/lazyspeedb` in favor of `/speedb` to match the **Speed Biggins** rebrand. Please update any existing macros from `/lazyspeedb` to `/speedb`.
+
+### Changed
+- **Rebranded Display Name -> `Speed Biggins` (`LazySpeedBiggins.toc`, `Core/Options.lua`, `LazySpeedBiggins.lua`, `LibBigginsSuite.lua`, `logo.jpg`)**: Updated all user-facing titles, options labels, logo artwork, chat prefixes, and suite ordering (alphabetically below `SafeRelease Biggins`) to **Speed Biggins**. Preserved folder name (`LazySpeedBiggins`) and `SavedVariables` (`LazySpeedBigginsDB`) so existing settings, positions, and odometer mileage carry over seamlessly.
+
+### Fixed
+- **Slash Command Help Cleanup (`LazySpeedBiggins.lua`)**: Updated `/speedb ?` help text to accurately state `"Show settings menu path"` instead of `"Open options menu"` following the removal of `Settings.OpenToCategory()` taint triggers.
+
 # LazySpeed Biggins v4.4.3
 
 ### Fixed

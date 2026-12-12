@@ -1,16 +1,17 @@
 # UI Biggins Changelog
 
-## v1.6.8 (2026-12-11)
+## v1.7.0 (2026-12-12)
 ### Added
-- **Spell Flyout Side Labels (`Modules/ActionBars.lua`, `Core/Options.lua`, `UIBiggins.lua`)**: Added a toggleable **Show Spell Flyout Labels** option (enabled by default) that renders clean, non-interactive side labels next to open Blizzard `SpellFlyout` buttons (Hero's Path teleports, Poisons, Skyriding, etc.) with auto-side placement so they never clip off-screen. For `"Path of ..."` dungeon teleports, smartly displays the destination dungeon name (from spell subtext/description) instead of repeating *"Path of the..."*.
+- **Floating Master Volume Control (`Modules/VolumeSlider.lua`, `Core/Options.lua`, `UIBiggins.lua`, `Media/volume_*.tga`)**: Added a toggleable floating Master Volume widget with a 3-digit animated rolling mechanical `%` drum readout (`0%` - `100%`), click-to-mute speaker toggle (`Sound_EnableAllSound`), mouse-wheel step adjustment (`5%` per notch, `1%` with `Shift`/`Ctrl`), live `CVAR_UPDATE` sync, two display modes (**Compact (Hover Slider)** and **Expanded Slider**), two themes (**Biggins** with custom weathered brass-and-iron chassis, steampunk speaker horn, and 12-tooth brass gear knob; **Blizzard** with native `UI-Tooltip-Border` styling), scale slider with center-anchored scaling, and position lock/reset.
+- **Spell Flyout Side Labels (`Modules/ActionBars.lua`, `Core/Options.lua`, `UIBiggins.lua`)**: Added a toggleable **Show Spell Flyout Labels** option (enabled by default) rendering clean, `TooltipBackdropTemplate`-styled non-interactive side labels next to open Blizzard `SpellFlyout` buttons (Hero's Path teleports, Poisons, Skyriding, etc.) with auto-side placement. For `"Path of ..."` dungeon teleports, smartly displays the destination dungeon name instead of repeating *"Path of the..."*.
+- **Edit Mode & Quick Keybind Text Reveal (`Modules/ActionBars.lua`, `Core/Options.lua`)**: When **Hide Macro Names** or **Hide Keybind Labels** are enabled, both macro names and keybind labels now automatically reveal while in **Edit Mode** or **Quick Keybind Mode**, in addition to spell/macro dragging.
 
-## v1.6.7 (2026-12-10)
+### Improved
+- **Taller Center Nixie Colon Tube (`Media/nixie_chassis.tga`, `Modules/NixieClock.lua`)**: Replaced the tiny center bulb on the Nixie Clock chassis with a taller, slender dark-glass colon tube and enlarged the flashing colon sprite (`26/512 x 52/218` at `y = 95/218`) so both glowing colon dots are clearly visible.
+- **Scrollable Options Panel & Sticky Reload Footer (`Core/Options.lua`)**: Wrapped the UI Biggins settings panel in a native `ScrollFrameTemplate` and pinned the **Reload UI** button and reload notice to a sticky footer at the bottom of the window.
+
 ### Fixed
-- **Suite Overview Taint Fix (`LibBigginsSuite.lua`)**: Updated embedded `LibBigginsSuite` (`MINOR = 12`) to remove the **Configure** buttons (`Settings.OpenToCategory()`) from the **Biggins AddOns** overview panel, preventing `SettingsPanel` / `UIParentPanelManager` taint (`"Interface action failed because of an AddOn"`). Use the left-hand **Options -> AddOns -> Biggins AddOns** sidebar tree to select individual addons.
-
-## v1.6.6 (2026-12-10)
-### Added
-- **Edit Mode & Quick Keybind Text Reveal (`Modules/ActionBars.lua`, `Core/Options.lua`)**: When **Hide Macro Names** or **Hide Keybind Labels** are enabled, both macro names and keybind labels now automatically reveal while in **Edit Mode** (`EditModeManagerFrame`) or **Quick Keybind Mode** (`QuickKeybindFrame` / `QuickKeybindMode`), in addition to spell/macro dragging.
+- **Suite Overview & Slash Command Cleanup (`LibBigginsSuite.lua`, `UIBiggins.lua`)**: Updated embedded `LibBigginsSuite` (`MINOR = 13`) to remove the **Configure** buttons (`Settings.OpenToCategory()`) from the **Biggins AddOns** overview panel (preventing `SettingsPanel` taint), rebranded **LazySpeed Biggins** -> **Speed Biggins**, updated `/uibiggins ?` help output to `"Show settings menu path"`, and fixed `/uibiggins font` option list formatting (`<default/roboto/...>`).
 
 ## v1.6.5 (2026-12-09)
 ### Fixed

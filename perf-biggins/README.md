@@ -26,7 +26,7 @@ Commands are available via `/perfb`. In-game command help is available at any ti
 
 | Command                   | Action                                                     |
 | :------------------------ | :--------------------------------------------------------- |
-| `/perfb`                  | Opens the settings panel in the game menu                  |
+| `/perfb`                  | Prints the Settings path (`Biggins AddOns -> Perf`)        |
 | `/perfb fps`              | Toggles the FPS status bar on or off                       |
 | `/perfb world`            | Toggles the World Latency status bar on or off             |
 | `/perfb home`             | Toggles the Home Latency status bar on or off              |
@@ -53,7 +53,7 @@ Run the included packaging script:
 1. Copy the `PerfBiggins` folder into your World of Warcraft directory:
    `World of Warcraft\_retail_\Interface\AddOns\PerfBiggins`
 2. Restart World of Warcraft or run `/reload`.
-3. Type `/perfb` or open **Game Menu -> Options -> AddOns -> Biggins AddOns -> Perf** to customize settings, or drag the HUD to your preferred screen location.
+3. Type `/perfb ?` or open **Game Menu -> Options -> AddOns -> Biggins AddOns -> Perf** to customize settings, or drag the HUD to your preferred screen location.
 
 ---
 

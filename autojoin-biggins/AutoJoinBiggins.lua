@@ -13,7 +13,7 @@
 
 local addonName, addon = ...
 _G["AutoJoinBiggins"] = addon
-addon.version = "1.4.5"
+addon.version = "1.4.6"
 
 -- Cache global functions
 local CreateFrame = CreateFrame
@@ -143,7 +143,7 @@ local function SlashHandler(msg)
         addon:PrintStatus()
     elseif cmd == "help" or cmd == "?" then
         addon:PrintMsg("Commands:")
-        print("  |cFFFFD100/autojoinb|r - Open settings panel")
+        print("  |cFFFFD100/autojoinb|r - Show settings menu path")
         print("  |cFFFFD100/autojoinb toggle|r - Toggle master auto-join on/off")
         print("  |cFFFFD100/autojoinb guild|r - Toggle Guild auto-join")
         print("  |cFFFFD100/autojoinb friends|r - Toggle Character Friends auto-join")

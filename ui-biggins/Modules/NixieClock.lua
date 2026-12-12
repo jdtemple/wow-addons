@@ -66,9 +66,9 @@ local DIGIT_W_RATIO = 46 / 512
 local DIGIT_H_RATIO = 92 / 218
 
 local COLON_X_RATIO = 255 / 512
-local COLON_Y_RATIO = 119 / 218
-local COLON_W_RATIO = 12 / 512
-local COLON_H_RATIO = 20 / 218
+local COLON_Y_RATIO = 95 / 218
+local COLON_W_RATIO = 26 / 512
+local COLON_H_RATIO = 52 / 218
 
 -- Overlay wheel X positions inside the Nixie base dark-iron front panel (y = 0.8670)
 local OVERLAY_WHEEL_X = { 0.205, 0.255, 0.305, 0.355, 0.455, 0.505, 0.595, 0.645, 0.735, 0.785 }
@@ -699,7 +699,7 @@ function NixieClock:CreateStandaloneFrame()
     end)
 
     standaloneFrame:SetScript("OnEnter", function(self)
-        ShowTooltip(self, "UI Biggins - Time Played Odometer", false)
+        ShowTooltip(self, "UI Biggins - Playtime Counter", false)
     end)
 
     standaloneFrame:SetScript("OnLeave", function()

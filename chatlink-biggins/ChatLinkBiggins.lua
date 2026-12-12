@@ -30,7 +30,7 @@
 
 local addonName, addon = ...
 _G["ChatLinkBiggins"] = addon
-addon.version = "1.2.5"
+addon.version = "1.2.7"
 
 -- Cache global functions
 local CreateFrame = CreateFrame
@@ -113,7 +113,7 @@ SlashCmdList["CHATLINKBIGGINS"] = function(msg)
         addon:PrintMsg("Settings reset to defaults.")
     elseif msg == "help" or msg == "?" then
         addon:PrintMsg("Commands:")
-        print("  |cFFFFD100/chatlinkb|r - Open settings panel")
+        print("  |cFFFFD100/chatlinkb|r - Show settings menu path")
         print("  |cFFFFD100/chatlinkb toggle|r - Toggle URL detection on/off")
         print("  |cFFFFD100/chatlinkb tooltips|r - Toggle player hover tooltips")
         print("  |cFFFFD100/chatlinkb brackets|r - Toggle visual [brackets] around links")

@@ -25,23 +25,30 @@ function addon:CreateSettingsPanel()
         return self.settingsPanel
     end
 
-    local panel = CreateFrame("Frame", "UIBigginsSettingsPanel", UIParent)
-    panel.name = "UI Biggins"
+    local outerPanel = CreateFrame("Frame", "UIBigginsSettingsPanel", UIParent)
+    outerPanel.name = "UI Biggins"
+
+    local panel = LibBigginsSuite:CreateScrollContainer(outerPanel, "UIBigginsOptionsScrollFrame", 640, 1260, 42, "UIBigginsOptionsScrollChild")
+
+    local function AddSectionDivider(header)
+        local line = panel:CreateTexture(nil, "ARTWORK")
+        line:SetPoint("TOPLEFT", header, "BOTTOMLEFT", 0, -4)
+        line:SetPoint("RIGHT", panel, "RIGHT", -24, 0)
+        line:SetHeight(1)
+        line:SetColorTexture(0.8, 0.7, 0.2, 0.3)
+        return line
+    end
 
     -- Title
     local title = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
     title:SetPoint("TOPLEFT", 16, -16)
     title:SetText("|cFFFFD100UI Biggins|r")
 
-    -- Version
-    local ver = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-    ver:SetPoint("LEFT", title, "RIGHT", 8, 0)
-    ver:SetText("v" .. addon.version)
-
     -- Suite Logo Texture (Top Right)
     local logo = panel:CreateTexture(nil, "ARTWORK")
     logo:SetPoint("TOPRIGHT", -24, -16)
-    logo:SetSize(64, 64)
+    local logoSize = (LibBigginsSuite and LibBigginsSuite.LOGO_SIZE) or 64
+    logo:SetSize(logoSize, logoSize)
     logo:SetTexture("Interface\\AddOns\\UIBiggins\\logo.jpg")
 
     -- State tracking for bulk updates and reload detection
@@ -53,7 +60,7 @@ function addon:CreateSettingsPanel()
     -- Top-Right Defaults Button
     local btnDefaults = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
     btnDefaults:SetPoint("TOPRIGHT", logo, "BOTTOMRIGHT", 0, -8)
-    btnDefaults:SetSize(110, 22)
+    btnDefaults:SetSize(math.max(logoSize, 110), 22)
     btnDefaults:SetText("Defaults")
     btnDefaults:SetScript("OnClick", function()
         if not UIBigginsDB then UIBigginsDB = {} end
@@ -78,6 +85,9 @@ function addon:CreateSettingsPanel()
         if panel.UpdateNixieControlsState then
             panel.UpdateNixieControlsState()
         end
+        if panel.UpdateVolumeControlsState then
+            panel.UpdateVolumeControlsState()
+        end
         if addon.TellMeWhen and addon.TellMeWhen.UpdateBarOpacity then
             addon.TellMeWhen:UpdateBarOpacity()
         end
@@ -86,6 +96,9 @@ function addon:CreateSettingsPanel()
         end
         if addon.NixieClock then
             addon.NixieClock:ApplyState()
+        end
+        if addon.VolumeSlider then
+            addon.VolumeSlider:ApplyLayout()
         end
         if UpdateReloadState then
             UpdateReloadState()
@@ -164,6 +177,8 @@ function addon:CreateSettingsPanel()
                 addon.TellMeWhen:UpdateBarOpacity()
             elseif (key == "nixieClockScale" or key == "odometerScale") and addon.NixieClock and addon.NixieClock.UpdateScale then
                 addon.NixieClock:UpdateScale()
+            elseif key == "volumeScale" and addon.VolumeSlider and addon.VolumeSlider.ApplyLayout then
+                addon.VolumeSlider:ApplyLayout()
             end
         end)
         slider:SetScript("OnEnter", function(self)
@@ -181,9 +196,9 @@ function addon:CreateSettingsPanel()
         return slider
     end
 
-    -- Reload UI elements
-    local reloadBtn = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
-    local reloadNotice = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    -- Reload UI elements (pinned to outerPanel footer so they stay visible while scrolling)
+    local reloadBtn = CreateFrame("Button", nil, outerPanel, "UIPanelButtonTemplate")
+    local reloadNotice = outerPanel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
 
     UpdateReloadState = function()
         local initialBars = addon.initialFlattenBars
@@ -207,7 +222,7 @@ function addon:CreateSettingsPanel()
     local cbFlatten = CreateSettingCheckbox(
         "flattenActionBars",
         "Flatten Action Bar Buttons",
-        "Strips bulky metallic frames on action bars and standalone buttons (including Knowledge Biggins), preserving native squircle icons with a subtle drop shadow. Requires a UI reload to apply.",
+        "Strips bulky metallic frames on action bars and standalone buttons (including Knowledge Biggins), preserving flat chamfered icons with a subtle drop shadow. Requires a UI reload to apply.",
         "TOPLEFT", desc, "BOTTOMLEFT", 0, -18,
         function()
             UpdateReloadState()
@@ -248,10 +263,11 @@ function addon:CreateSettingsPanel()
     local fontHeader = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
     fontHeader:SetPoint("TOPLEFT", cbFlyout, "BOTTOMLEFT", 0, -18)
     fontHeader:SetText("Typography & Fonts")
+    local fontLine = AddSectionDivider(fontHeader)
 
     local fontDesc = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-    fontDesc:SetPoint("TOPLEFT", fontHeader, "BOTTOMLEFT", 0, -4)
-    fontDesc:SetWidth(310)
+    fontDesc:SetPoint("TOPLEFT", fontLine, "BOTTOMLEFT", 0, -8)
+    fontDesc:SetPoint("RIGHT", panel, "RIGHT", -24, 0)
     fontDesc:SetJustifyH("LEFT")
     fontDesc:SetWordWrap(true)
     fontDesc:SetText("Select an in-game typeface or choose Blizzard Default. 2D interface updates with /reload; 3D world overhead names require a relog.")
@@ -369,6 +385,7 @@ function addon:CreateSettingsPanel()
     local tmwHeader = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
     tmwHeader:SetPoint("TOPLEFT", fontDropdown, "BOTTOMLEFT", 0, -18)
     tmwHeader:SetText("TellMeWhen")
+    local tmwLine = AddSectionDivider(tmwHeader)
 
     local tmwStatusNote = panel:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
     tmwStatusNote:SetPoint("LEFT", tmwHeader, "RIGHT", 8, 0)
@@ -426,7 +443,7 @@ function addon:CreateSettingsPanel()
         "skinTellMeWhen",
         "Skin Icons & Bars",
         "Skins TellMeWhen icons (with 45-degree chamfers and drop shadows) and status bars (matching LazySpeed and Perf gold-bordered styling). Requires a UI reload to apply.",
-        "TOPLEFT", tmwHeader, "BOTTOMLEFT", 16, -6,
+        "TOPLEFT", tmwLine, "BOTTOMLEFT", 16, -8,
         function(checked)
             UpdateReloadState()
             UpdateTMWControlsState()
@@ -444,7 +461,132 @@ function addon:CreateSettingsPanel()
     panel.sliderTMWOpacity = sliderTMWOpacity
     UpdateTMWControlsState()
 
-    -- Nixie Tube Clock & Time Played Odometer Controls (Right Column)
+    -- Master Volume Control Section
+    local volHeader = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    volHeader:SetPoint("TOPLEFT", sliderTMWOpacity, "BOTTOMLEFT", -20, -24)
+    volHeader:SetText("Master Volume Control")
+    local volLine = AddSectionDivider(volHeader)
+
+    local cbVolEnable, cbVolLock
+    local volModeHeader, rbVolCompact, rbVolExpanded
+    local volThemeHeader, rbVolBiggins, rbVolBlizzard
+    local sliderVolScale, btnVolReset
+
+    local function UpdateVolumeControlsState()
+        local volOn = UIBigginsDB and UIBigginsDB.enableVolumeControl
+        local mode = (UIBigginsDB and UIBigginsDB.volumeDisplayMode) or addon.DB_DEFAULTS.volumeDisplayMode or "compact"
+        local theme = (UIBigginsDB and UIBigginsDB.volumeTheme) or addon.DB_DEFAULTS.volumeTheme or "biggins"
+
+        if cbVolLock then
+            cbVolLock:SetEnabled(volOn)
+            cbVolLock:SetAlpha(volOn and 1.0 or 0.4)
+        end
+        if volModeHeader then volModeHeader:SetAlpha(volOn and 1.0 or 0.4) end
+        if rbVolCompact then
+            rbVolCompact:SetEnabled(volOn)
+            rbVolCompact:SetAlpha(volOn and 1.0 or 0.4)
+            rbVolCompact:SetChecked(mode ~= "expanded")
+        end
+        if rbVolExpanded then
+            rbVolExpanded:SetEnabled(volOn)
+            rbVolExpanded:SetAlpha(volOn and 1.0 or 0.4)
+            rbVolExpanded:SetChecked(mode == "expanded")
+        end
+        if volThemeHeader then volThemeHeader:SetAlpha(volOn and 1.0 or 0.4) end
+        if rbVolBiggins then
+            rbVolBiggins:SetEnabled(volOn)
+            rbVolBiggins:SetAlpha(volOn and 1.0 or 0.4)
+            rbVolBiggins:SetChecked(theme ~= "blizzard")
+        end
+        if rbVolBlizzard then
+            rbVolBlizzard:SetEnabled(volOn)
+            rbVolBlizzard:SetAlpha(volOn and 1.0 or 0.4)
+            rbVolBlizzard:SetChecked(theme == "blizzard")
+        end
+        if sliderVolScale then
+            sliderVolScale:SetEnabled(volOn)
+            sliderVolScale:SetAlpha(volOn and 1.0 or 0.4)
+        end
+        if btnVolReset then
+            btnVolReset:SetEnabled(volOn)
+            btnVolReset:SetAlpha(volOn and 1.0 or 0.4)
+        end
+    end
+    panel.UpdateVolumeControlsState = UpdateVolumeControlsState
+
+    cbVolEnable = CreateSettingCheckbox(
+        "enableVolumeControl",
+        "Enable Master Volume Control",
+        "Shows a floating Master Volume widget with 3-digit rolling mechanical drums, mute click, and mouse-wheel adjustment.",
+        "TOPLEFT", volLine, "BOTTOMLEFT", 0, -8,
+        function()
+            if addon.VolumeSlider then addon.VolumeSlider:ApplyLayout() end
+            UpdateVolumeControlsState()
+        end
+    )
+
+    cbVolLock = CreateSettingCheckbox(
+        "lockVolumeControl",
+        "Lock Volume Position",
+        "Prevents dragging the Master Volume widget out of place (hold Shift + Drag to move while locked).",
+        "TOPLEFT", cbVolEnable, "BOTTOMLEFT", 16, -4
+    )
+
+    volModeHeader = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    volModeHeader:SetPoint("TOPLEFT", cbVolLock, "BOTTOMLEFT", 0, -8)
+    volModeHeader:SetText("Display Mode:")
+
+    local function CreateVolRadio(field, val, label, anchorPoint, relativeTo, relPoint, x, y)
+        local rb = CreateFrame("CheckButton", nil, panel, "UIRadioButtonTemplate")
+        rb:SetPoint(anchorPoint, relativeTo, relPoint, x, y)
+        rb.Text = rb:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+        rb.Text:SetPoint("LEFT", rb, "RIGHT", 4, 0)
+        rb.Text:SetText(label)
+        rb:SetScript("OnClick", function()
+            if not UIBigginsDB then UIBigginsDB = {} end
+            UIBigginsDB[field] = val
+            UpdateVolumeControlsState()
+            if addon.VolumeSlider then addon.VolumeSlider:ApplyLayout() end
+        end)
+        return rb
+    end
+
+    rbVolCompact = CreateVolRadio("volumeDisplayMode", "compact", "Compact (Hover Slider)", "TOPLEFT", volModeHeader, "BOTTOMLEFT", 4, -4)
+    rbVolExpanded = CreateVolRadio("volumeDisplayMode", "expanded", "Expanded Slider", "LEFT", rbVolCompact.Text, "RIGHT", 12, 0)
+
+    volThemeHeader = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    volThemeHeader:SetPoint("TOPLEFT", rbVolCompact, "BOTTOMLEFT", -4, -8)
+    volThemeHeader:SetText("Theme:")
+
+    rbVolBiggins = CreateVolRadio("volumeTheme", "biggins", "Biggins", "TOPLEFT", volThemeHeader, "BOTTOMLEFT", 4, -4)
+    rbVolBlizzard = CreateVolRadio("volumeTheme", "blizzard", "Blizzard", "LEFT", rbVolBiggins.Text, "RIGHT", 20, 0)
+
+    sliderVolScale = CreateSettingSlider(
+        "volumeScale",
+        "Volume Control Scale",
+        "Adjust the size of the floating Master Volume widget (60% - 160%). Default is 100%.",
+        60, 160, 5,
+        "TOPLEFT", rbVolBiggins, "BOTTOMLEFT", 0, -18,
+        "%"
+    )
+
+    btnVolReset = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
+    btnVolReset:SetSize(165, 22)
+    btnVolReset:SetPoint("TOPLEFT", sliderVolScale, "BOTTOMLEFT", -4, -12)
+    btnVolReset:SetText("Reset Volume Position")
+    btnVolReset:SetScript("OnClick", function()
+        if addon.VolumeSlider then addon.VolumeSlider:ResetPosition() end
+    end)
+
+    UpdateVolumeControlsState()
+
+    -- Nixie Tube Clock & Playtime Counter Controls (Single Column)
+    local nixieHeader = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    nixieHeader:SetPoint("TOP", btnVolReset, "BOTTOM", 0, -20)
+    nixieHeader:SetPoint("LEFT", title, "LEFT", 0, 0)
+    nixieHeader:SetText("Nixie Tube Clock")
+    local nixieLine = AddSectionDivider(nixieHeader)
+
     local cbNixie
     local cbLockClock
     local cbNixieOverlay
@@ -519,12 +661,13 @@ function addon:CreateSettingsPanel()
         "enableNixieClock",
         "Enable Nixie Tube Clock",
         "Displays a freely draggable 4-tube Nixie clock and hides the stock minimap clock (while keeping the zone label).",
-        "TOPLEFT", panel, "TOPLEFT", 355, -135,
+        "TOPLEFT", nixieLine, "BOTTOMLEFT", 0, -8,
         function()
             if addon.NixieClock then addon.NixieClock:ApplyState() end
             UpdateNixieControlsState()
         end
     )
+    cbNixie.Text:SetFontObject("GameFontNormal")
 
     cbLockClock = CreateSettingCheckbox(
         "lockNixieClock",
@@ -535,8 +678,8 @@ function addon:CreateSettingsPanel()
 
     cbNixieOverlay = CreateSettingCheckbox(
         "enableNixieOverlay",
-        "Show Time Played on Clock Base",
-        "Overlays an animated Time Played counter directly inside the dark-iron front panel of the Nixie clock base.",
+        "Integrate Playtime Counter into Clock Base",
+        "Overlays an animated Playtime Counter directly inside the dark-iron front panel of the Nixie clock base.",
         "TOPLEFT", cbLockClock, "BOTTOMLEFT", 0, -2,
         function()
             if addon.NixieClock then addon.NixieClock:ApplyState() end
@@ -562,21 +705,28 @@ function addon:CreateSettingsPanel()
         end
     end)
 
+    local odoHeader = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    odoHeader:SetPoint("TOP", btnNixieReset, "BOTTOM", 0, -20)
+    odoHeader:SetPoint("LEFT", title, "LEFT", 0, 0)
+    odoHeader:SetText("Playtime Counter")
+    local odoLine = AddSectionDivider(odoHeader)
+
     cbStandaloneOdo = CreateSettingCheckbox(
         "enableStandaloneOdometer",
-        "Standalone Time Played Odometer",
-        "Displays a separate, freely draggable brass-and-iron mechanical odometer showing total Time Played (DDDD:HH:MM:SS).",
-        "TOPLEFT", btnNixieReset, "BOTTOMLEFT", 0, -12,
+        "Standalone Playtime Counter",
+        "Displays a separate, freely draggable brass-and-iron mechanical counter showing total Time Played (DDDD:HH:MM:SS).",
+        "TOPLEFT", odoLine, "BOTTOMLEFT", 0, -8,
         function()
             if addon.NixieClock then addon.NixieClock:ApplyState() end
             UpdateNixieControlsState()
         end
     )
+    cbStandaloneOdo.Text:SetFontObject("GameFontNormal")
 
     cbAttachOdo = CreateSettingCheckbox(
         "attachOdometerToClock",
-        "Attach Odometer to Clock Base",
-        "Docks the 10-drum odometer directly onto the Nixie clock baseplate so they move and scale together as one unified unit.",
+        "Attach Counter to Clock Base",
+        "Docks the 10-drum playtime counter directly onto the Nixie clock baseplate so they move and scale together as one unified unit.",
         "TOPLEFT", cbStandaloneOdo, "BOTTOMLEFT", 16, -2,
         function()
             if addon.NixieClock then addon.NixieClock:ApplyState() end
@@ -586,14 +736,14 @@ function addon:CreateSettingsPanel()
 
     cbLockOdo = CreateSettingCheckbox(
         "lockStandaloneOdometer",
-        "Lock Odometer Position",
-        "Prevents dragging the Standalone Time Played Odometer out of place.",
+        "Lock Counter Position",
+        "Prevents dragging the Standalone Playtime Counter out of place.",
         "TOPLEFT", cbAttachOdo, "BOTTOMLEFT", 0, -2
     )
 
     odoStyleHeader = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
     odoStyleHeader:SetPoint("TOPLEFT", cbLockOdo, "BOTTOMLEFT", 0, -6)
-    odoStyleHeader:SetText("Odometer Style:")
+    odoStyleHeader:SetText("Counter Style:")
 
     local function CreateOdoStyleRadio(themeVal, label, anchorPoint, relativeTo, relPoint, x, y)
         local rb = CreateFrame("CheckButton", nil, panel, "UIRadioButtonTemplate")
@@ -617,8 +767,8 @@ function addon:CreateSettingsPanel()
 
     sliderOdoScale = CreateSettingSlider(
         "odometerScale",
-        "Odometer Scale",
-        "Adjust the size of the Standalone Time Played Odometer (60% - 160%). Default is 100%.",
+        "Playtime Counter Scale",
+        "Adjust the size of the Standalone Playtime Counter (60% - 160%). Default is 100%.",
         60, 160, 5,
         "TOPLEFT", rbOdoBiggins, "BOTTOMLEFT", -16, -18,
         "%"
@@ -627,7 +777,7 @@ function addon:CreateSettingsPanel()
     btnOdoReset = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
     btnOdoReset:SetSize(175, 22)
     btnOdoReset:SetPoint("TOPLEFT", sliderOdoScale, "BOTTOMLEFT", -4, -12)
-    btnOdoReset:SetText("Reset Odometer Position")
+    btnOdoReset:SetText("Reset Counter Position")
     btnOdoReset:SetScript("OnClick", function()
         if addon.NixieClock then
             addon.NixieClock:ResetOdometerPosition()
@@ -637,9 +787,9 @@ function addon:CreateSettingsPanel()
     UpdateNixieControlsState()
     panel.UpdateNixieControlsState = UpdateNixieControlsState
 
-    -- Reload UI Button (dedicated, cleanly placed below both columns)
+    -- Reload UI Button (pinned to bottom of outerPanel outside ScrollFrame)
     reloadBtn:SetSize(120, 24)
-    reloadBtn:SetPoint("TOPLEFT", btnOdoReset, "BOTTOMLEFT", -339, -18)
+    reloadBtn:SetPoint("BOTTOMLEFT", outerPanel, "BOTTOMLEFT", 16, 10)
     reloadBtn:SetText("Reload UI")
     reloadBtn:SetScript("OnClick", function()
         if C_UI and C_UI.Reload then
@@ -654,13 +804,14 @@ function addon:CreateSettingsPanel()
 
     -- Slash Command Help Note
     local helpNote = panel:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
-    helpNote:SetPoint("TOPLEFT", reloadBtn, "BOTTOMLEFT", 0, -12)
+    helpNote:SetPoint("TOP", btnOdoReset, "BOTTOM", 0, -18)
+    helpNote:SetPoint("LEFT", title, "LEFT", 0, 0)
     helpNote:SetJustifyH("LEFT")
-    helpNote:SetText("Slash command: |cFFFFD100/uibiggins|r (Type |cFFFFD100/uibiggins ?|r for available commands)")
+    helpNote:SetText("Type |cFFFFD100/uibiggins ?|r for available commands")
 
     addon.settingsPanel = panel
 
-    panel:SetScript("OnShow", function()
+    outerPanel:SetScript("OnShow", function()
         for key, cb in pairs(checkboxes) do
             cb:SetChecked(UIBigginsDB and UIBigginsDB[key])
         end
@@ -677,6 +828,9 @@ function addon:CreateSettingsPanel()
         if panel.UpdateNixieControlsState then
             panel.UpdateNixieControlsState()
         end
+        if panel.UpdateVolumeControlsState then
+            panel.UpdateVolumeControlsState()
+        end
         local curChoice = (UIBigginsDB and UIBigginsDB.fontChoice) or "default"
         UpdateDropdownVisual(curChoice)
         UpdateReloadState()
@@ -685,16 +839,16 @@ function addon:CreateSettingsPanel()
     -- Register with LibBigginsSuite or Settings API
     local categoryID
     if LibBigginsSuite then
-        categoryID = LibBigginsSuite:RegisterSubcategory("UIBiggins", panel, "UI")
+        categoryID = LibBigginsSuite:RegisterSubcategory("UIBiggins", outerPanel, "UI")
         _G["UIBiggins_CategoryID"] = categoryID
         addon.categoryID = categoryID
     elseif Settings and Settings.RegisterCanvasLayoutCategory then
-        local category = Settings.RegisterCanvasLayoutCategory(panel, "UI Biggins")
+        local category = Settings.RegisterCanvasLayoutCategory(outerPanel, "UI Biggins")
         Settings.RegisterAddOnCategory(category)
         categoryID = category:GetID()
         _G["UIBiggins_CategoryID"] = categoryID
         addon.categoryID = categoryID
     elseif InterfaceOptions_AddCategory then
-        InterfaceOptions_AddCategory(panel)
+        InterfaceOptions_AddCategory(outerPanel)
     end
 end

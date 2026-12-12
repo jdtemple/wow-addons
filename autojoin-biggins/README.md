@@ -27,7 +27,7 @@ Commands are available via `/autojoinb`. In-game command help is available at an
 
 | Command                           | Action                                                             |
 | :-------------------------------- | :----------------------------------------------------------------- |
-| `/autojoinb`                      | Opens the settings panel in the game menu                          |
+| `/autojoinb`                      | Prints the Settings path (`Biggins AddOns -> AutoJoin`)            |
 | `/autojoinb toggle`               | Toggles the master auto-join system on or off                      |
 | `/autojoinb guild`                | Toggles auto-accepting invites from Guild members                  |
 | `/autojoinb friends`              | Toggles auto-accepting invites from Character Friends              |

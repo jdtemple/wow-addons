@@ -27,10 +27,12 @@ local C_Item              = C_Item
 local C_Texture           = C_Texture
 
 function addon:RegisterSettingsUI()
-    local panel = CreateFrame("Frame", "KnowledgeBigginsOptionsPanel", UIParent)
-    panel.name = "Knowledge"
-    panel:Hide()
-    addon.optionsPanel = panel
+    local outerPanel = CreateFrame("Frame", "KnowledgeBigginsOptionsPanel", UIParent)
+    outerPanel.name = "Knowledge"
+    outerPanel:Hide()
+    addon.optionsPanel = outerPanel
+
+    local panel = LibBigginsSuite:CreateScrollContainer(outerPanel, "KnowledgeBigginsOptionsScrollFrame", 610, 650, 4)
 
     local title = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
     title:SetPoint("TOPLEFT", 16, -16)
@@ -39,21 +41,22 @@ function addon:RegisterSettingsUI()
     -- Suite Logo Texture (Top Right)
     local logo = panel:CreateTexture(nil, "ARTWORK")
     logo:SetPoint("TOPRIGHT", -24, -16)
-    logo:SetSize(64, 64)
+    local logoSize = (LibBigginsSuite and LibBigginsSuite.LOGO_SIZE) or 64
+    logo:SetSize(logoSize, logoSize)
     logo:SetTexture("Interface\\AddOns\\KnowledgeBiggins\\logo.jpg")
-
-    local desc = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-    desc:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -8)
-    desc:SetPoint("RIGHT", logo, "LEFT", -20)
-    desc:SetJustifyH("LEFT")
-    desc:SetWordWrap(true)
-    desc:SetText("Automatically detects and queues profession knowledge items, openable reward pouches, housing decor, mounts, and toys out of the box with zero setup.\n\nThe Block List below lets you hide any unwanted items: hold Alt + Right-Click on the floating popup button or drop items directly into the tray below.")
 
     -- Top-Right Defaults Button
     local btnDefaults = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
     btnDefaults:SetPoint("TOPRIGHT", logo, "BOTTOMRIGHT", 0, -8)
-    btnDefaults:SetSize(110, 22)
+    btnDefaults:SetSize(math.max(logoSize, 110), 22)
     btnDefaults:SetText("Defaults")
+
+    local desc = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    desc:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -8)
+    desc:SetPoint("RIGHT", btnDefaults, "LEFT", -20)
+    desc:SetJustifyH("LEFT")
+    desc:SetWordWrap(true)
+    desc:SetText("Automatically detects and queues profession knowledge items, openable reward pouches, housing decor, mounts, and toys out of the box with zero setup.\n\nThe Block List below lets you hide any unwanted items: hold Alt + Right-Click on the floating popup button or drop items directly into the tray below.")
     btnDefaults:SetScript("OnClick", function()
         KnowledgeBigginsDB = CopyTable(addon.defaults)
         addon.knowledgeItemCache = {}
@@ -111,6 +114,7 @@ function addon:RegisterSettingsUI()
             panel.RefreshControls()
         end
     end)
+    cbEnable.Text:SetFontObject("GameFontNormal")
 
     -- Child Controls (Indented 20px under Master Enable)
     local cbAlwaysShow = CreateSettingCheckbox("alwaysShow", "Always Show Button", "Keep the button visible on screen even when you have no knowledge items in your bags.", "TOPLEFT", cbEnable, "BOTTOMLEFT", 20, -8, function(val)
@@ -351,40 +355,45 @@ function addon:RegisterSettingsUI()
         return false
     end
 
-    -- Drop target zone box (Indented 20px)
+    -- Drop target zone box
     local dropBox = CreateFrame("Button", nil, panel, "BackdropTemplate")
     dropBox:SetPoint("TOPLEFT", btnManageBl, "BOTTOMLEFT", 0, -10)
-    dropBox:SetSize(440, 36)
+    dropBox:SetPoint("RIGHT", panel, "RIGHT", -24, 0)
+    dropBox:SetHeight(42)
     dropBox:SetBackdrop({
+        bgFile = "Interface\\ChatFrame\\ChatFrameBackground",
         edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
         tile = true,
         tileSize = 16,
         edgeSize = 14,
         insets = { left = 3, right = 3, top = 3, bottom = 3 },
     })
-    dropBox:SetBackdropBorderColor(0.5, 0.5, 0.5, 0.8)
+    dropBox:SetBackdropColor(0.08, 0.08, 0.1, 0.75)
+    dropBox:SetBackdropBorderColor(0.65, 0.65, 0.7, 0.9)
 
-    local dropLabel = dropBox:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
-    dropLabel:SetPoint("CENTER", 0, 0)
+    local dropLabel = dropBox:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    dropLabel:SetPoint("LEFT", dropBox, "LEFT", 12, 0)
+    dropLabel:SetPoint("RIGHT", dropBox, "RIGHT", -12, 0)
+    dropLabel:SetJustifyH("CENTER")
+    dropLabel:SetWordWrap(true)
+    dropLabel:SetTextColor(0.82, 0.82, 0.85)
     dropLabel:SetText("Drag & drop items here to block, or hold Alt + Right-Click on the button")
 
     dropBox:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     dropBox:SetScript("OnReceiveDrag", TryDropItemOnBlacklist)
     dropBox:SetScript("OnClick", TryDropItemOnBlacklist)
 
-    -- Help Info (Indented 20px)
+    -- Help Info
     local helpText = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
     helpText:SetPoint("TOPLEFT", dropBox, "BOTTOMLEFT", 0, -14)
-    helpText:SetText("|cFFFFD100Positioning:|r When unlocked, hold |cFF00FF00Shift|r and drag the button with Left-Click to place it anywhere.\nRegular Left-Click always consumes knowledge items directly from your bags.")
+    helpText:SetPoint("RIGHT", panel, "RIGHT", -24, 0)
+    helpText:SetJustifyH("LEFT")
+    helpText:SetWordWrap(true)
+    helpText:SetText("|cFFFFD100Positioning:|r When unlocked, hold |cFF00FF00Shift|r and drag the button with Left-Click to place it anywhere. Regular Left-Click always consumes knowledge items directly from your bags.")
 
-    -- Slash Command Help Note (Indented 20px)
-    local helpNote = panel:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
-    helpNote:SetPoint("TOPLEFT", helpText, "BOTTOMLEFT", 0, -8)
-    helpNote:SetText("Slash commands: |cFFFFD100/knowledgeb|r (Type |cFFFFD100/knowledgeb ?|r for available commands)")
-
-    -- Reset Position Button (Placed at the very bottom of child controls)
+    -- Reset Position Button
     local resetBtn = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
-    resetBtn:SetPoint("TOPLEFT", helpNote, "BOTTOMLEFT", 0, -16)
+    resetBtn:SetPoint("TOPLEFT", helpText, "BOTTOMLEFT", 0, -14)
     resetBtn:SetSize(130, 24)
     resetBtn:SetText("Reset Position")
     resetBtn:SetScript("OnClick", function()
@@ -396,6 +405,14 @@ function addon:RegisterSettingsUI()
         GameTooltip:Show()
     end)
     resetBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
+
+    -- Slash Command Help Note (Footnote at the very bottom)
+    local helpNote = panel:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+    helpNote:SetPoint("TOPLEFT", resetBtn, "BOTTOMLEFT", 0, -14)
+    helpNote:SetPoint("RIGHT", panel, "RIGHT", -24, 0)
+    helpNote:SetJustifyH("LEFT")
+    helpNote:SetWordWrap(true)
+    helpNote:SetText("Type |cFFFFD100/knowledgeb ?|r for available commands")
 
     function panel.RefreshControls()
         local db = KnowledgeBigginsDB or addon.defaults
@@ -489,16 +506,19 @@ function addon:RegisterSettingsUI()
         end
     end
 
-    panel:SetScript("OnShow", function()
+    outerPanel.RefreshControls = panel.RefreshControls
+    outerPanel.RefreshTrays = panel.RefreshTrays
+
+    outerPanel:SetScript("OnShow", function()
         panel.RefreshControls()
         panel.RefreshTrays()
     end)
 
     -- Register subcategory with LibBigginsSuite
     if LibBigginsSuite and LibBigginsSuite.RegisterSubcategory then
-        KnowledgeBiggins.categoryID = LibBigginsSuite:RegisterSubcategory("KnowledgeBiggins", panel, "Knowledge")
+        KnowledgeBiggins.categoryID = LibBigginsSuite:RegisterSubcategory("KnowledgeBiggins", outerPanel, "Knowledge")
     elseif Settings and Settings.RegisterCanvasLayoutCategory then
-        local category = Settings.RegisterCanvasLayoutCategory(panel, "Knowledge")
+        local category = Settings.RegisterCanvasLayoutCategory(outerPanel, "Knowledge")
         Settings.RegisterAddOnCategory(category)
         KnowledgeBiggins.categoryID = category:GetID()
     end

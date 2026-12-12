@@ -1,3 +1,13 @@
+# ChatLink Biggins v1.2.7 (2026-12-12)
+
+### Fixed
+- **Options Panel Text Wrapping (`Core/Options.lua`)**: Constrained `posDesc` and `noteBox` to the right edge of the options panel with `SetWordWrap(true)` and dynamic `noteBox` height sizing on `OnShow`, preventing text overflow and `"..."` truncation when using wider monospace fonts like Fira Code.
+
+# ChatLink Biggins v1.2.6 (2026-12-12)
+
+### Fixed
+- **Slash Command Help Cleanup (`ChatLinkBiggins.lua`)**: Updated `/chatlinkb ?` / `help` output to accurately state `"Show settings menu path"` instead of `"Open settings panel"` following the removal of `Settings.OpenToCategory()`.
+
 # ChatLink Biggins v1.2.5 (2026-12-10)
 
 ### Fixed

@@ -44,7 +44,7 @@ addon.defaults = {
 
 local KnowledgeBiggins = {}
 _G["KnowledgeBiggins"] = KnowledgeBiggins
-KnowledgeBiggins.version = "2.2.9"
+KnowledgeBiggins.version = "2.2.10"
 
 -- Native Blizzard Keybinding strings
 _G["BINDING_HEADER_KNOWLEDGEBIGGINS_HEADER"] = "Knowledge Biggins"
@@ -410,7 +410,7 @@ SlashCmdList["KNOWLEDGEBIGGINS"] = function(msg)
         end
     elseif cmd == "help" or cmd == "?" then
         addon:PrintMsg("Commands:")
-        print("  |cFFFFD100/knowledgeb|r - Open settings panel")
+        print("  |cFFFFD100/knowledgeb|r - Show settings menu path")
         print("  |cFFFFD100/knowledgeb list|r - Print ordered queue of items in bags")
         print("  |cFFFFD100/knowledgeb weekly|r - Print Midnight weekly knowledge and catch-up status")
         print("  |cFFFFD100/knowledgeb sort [name|category|quality|loot]|r - Change queue sort order")

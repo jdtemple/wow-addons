@@ -8,7 +8,7 @@
 
 - **0.00% Movement CPU Usage:** Purely event-driven. Unlike legacy summoners that hook movement and camera keys on every step, SummonPet Biggins only executes for microseconds when you dismount, exit stealth, drop combat, or zone.
 - **Native Game Engine Keybinding:** Binds directly in **Game Menu -> Options -> Keybindings -> AddOns -> SummonPetBiggins**. No action bar buttons, macros, or `/run` scripts needed.
-- **Unified Settings UI:** All options live cleanly inside **Game Menu -> Options -> AddOns -> Biggins AddOns -> SummonPet** (or type `/summonpetb`). Zero hooking or tampering with Blizzard's PetJournal frames (100% taint-free and compatible with *Rematch*).
+- **Unified Settings UI:** All options live cleanly inside **Game Menu -> Options -> AddOns -> Biggins AddOns -> SummonPet** (see `/summonpetb ?` for slash commands). Zero hooking or tampering with Blizzard's PetJournal frames (100% taint-free and compatible with *Rematch*).
 - **1-Click Pet Pinning:** Summon whatever companion pet you want in-game, then click **`[ Use Currently Summoned Pet ]`** (or type `/summonpetb pin`) to lock it in. No dragging icons across the screen.
 - **3 Flexible Modes:**
   - **Random Favorites:** Automatically summons a random favorite pet from your Pet Journal stars.
@@ -27,7 +27,7 @@ Commands are available via `/summonpetb`. In-game command help is available at a
 
 | Command                             | Action                                                             |
 | :---------------------------------- | :----------------------------------------------------------------- |
-| `/summonpetb`                       | Opens the settings panel in the game menu                          |
+| `/summonpetb`                       | Prints the Settings path (`Biggins AddOns -> SummonPet`)           |
 | `/summonpetb toggle`                | Toggle companion auto-summoning on or off                          |
 | `/summonpetb pin`                   | Pin your currently summoned pet as your active companion           |
 | `/summonpetb pin <name>`            | Search by nickname or species name, pin it, and immediately summon |
@@ -35,7 +35,6 @@ Commands are available via `/summonpetb`. In-game command help is available at a
 | `/summonpetb random`                | Switch mode to Completely Random                                   |
 | `/summonpetb mount`                 | Toggle companion summoning while mounted on ground                 |
 | `/summonpetb status`                | Display current addon status in chat                               |
-| `/summonpetb options`               | Open the native settings panel                                     |
 | `/summonpetb help`, `/summonpetb ?` | Display list of commands                                           |
 
 ---
@@ -47,9 +46,3 @@ To install manually:
    `World of Warcraft\_retail_\Interface\AddOns\SummonPetBiggins`
 2. Restart World of Warcraft or type `/reload`.
 3. Open **Game Menu -> Options -> Keybindings -> AddOns -> SummonPet Biggins** to assign your toggle hotkey (or open **Options -> AddOns -> Biggins AddOns -> SummonPet** to configure).
-
----
-
-## Credits & Acknowledgements
-
-- **Callie (Caliaha):** Author of the original [BartrubySummonPet](https://github.com/Caliaha/BartrubySummonPet). SummonPet Biggins was created as a streamlined, modern tribute inspired by Callie's long-running companion pet utility.

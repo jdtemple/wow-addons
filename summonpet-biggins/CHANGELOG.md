@@ -1,3 +1,8 @@
+# SummonPet Biggins v1.5.10 (2026-12-12)
+
+### Fixed
+- **Slash Command Help Cleanup (`SummonPetBiggins.lua`)**: Updated `/summonpetb ?` / `help` output to accurately state `"Show settings menu path"` instead of `"Open settings panel"` following the removal of `Settings.OpenToCategory()`.
+
 # SummonPet Biggins v1.5.9 (2026-12-11)
 
 ### Fixed

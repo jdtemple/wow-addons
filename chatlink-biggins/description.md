@@ -48,7 +48,7 @@ Commands are available via `/chatlinkb`. In-game command help is available at an
 
 | Command                           | Action                                                     |
 | :-------------------------------- | :--------------------------------------------------------- |
-| `/chatlinkb`                      | Opens the settings panel in the game menu                  |
+| `/chatlinkb`                      | Prints the Settings path (`Biggins AddOns -> ChatLink`)    |
 | `/chatlinkb toggle`               | Toggles ChatLink Biggins master enable state               |
 | `/chatlinkb tooltips`             | Toggles player tooltips on name hover                      |
 | `/chatlinkb brackets`             | Toggles `[ ]` brackets around chat links                   |

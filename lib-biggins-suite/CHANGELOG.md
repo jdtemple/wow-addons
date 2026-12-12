@@ -1,5 +1,17 @@
 # LibBigginsSuite Changelog
 
+## v1.0.14 (2026-12-12)
+### Added
+- **Shared Scroll Container (`LibBigginsSuite.lua`)**: Added `LibBigginsSuite:CreateScrollContainer(parent, scrollName, childWidth, childHeight, bottomInset, childName)` using Blizzard's `ScrollFrameTemplate` (`MinimalScrollBar`), `-22` px right inset, and automatic `OnSizeChanged` width syncing so all scrollable Biggins options panels share one scrollbar implementation.
+
+## v1.0.13 (2026-12-12)
+### Added
+- **Auto-Fit Options Buttons (`LibBigginsSuite.lua`)**: Automatically widens `UIPanelButtonTemplate` buttons (across both direct panels and `ScrollFrame` children) on `OnShow` when wider fonts such as **Fira Code** exceed the button's minimum width.
+
+## v1.0.12 (2026-12-12)
+### Changed
+- **Rebranded `LazySpeed Biggins` -> `Speed Biggins` (`LibBigginsSuite.lua`)**: Updated display title to `Speed Biggins` and moved its suite overview entry alphabetically below `SafeRelease Biggins`.
+
 ## v1.0.11 (2026-12-10)
 ### Fixed
 - **Suite Configure Button Taint Fix (`LibBigginsSuite.lua`)**: Removed the per-module **Configure** buttons (`Settings.OpenToCategory()`) from the **Biggins AddOns** overview panel so clicking inside the suite panel can no longer taint `SettingsPanel` / `UIParentPanelManager`. Use Blizzard's left-hand **AddOns -> Biggins AddOns** sidebar tree to open individual modules.

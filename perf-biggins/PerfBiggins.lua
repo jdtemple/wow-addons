@@ -32,7 +32,7 @@
 
 local addonName, addon = ...
 _G["PerfBiggins"] = addon
-addon.version = "1.7.4"
+addon.version = "1.7.5"
 
 -- Native Blizzard Keybinding strings
 _G["BINDING_HEADER_PERFBIGGINS_HEADER"] = "Perf Biggins"
@@ -223,7 +223,7 @@ local function SlashHandler(msg)
         end
     elseif cmd == "help" or cmd == "?" then
         addon:PrintMsg("Commands:")
-        print("  |cFFFFD100/perfb|r - Open settings panel")
+        print("  |cFFFFD100/perfb|r - Show settings menu path")
         print("  |cFFFFD100/perfb toggle|r - Toggle performance HUD on/off")
         print("  |cFFFFD100/perfb lock|r - Toggle frame position lock")
         print("  |cFFFFD100/perfb fps|r - Toggle FPS bar visibility")

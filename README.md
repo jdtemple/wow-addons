@@ -82,7 +82,7 @@ An ultra-lightweight group safety utility designed to guard the "Release Spirit"
 An ultra-lightweight, event-driven companion pet summoner designed to keep your favorite companion pet summoned automatically without CPU stutter or memory bloat.
 * **0.00% Movement CPU Usage:** Purely event-driven lifecycles triggered on dismount, stealth exit, combat drop, or zone transitions.
 * **Native Game Engine Keybinding:** First-class `Bindings.xml` integration under `Keybindings -> AddOns -> SummonPet Biggins`.
-* **1-Click Pet Pinning:** Click `[ Use Currently Summoned Pet ]` or type `/spb pin` to permanently pin your favorite companion.
+* **1-Click Pet Pinning:** Click `[ Use Currently Summoned Pet ]` or type `/summonpetb pin` to permanently pin your favorite companion.
 * **Multi-Tier Instance Auto-Dismiss:** Granular hierarchy for Raids, Mythic+ Dungeons, Regular Dungeons, and Delves & Labyrinths.
 * **Modern Canvas Settings UI:** Multi-tier nested hierarchy with top-level master toggle and top-right `[ Defaults ]` button.
 

@@ -25,7 +25,7 @@
 
 local addonName, addon = ...
 _G["SafeReleaseBiggins"] = addon
-addon.version = "1.1.5"
+addon.version = "1.1.6"
 
 -- Cache global functions
 local CreateFrame  = CreateFrame
@@ -142,7 +142,7 @@ local function SlashHandler(msg)
         print(string.format("  Chat Feedback:   %s", ColorBool(db.announce)))
     elseif cmd == "help" or cmd == "?" then
         addon:PrintMsg("Commands:")
-        print("  |cFFFFD100/safereleaseb|r - Open settings panel")
+        print("  |cFFFFD100/safereleaseb|r - Show settings menu path")
         print("  |cFFFFD100/safereleaseb toggle|r - Toggle release guard on/off")
         print("  |cFFFFD100/safereleaseb countdown|r - Set guard mode to Countdown Timer")
         print("  |cFFFFD100/safereleaseb modifier|r - Set guard mode to Modifier Key hold")

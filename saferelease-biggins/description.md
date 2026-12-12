@@ -19,8 +19,8 @@
 
 ## In-Game Configuration
 
-Configure your preferences via the native Blizzard Settings panel (**Game Menu -> Options -> AddOns -> Biggins AddOns -> SafeRelease**) or by typing:
+Configure your preferences via the native Blizzard Settings panel (**Game Menu -> Options -> AddOns -> Biggins AddOns -> SafeRelease**), or view available slash commands with:
 
 ```
-/safereleaseb
+/safereleaseb ?
 ```

@@ -1,8 +1,8 @@
 ## Interface: 120107, 120105, 16001
-## Title: |cFFFFD100LazySpeed Biggins|r
+## Title: |cFFFFD100Speed Biggins|r
 ## Notes: High-performance flight, swim & movement speedometer with Skyriding Vigor HUD, nameplate-style layout, and Blizzard Gold UI.
-## Author: Biggins (Original logic by Darthterac)
-## Version: 4.4.3
+## Author: Biggins
+## Version: 4.5.0
 ## SavedVariables: LazySpeedBigginsDB
 ## SavedVariablesPerCharacter: LazySpeedBigginsCharDB
 ## Category: User Interface

@@ -6,14 +6,6 @@ Engineered from the ground up to keep your favorite companion pet by your side a
 
 ---
 
-## Credits & Attribution
-
-This project is a modernized, ground-up performance tribute inspired by the classic addon **[BartrubySummonPet by Callie (Caliaha)](https://github.com/Caliaha/BartrubySummonPet)**.
-
-Huge thanks and full credit go to **Callie** for creating the original concept and keeping companion pet summoning alive for so many years! If you enjoyed the classic Bartruby utility, you will feel right at home with SummonPet Biggins.
-
----
-
 ## What Makes SummonPet Biggins Different?
 
 While legacy companion summoners rely on continuous movement key hooking (`MoveForward`, `Strafe`, `Turn`) or heavy Ace3 framework overhead, **SummonPet Biggins** was built for **extreme CPU efficiency and zero UI clutter**:
@@ -45,10 +37,10 @@ While legacy companion summoners rely on continuous movement key hooking (`MoveF
 
 ## In-Game Configuration
 
-Configure your preferences via the native Blizzard Settings panel (**Game Menu -> Options -> AddOns -> Biggins AddOns -> SummonPet**) or by typing:
+Configure your preferences via the native Blizzard Settings panel (**Game Menu -> Options -> AddOns -> Biggins AddOns -> SummonPet**), or view available slash commands with:
 
 ```
-/summonpetb
+/summonpetb ?
 ```
 
 ### Slash Commands:
@@ -57,7 +49,7 @@ Commands are available via `/summonpetb`. In-game command help is available at a
 
 | Command                             | Action                                                             |
 | :---------------------------------- | :----------------------------------------------------------------- |
-| `/summonpetb`                       | Opens the settings panel in the game menu                          |
+| `/summonpetb`                       | Prints the Settings path (`Biggins AddOns -> SummonPet`)           |
 | `/summonpetb toggle`                | Toggle companion auto-summoning on or off                          |
 | `/summonpetb pin`                   | Pin your currently summoned pet as your active companion           |
 | `/summonpetb pin <name>`            | Search by nickname or species name, pin it, and immediately summon |
@@ -65,5 +57,4 @@ Commands are available via `/summonpetb`. In-game command help is available at a
 | `/summonpetb random`                | Switch summon mode to Completely Random                            |
 | `/summonpetb mount`                 | Toggle companion summoning while mounted on the ground             |
 | `/summonpetb status`                | Display current addon configuration and zone diagnostics           |
-| `/summonpetb options`               | Open the native settings panel                                     |
 | `/summonpetb help`, `/summonpetb ?` | Display list of available commands                                 |

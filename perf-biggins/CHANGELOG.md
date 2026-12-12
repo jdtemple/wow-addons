@@ -1,3 +1,8 @@
+# Perf Biggins v1.7.5 (2026-12-12)
+
+### Fixed
+- **Slash Command Help Cleanup (`PerfBiggins.lua`)**: Updated `/perfb ?` / `help` output to accurately state `"Show settings menu path"` instead of `"Open settings panel"` following the removal of `Settings.OpenToCategory()`.
+
 # Perf Biggins v1.7.4 (2026-12-10)
 
 ### Fixed

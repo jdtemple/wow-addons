@@ -41,7 +41,7 @@ Commands are available via `/safereleaseb`. In-game command help is available at
 
 | Command                                 | Action                                                              |
 | :-------------------------------------- | :------------------------------------------------------------------ |
-| `/safereleaseb`                         | Opens the settings panel in the game menu                           |
+| `/safereleaseb`                         | Prints the Settings path (`Biggins AddOns -> SafeRelease`)          |
 | `/safereleaseb toggle`                  | Toggles the master release guard on or off                          |
 | `/safereleaseb countdown`               | Sets guard mechanism to Countdown Timer Delay                       |
 | `/safereleaseb modifier`                | Sets guard mechanism to Modifier-Key Hold                           |
@@ -67,7 +67,7 @@ Run the included packaging script:
 1. Copy the `SafeReleaseBiggins` folder into your World of Warcraft directory:
    `World of Warcraft\_retail_\Interface\AddOns\SafeReleaseBiggins`
 2. Restart World of Warcraft or run `/reload`.
-3. Type `/srb` or open **Game Menu -> Options -> AddOns -> Biggins AddOns -> SafeRelease** to customize your settings.
+3. Type `/safereleaseb ?` or open **Game Menu -> Options -> AddOns -> Biggins AddOns -> SafeRelease** to customize your settings.
 
 ---
 

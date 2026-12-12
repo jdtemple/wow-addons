@@ -1,3 +1,8 @@
+# Knowledge Biggins v2.2.10
+
+### Fixed
+- **Slash Command Help Cleanup (`KnowledgeBiggins.lua`)**: Updated `/knowledgeb ?` / `help` output to accurately state `"Show settings menu path"` instead of `"Open settings panel"` following the removal of `Settings.OpenToCategory()`.
+
 # Knowledge Biggins v2.2.9
 
 ### Fixed

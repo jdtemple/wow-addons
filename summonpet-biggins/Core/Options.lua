@@ -116,21 +116,25 @@ function addon:RegisterOptions()
     title:SetPoint("TOPLEFT", 16, -16)
     title:SetText("|cFFFFD100SummonPet Biggins|r")
 
-    -- Subtitle / Description
-    local desc = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-    desc:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -6)
-    desc:SetText("Ultra-lightweight, event-driven companion pet summoner.\nInspired by Callie's classic BartrubySummonPet.")
-
     -- Suite Logo Texture (Top Right)
     local logo = panel:CreateTexture(nil, "ARTWORK")
     logo:SetPoint("TOPRIGHT", -24, -16)
-    logo:SetSize(64, 64)
+    local logoSize = (LibBigginsSuite and LibBigginsSuite.LOGO_SIZE) or 64
+    logo:SetSize(logoSize, logoSize)
     logo:SetTexture("Interface\\AddOns\\SummonPetBiggins\\logo.jpg")
+
+    -- Subtitle / Description
+    local desc = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    desc:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -6)
+    desc:SetPoint("RIGHT", logo, "LEFT", -20)
+    desc:SetJustifyH("LEFT")
+    desc:SetWordWrap(true)
+    desc:SetText("Ultra-lightweight, event-driven companion pet summoner.")
 
     -- Top-Right "Defaults" Button
     local btnDefaults = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
     btnDefaults:SetPoint("TOPRIGHT", logo, "BOTTOMRIGHT", 0, -8)
-    btnDefaults:SetSize(110, 22)
+    btnDefaults:SetSize(math.max(logoSize, 110), 22)
     btnDefaults:SetText("Defaults")
     btnDefaults:SetScript("OnClick", function()
         ResetAllToDefaults()
@@ -181,6 +185,7 @@ function addon:RegisterOptions()
         if val then addon:Summon() else addon:Dismiss() end
     end)
     uiWidgets.cbEnable = cbEnable
+    cbEnable.Text:SetFontObject("GameFontNormal")
 
     -- Child Checkboxes (Level 1: Indented 20px)
     local cbStealth = CreateSettingCheckbox("autoDismissInStealth", "Auto-Dismiss in Stealth", "Automatically dismiss companion pet when entering stealth.", "TOPLEFT", cbEnable, "BOTTOMLEFT", 20, -6, function(val)
@@ -296,7 +301,10 @@ function addon:RegisterOptions()
     -- Keybinding Hint
     local keybindNote = panel:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
     keybindNote:SetPoint("TOPLEFT", btnPin, "BOTTOMLEFT", -26, -18)
-    keybindNote:SetText("Keybinds: Game Menu -> Options -> Keybindings -> AddOns -> SummonPet Biggins\nSlash commands: |cFFFFD100/summonpetb|r (Type |cFFFFD100/summonpetb ?|r for available commands)")
+    keybindNote:SetPoint("RIGHT", panel, "RIGHT", -24, 0)
+    keybindNote:SetJustifyH("LEFT")
+    keybindNote:SetWordWrap(true)
+    keybindNote:SetText("Keybinds: Game Menu -> Options -> Keybindings -> AddOns -> SummonPet Biggins\nType |cFFFFD100/summonpetb ?|r for available commands")
 
     panel:SetScript("OnShow", function()
         addon:UpdateOptionsUI()

@@ -8,7 +8,7 @@
 
 local addonName, addon = ...
 _G["AnglerBiggins"] = addon
-addon.version = "2.2.5"
+addon.version = "2.2.6"
 
 -- Cache global functions
 local CreateFrame              = CreateFrame
@@ -207,7 +207,7 @@ SlashCmdList["ANGLERBIGGINS"] = function(msg)
         print("  - Underwater Delves: " .. (db.enableDelves and "|cFF00FF00On|r" or "|cFFFF0000Off|r"))
     elseif cmd == "help" or cmd == "?" then
         addon:PrintMsg("Commands:")
-        print("  |cFFFFD100/anglerb|r - Open settings panel")
+        print("  |cFFFFD100/anglerb|r - Show settings menu path")
         print("  |cFFFFD100/anglerb pin|r - Pin currently equipped fishing pole as secondary rod")
         print("  |cFFFFD100/anglerb button|r - Put rod swap button onto cursor to place on action bar")
         print("  |cFFFFD100/anglerb swap|r - Manually swap between Underlight Angler and pinned pole")

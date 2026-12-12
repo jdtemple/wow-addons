@@ -24,7 +24,7 @@
 Configure or position your button via the native Blizzard Settings panel or by typing:
 
 ```
-/knowledgeb          - Open settings panel
+/knowledgeb          - Print the Settings path (Biggins AddOns -> Knowledge)
 /knowledgeb toggle   - Toggle addon on or off
 /knowledgeb lock     - Toggle button lock/unlock
 /knowledgeb show     - Toggle always showing button

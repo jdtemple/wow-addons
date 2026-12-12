@@ -108,7 +108,8 @@ function addon:CreateSettingsUI()
     -- Suite Logo Texture (Top Right)
     local logo = panel:CreateTexture(nil, "ARTWORK")
     logo:SetPoint("TOPRIGHT", -24, -16)
-    logo:SetSize(64, 64)
+    local logoSize = (LibBigginsSuite and LibBigginsSuite.LOGO_SIZE) or 64
+    logo:SetSize(logoSize, logoSize)
     logo:SetTexture("Interface\\AddOns\\AnglerBiggins\\logo.jpg")
 
     -- Master Enable Checkbox
@@ -137,7 +138,7 @@ function addon:CreateSettingsUI()
     -- Defaults Button (Top Right next to logo)
     local btnDefaults = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
     btnDefaults:SetPoint("TOPRIGHT", logo, "BOTTOMRIGHT", 0, -8)
-    btnDefaults:SetSize(110, 22)
+    btnDefaults:SetSize(math.max(logoSize, 110), 22)
     btnDefaults:SetText("Defaults")
     btnDefaults:SetScript("OnClick", function()
         AnglerBigginsDB = CopyTable(addon.defaults)
@@ -297,7 +298,7 @@ function addon:CreateSettingsUI()
     -- Slash Command Help Note
     local helpNote = panel:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
     helpNote:SetPoint("TOPLEFT", statusBox, "BOTTOMLEFT", 0, -14)
-    helpNote:SetText("Slash commands: |cFFFFD100/anglerb|r (Type |cFFFFD100/anglerb ?|r for available commands)")
+    helpNote:SetText("Type |cFFFFD100/anglerb ?|r for available commands")
 
     panel:SetScript("OnShow", function()
         addon:UpdateOptionsUI()

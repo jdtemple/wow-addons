@@ -1,15 +1,15 @@
 --[[ ==============================================================================
     LazySpeed Biggins v4.3.2 - High-Performance Movement & Flight Telemetry HUD
     ------------------------------------------------------------------------------
-    Author: Biggins (Original logic by Darthterac)
+    Author: Biggins
     Compatibility: World of Warcraft: Midnight / The War Within (Patch 11.x - 12.x)
     License: All Rights Reserved
 ============================================================================== ]]--
 
 local addonName, addon = ...
 _G["LazySpeedBiggins"] = addon
-addon.version = "4.4.3"
-_G["LazySpeedBiggins_Version"] = "4.4.3"
+addon.version = "4.5.0"
+_G["LazySpeedBiggins_Version"] = "4.5.0"
 
 -- Cache global functions
 local CreateFrame         = CreateFrame
@@ -137,36 +137,36 @@ EventWatcherFrame:SetScript("OnUpdate", function(self, elapsed)
 end)
 
 -- ==============================================================================
--- SLASH COMMANDS (/lazyspeedb)
+-- SLASH COMMANDS (/speedb)
 -- ==============================================================================
-SLASH_LAZYSPEED1 = "/lazyspeedb"
+SLASH_LAZYSPEED1 = "/speedb"
 SlashCmdList["LAZYSPEED"] = function(msg)
     local command = msg:lower():trim()
     local db = LazySpeedBigginsDB or addon.DB_DEFAULTS
 
     if command == "" or command == "options" or command == "config" or command == "settings" then
-        DEFAULT_CHAT_FRAME:AddMessage("|cFFFFD100LazySpeed Biggins|r: Options available in Esc -> Options -> AddOns -> Biggins AddOns -> LazySpeed.")
+        DEFAULT_CHAT_FRAME:AddMessage("|cFFFFD100Speed Biggins|r: Options available in Esc -> Options -> AddOns -> Biggins AddOns -> Speed.")
     elseif command == "toggle" then
         if not LazySpeedBigginsDB then LazySpeedBigginsDB = {} end
         LazySpeedBigginsDB.enabled = not (LazySpeedBigginsDB.enabled ~= false)
         addon:UpdateOptionsUI()
         addon:UpdateLayout()
         local status = LazySpeedBigginsDB.enabled and "|cFF00FF00Enabled|r" or "|cFFFF0000Disabled|r"
-        DEFAULT_CHAT_FRAME:AddMessage("|cFFFFD100LazySpeed Biggins|r: HUD is now " .. status .. ".")
+        DEFAULT_CHAT_FRAME:AddMessage("|cFFFFD100Speed Biggins|r: HUD is now " .. status .. ".")
     elseif command == "vigor" then
         if not LazySpeedBigginsDB then LazySpeedBigginsDB = {} end
         LazySpeedBigginsDB.showVigor = not (LazySpeedBigginsDB.showVigor ~= false)
         addon:UpdateOptionsUI()
         addon:UpdateLayout()
         local status = LazySpeedBigginsDB.showVigor and "|cFF00FF00Enabled|r" or "|cFFFF0000Disabled|r"
-        DEFAULT_CHAT_FRAME:AddMessage("|cFFFFD100LazySpeed Biggins|r: Skyriding Vigor bar is now " .. status .. ".")
+        DEFAULT_CHAT_FRAME:AddMessage("|cFFFFD100Speed Biggins|r: Skyriding Vigor bar is now " .. status .. ".")
     elseif command == "vigorfull" or command == "hidefull" then
         if not LazySpeedBigginsDB then LazySpeedBigginsDB = {} end
         LazySpeedBigginsDB.hideVigorWhenFull = not (LazySpeedBigginsDB.hideVigorWhenFull or false)
         addon:UpdateOptionsUI()
         addon:UpdateLayout()
         local status = LazySpeedBigginsDB.hideVigorWhenFull and "|cFF00FF00Enabled|r" or "|cFFFF0000Disabled|r"
-        DEFAULT_CHAT_FRAME:AddMessage("|cFFFFD100LazySpeed Biggins|r: Hide Vigor bar when full is now " .. status .. ".")
+        DEFAULT_CHAT_FRAME:AddMessage("|cFFFFD100Speed Biggins|r: Hide Vigor bar when full is now " .. status .. ".")
     elseif command == "aura" or command == "glow" or command == "flame" then
         if not LazySpeedBigginsDB then LazySpeedBigginsDB = {} end
         LazySpeedBigginsDB.showVigorGlow = not (LazySpeedBigginsDB.showVigorGlow ~= false)
@@ -176,7 +176,7 @@ SlashCmdList["LAZYSPEED"] = function(msg)
         addon:UpdateOptionsUI()
         addon:UpdateLayout()
         local status = LazySpeedBigginsDB.showVigorGlow and "|cFF00FF00Enabled|r" or "|cFFFF0000Disabled|r"
-        DEFAULT_CHAT_FRAME:AddMessage("|cFFFFD100LazySpeed Biggins|r: Recharge buff glow is now " .. status .. ".")
+        DEFAULT_CHAT_FRAME:AddMessage("|cFFFFD100Speed Biggins|r: Recharge buff glow is now " .. status .. ".")
     elseif command == "stack" or command == "mode" or command:find("^stack ") or command:find("^mode ") then
         local sub = command:gsub("^[a-z]+%s*", "")
         if sub == "horizontal" or sub == "horiz" or sub == "h" then
@@ -189,14 +189,14 @@ SlashCmdList["LAZYSPEED"] = function(msg)
         addon:UpdateLayout()
         addon:UpdateOptionsUI()
         local modeDesc = (db.stackingMode == "HORIZONTAL") and "Horizontal" or "Vertical"
-        DEFAULT_CHAT_FRAME:AddMessage("|cFFFFD100LazySpeed Biggins|r: Stacking mode is now |cFF00FF00" .. modeDesc .. "|r.")
+        DEFAULT_CHAT_FRAME:AddMessage("|cFFFFD100Speed Biggins|r: Stacking mode is now |cFF00FF00" .. modeDesc .. "|r.")
     elseif command == "lock" then
         if not LazySpeedBigginsDB then LazySpeedBigginsDB = {} end
         LazySpeedBigginsDB.locked = not (LazySpeedBigginsDB.locked or false)
         addon:UpdateMouseInteractivity()
         addon:UpdateOptionsUI()
         local status = LazySpeedBigginsDB.locked and "|cFFFF0000Locked|r" or "|cFF00FF00Unlocked|r"
-        DEFAULT_CHAT_FRAME:AddMessage("|cFFFFD100LazySpeed Biggins|r: Frame position is now " .. status .. ".")
+        DEFAULT_CHAT_FRAME:AddMessage("|cFFFFD100Speed Biggins|r: Frame position is now " .. status .. ".")
     elseif command:find("^spacing") or command:find("^gap") then
         local val = tonumber(command:match("%d+"))
         if val ~= nil then
@@ -204,9 +204,9 @@ SlashCmdList["LAZYSPEED"] = function(msg)
             db.barSpacing = val
             addon:UpdateLayout()
             addon:UpdateOptionsUI()
-            DEFAULT_CHAT_FRAME:AddMessage("|cFFFFD100LazySpeed Biggins|r: Bar spacing set to |cFF00FF00" .. val .. " px|r.")
+            DEFAULT_CHAT_FRAME:AddMessage("|cFFFFD100Speed Biggins|r: Bar spacing set to |cFF00FF00" .. val .. " px|r.")
         else
-            DEFAULT_CHAT_FRAME:AddMessage("|cFFFFD100LazySpeed Biggins|r: Current bar spacing is |cFF00FF00" .. (db.barSpacing or 4) .. " px|r. Usage: |cFFFFD100/lazyspeedb spacing <0-50>|r")
+            DEFAULT_CHAT_FRAME:AddMessage("|cFFFFD100Speed Biggins|r: Current bar spacing is |cFF00FF00" .. (db.barSpacing or 4) .. " px|r. Usage: |cFFFFD100/speedb spacing <0-50>|r")
         end
     elseif command == "defaults" or command == "reset defaults" then
         addon:ResetAllToDefaults()
@@ -218,10 +218,10 @@ SlashCmdList["LAZYSPEED"] = function(msg)
         LazySpeedBigginsDB.yOfs = -200
         addon:RestorePosition()
         addon:UpdateLayout()
-        DEFAULT_CHAT_FRAME:AddMessage("|cFFFFD100LazySpeed Biggins|r: Frame position reset to center.")
+        DEFAULT_CHAT_FRAME:AddMessage("|cFFFFD100Speed Biggins|r: Frame position reset to center.")
     elseif command == "status" then
         local function ColorBool(val) return val and "|cFF00FF00[ON]|r" or "|cFFFF0000[OFF]|r" end
-        DEFAULT_CHAT_FRAME:AddMessage("|cFFFFD100LazySpeed Biggins|r Current Configuration:")
+        DEFAULT_CHAT_FRAME:AddMessage("|cFFFFD100Speed Biggins|r Current Configuration:")
         DEFAULT_CHAT_FRAME:AddMessage(string_format("  Master Enable:    %s", ColorBool(db.enabled ~= false)))
         DEFAULT_CHAT_FRAME:AddMessage(string_format("  Stacking Mode:    |cFF00FF00%s|r", (db.stackingMode == "HORIZONTAL") and "Horizontal" or "Vertical"))
         DEFAULT_CHAT_FRAME:AddMessage(string_format("  Frame Locked:     %s", ColorBool(db.locked or false)))
@@ -243,26 +243,26 @@ SlashCmdList["LAZYSPEED"] = function(msg)
             db.bgAlpha = val
             addon:UpdateLayout()
             addon:UpdateOptionsUI()
-            DEFAULT_CHAT_FRAME:AddMessage("|cFFFFD100LazySpeed Biggins|r: Background opacity set to |cFF00FF00" .. val .. "%|r.")
+            DEFAULT_CHAT_FRAME:AddMessage("|cFFFFD100Speed Biggins|r: Background opacity set to |cFF00FF00" .. val .. "%|r.")
         else
-            DEFAULT_CHAT_FRAME:AddMessage("|cFFFFD100LazySpeed Biggins|r: Current background opacity is |cFF00FF00" .. (db.bgAlpha ~= nil and db.bgAlpha or 25) .. "%|r. Usage: |cFFFFD100/lazyspeedb opacity <0-100>|r")
+            DEFAULT_CHAT_FRAME:AddMessage("|cFFFFD100Speed Biggins|r: Current background opacity is |cFF00FF00" .. (db.bgAlpha ~= nil and db.bgAlpha or 25) .. "%|r. Usage: |cFFFFD100/speedb opacity <0-100>|r")
         end
     elseif command == "help" or command == "?" then
-        DEFAULT_CHAT_FRAME:AddMessage("|cFFFFD100LazySpeed Biggins:|r Commands:")
-        DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFD100/lazyspeedb|r - Open options menu")
-        DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFD100/lazyspeedb toggle|r - Toggle master HUD on/off")
-        DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFD100/lazyspeedb vigor|r - Toggle Skyriding Vigor bar on/off")
-        DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFD100/lazyspeedb vigorfull|r - Toggle hiding Vigor bar when full")
-        DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFD100/lazyspeedb glow|r (or |cFFFFD100/lazyspeedb aura|r) - Toggle recharge buff glow on/off")
-        DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFD100/lazyspeedb stack [horiz/vert]|r - Switch horizontal or vertical layout")
-        DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFD100/lazyspeedb spacing <0-50>|r - Adjust spacing between stacked bars in pixels")
-        DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFD100/lazyspeedb opacity <0-100>|r - Adjust background opacity percentage")
-        DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFD100/lazyspeedb lock|r - Toggle locking frame position")
-        DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFD100/lazyspeedb reset|r - Reset frame position to center")
-        DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFD100/lazyspeedb defaults|r - Reset all options to default")
-        DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFD100/lazyspeedb status|r - Display current configuration")
-        DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFD100/lazyspeedb help|r or |cFFFFD100/lazyspeedb ?|r - Show this list of commands")
+        DEFAULT_CHAT_FRAME:AddMessage("|cFFFFD100Speed Biggins:|r Commands:")
+        DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFD100/speedb|r - Show settings menu path")
+        DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFD100/speedb toggle|r - Toggle master HUD on/off")
+        DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFD100/speedb vigor|r - Toggle Skyriding Vigor bar on/off")
+        DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFD100/speedb vigorfull|r - Toggle hiding Vigor bar when full")
+        DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFD100/speedb glow|r (or |cFFFFD100/speedb aura|r) - Toggle recharge buff glow on/off")
+        DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFD100/speedb stack [horiz/vert]|r - Switch horizontal or vertical layout")
+        DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFD100/speedb spacing <0-50>|r - Adjust spacing between stacked bars in pixels")
+        DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFD100/speedb opacity <0-100>|r - Adjust background opacity percentage")
+        DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFD100/speedb lock|r - Toggle locking frame position")
+        DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFD100/speedb reset|r - Reset frame position to center")
+        DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFD100/speedb defaults|r - Reset all options to default")
+        DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFD100/speedb status|r - Display current configuration")
+        DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFD100/speedb help|r or |cFFFFD100/speedb ?|r - Show this list of commands")
     else
-        DEFAULT_CHAT_FRAME:AddMessage("|cFFFFD100LazySpeed Biggins:|r Unknown command '|cFFFFD100" .. command .. "|r'. Type |cFFFFD100/lazyspeedb help|r for available commands.")
+        DEFAULT_CHAT_FRAME:AddMessage("|cFFFFD100Speed Biggins:|r Unknown command '|cFFFFD100" .. command .. "|r'. Type |cFFFFD100/speedb help|r for available commands.")
     end
 end

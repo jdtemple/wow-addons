@@ -1,3 +1,8 @@
+# AutoJoin Biggins v1.4.6 (2026-12-12)
+
+### Fixed
+- **Slash Command Help Cleanup (`AutoJoinBiggins.lua`)**: Updated `/autojoinb ?` / `help` output to accurately state `"Show settings menu path"` instead of `"Open settings panel"` following the removal of `Settings.OpenToCategory()`.
+
 # AutoJoin Biggins v1.4.5 (2026-12-10)
 
 ### Fixed

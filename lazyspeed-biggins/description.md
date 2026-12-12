@@ -1,22 +1,14 @@
-# LazySpeed Biggins
+# Speed Biggins
 
-**LazySpeed Biggins** is an ultra-lightweight, high-performance flight, swim, and movement speedometer for *World of Warcraft: Midnight* and *The War Within* *(with experimental support for **World of Warcraft: Forever (`16001`)** - please report any issues!)*.
+**Speed Biggins** is an ultra-lightweight, high-performance flight, swim, and movement speedometer (plus an optional mechanical **Trip Meter**) for *World of Warcraft: Midnight* and *The War Within* *(with experimental support for **World of Warcraft: Forever (`16001`)** - please report any issues!)*.
 
 Engineered with a sleek, modern **nameplate-style HUD** and a classic **Blizzard Metallic Gold** border, it provides real-time velocity telemetry without ever cluttering your screen or impacting your frame rates.
 
 ---
 
-## Credits & Attribution
+## What Makes Speed Biggins Different?
 
-This project is a modernized, ground-up performance re-architecture of the classic addon **[LazySpeed by Darthterac](https://www.curseforge.com/wow/addons/lazyspeed)**.
-
-Huge thanks and full credit go to **Darthterac** for creating the original concept and mathematical foundation! If you enjoy this addon, please check out and support Darthterac's original work.
-
----
-
-## What Makes LazySpeed Biggins Different?
-
-While traditional speedometers run continuous background timers that churn through memory, **LazySpeed Biggins** was built from the ground up for **extreme CPU efficiency and zero memory overhead**:
+While traditional speedometers run continuous background timers that churn through memory, **Speed Biggins** was built from the ground up for **extreme CPU efficiency and zero memory overhead**:
 
 * **Zero-Allocation C++ Rendering Pipeline:** Formats speed telemetry directly inside Blizzard's native C++ engine via `FontString:SetFormattedText()` using pre-cached static format string pointers. It generates **0 bytes/sec of Lua garbage**, eliminating micro-stutters.
 * **True Script Detachment Engine (`OnUpdate = nil`):** When you are on foot, standing still, or in combat, the update script is completely detached from the game engine. **Zero background CPU cycles** are consumed while raiding, doing dungeons, or idling in town.
@@ -42,16 +34,17 @@ While traditional speedometers run continuous background timers that churn throu
 * **Contextual Color Grading:**
   * **Flight & Ground:** Smoothly transitions from **Cruising Green** -> **High-Speed Yellow** -> **Max Thruster Red**.
   * **Swimming:** Dynamic **Deep Ocean Blue** -> **Electric Cyan** gradient.
+* **Mechanical Trip Meter:** Optional independent, draggable 6-drum distance counter tracking your character's travel in Miles (`mi`), Yards (`yd`), or Kilometers (`km`), with **Biggins** (steampunk) and **Blizzard** themes, adjustable scale (`60%` - `160%`), and position locking.
 * **Fully Draggable:** Simply left-click and drag the frame anywhere on your screen. Your custom position saves automatically across sessions.
 
 ---
 
 ## In-Game Configuration
 
-Configure your preferences via the native Blizzard Settings panel (**Game Menu -> Options -> AddOns -> Biggins AddOns -> LazySpeed**) or by typing:
+Configure your preferences via the native Blizzard Settings panel (**Game Menu -> Options -> AddOns -> Biggins AddOns -> Speed**), or view available slash commands with:
 
 ```
-/lazyspeedb
+/speedb ?
 ```
 
 ### Configurable Options:
@@ -76,27 +69,32 @@ Configure your preferences via the native Blizzard Settings panel (**Game Menu -
 4. **Stacking Mode:**
    * Vertical Stack (Speedometer on top, Vigor bar below)
    * Horizontal Stack (Side-by-side)
-5. **Reset to Defaults:**
-   * In-panel button or `/lazyspeedb defaults` to restore all options to defaults.
+5. **Trip Meter:**
+   * Toggle independent Trip Meter and Lock Trip Meter Position
+   * Switch between **Biggins** and **Blizzard** themes
+   * Choose **Miles (mi)**, **Yards (yd)**, or **Kilometers (km)**
+   * Adjust Trip Meter Scale (`60%` - `160%`) and reset position
+6. **Reset to Defaults:**
+   * In-panel **Defaults** button or `/speedb defaults` to restore all options to defaults.
 
 ---
 
 ## Slash Commands
 
-Commands are available via `/lazyspeedb`. In-game command help is available at any time by typing `/lazyspeedb ?` or `/lazyspeedb help`:
+Commands are available via `/speedb`. In-game command help is available at any time by typing `/speedb ?` or `/speedb help`:
 
-| Command                             | Action                                                     |
-| :---------------------------------- | :--------------------------------------------------------- |
-| `/lazyspeedb`                       | Opens the settings panel in the game menu                  |
-| `/lazyspeedb toggle`                | Toggles the master speedometer and Vigor HUD on or off     |
-| `/lazyspeedb vigor`                 | Toggles the Skyriding Vigor bar on or off                  |
-| `/lazyspeedb vigorfull`             | Toggles hiding the Vigor bar when full on or off           |
-| `/lazyspeedb glow` (or `/aura`)     | Toggles recharge buff glow on or off                       |
-| `/lazyspeedb stack [horiz/vert]`    | Switches between vertical and horizontal stacking modes    |
-| `/lazyspeedb spacing <0-50>`        | Adjusts spacing between stacked bars in pixels             |
-| `/lazyspeedb opacity <0-100>`       | Adjusts background opacity percentage                      |
-| `/lazyspeedb lock`                  | Toggles locking frame position                             |
-| `/lazyspeedb reset`                 | Resets frame position to center                            |
-| `/lazyspeedb defaults`              | Resets all settings to defaults                            |
-| `/lazyspeedb status`                | Displays current configuration in chat                     |
-| `/lazyspeedb help`, `/lazyspeedb ?` | Displays available in-game slash commands and descriptions |
+| Command                      | Action                                                     |
+| :--------------------------- | :--------------------------------------------------------- |
+| `/speedb`                    | Prints the Settings path (`Biggins AddOns -> Speed`)       |
+| `/speedb toggle`             | Toggles the master speedometer and Vigor HUD on or off     |
+| `/speedb vigor`              | Toggles the Skyriding Vigor bar on or off                  |
+| `/speedb vigorfull`          | Toggles hiding the Vigor bar when full on or off           |
+| `/speedb glow` (or `aura`)   | Toggles recharge buff glow on or off                       |
+| `/speedb stack [horiz/vert]` | Switches between vertical and horizontal stacking modes    |
+| `/speedb spacing <0-50>`     | Adjusts spacing between stacked bars in pixels             |
+| `/speedb opacity <0-100>`    | Adjusts background opacity percentage                      |
+| `/speedb lock`               | Toggles locking frame position                             |
+| `/speedb reset`              | Resets frame position to center                            |
+| `/speedb defaults`           | Resets all settings to defaults                            |
+| `/speedb status`             | Displays current configuration in chat                     |
+| `/speedb help`, `/speedb ?`  | Displays available in-game slash commands and descriptions |

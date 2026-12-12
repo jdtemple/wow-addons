@@ -64,21 +64,25 @@ function addon:RegisterOptions()
     title:SetPoint("TOPLEFT", 16, -16)
     title:SetText("|cFFFFD100AutoJoin Biggins|r")
 
-    -- Subtitle / Description
-    local desc = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-    desc:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -6)
-    desc:SetText("Configurable auto-accept for party invitations from Guildmates, Friends, and BNet.")
-
     -- Suite Logo Texture (Top Right)
     local logo = panel:CreateTexture(nil, "ARTWORK")
     logo:SetPoint("TOPRIGHT", -24, -16)
-    logo:SetSize(64, 64)
+    local logoSize = (LibBigginsSuite and LibBigginsSuite.LOGO_SIZE) or 64
+    logo:SetSize(logoSize, logoSize)
     logo:SetTexture("Interface\\AddOns\\AutoJoinBiggins\\logo.jpg")
+
+    -- Subtitle / Description
+    local desc = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    desc:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -6)
+    desc:SetPoint("RIGHT", logo, "LEFT", -20)
+    desc:SetJustifyH("LEFT")
+    desc:SetWordWrap(true)
+    desc:SetText("Configurable auto-accept for party invitations from Guildmates, Friends, and BNet.")
 
     -- Top-Right "Defaults" Button
     local btnDefaults = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
     btnDefaults:SetPoint("TOPRIGHT", logo, "BOTTOMRIGHT", 0, -8)
-    btnDefaults:SetSize(110, 22)
+    btnDefaults:SetSize(math.max(logoSize, 110), 22)
     btnDefaults:SetText("Defaults")
     btnDefaults:SetScript("OnClick", function()
         ResetAllToDefaults()
@@ -121,6 +125,7 @@ function addon:RegisterOptions()
 
     -- Master Enable Checkbox
     local cbEnable = CreateSettingCheckbox("enabled", "Enable Auto-Join System", "Enable or disable all automatic party invitation handling.", "TOPLEFT", desc, "BOTTOMLEFT", 0, -16)
+    cbEnable.Text:SetFontObject("GameFontNormal")
     cbEnable:SetScript("OnClick", function(self)
         if not AutoJoinBigginsDB then AutoJoinBigginsDB = {} end
         AutoJoinBigginsDB.enabled = self:GetChecked()
@@ -163,7 +168,7 @@ function addon:RegisterOptions()
     -- Slash Command Help Note
     local helpNote = panel:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
     helpNote:SetPoint("TOPLEFT", cbAnnounce, "BOTTOMLEFT", -20, -24)
-    helpNote:SetText("Slash commands: |cFFFFD100/autojoinb|r (Type |cFFFFD100/autojoinb ?|r for available commands)")
+    helpNote:SetText("Type |cFFFFD100/autojoinb ?|r for available commands")
 
     panel:SetScript("OnShow", function()
         addon:UpdateOptionsUI()
