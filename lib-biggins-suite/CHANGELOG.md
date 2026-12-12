@@ -1,5 +1,9 @@
 # LibBigginsSuite Changelog
 
+## v1.0.15 (2026-12-12)
+### Documentation
+- **Changelog Date Backfill (`CHANGELOG.md`)**: Backfilled release dates across historical changelog entries (`v1.0.4` - `v1.0.9`) from git tags.
+
 ## v1.0.14 (2026-12-12)
 ### Added
 - **Shared Scroll Container (`LibBigginsSuite.lua`)**: Added `LibBigginsSuite:CreateScrollContainer(parent, scrollName, childWidth, childHeight, bottomInset, childName)` using Blizzard's `ScrollFrameTemplate` (`MinimalScrollBar`), `-22` px right inset, and automatic `OnSizeChanged` width syncing so all scrollable Biggins options panels share one scrollbar implementation.
@@ -20,23 +24,23 @@
 ### Fixed
 - **Taint Elimination (`LibBigginsSuite.lua`)**: Removed the Addon Compartment registration and `/biggins` slash command (`Settings.OpenToCategory()`) to prevent `SettingsPanel` / `UIParentPanelManager` taint (`"Interface action failed because of an AddOn"`). Settings remain accessible cleanly via **Esc -> Options -> AddOns -> Biggins AddOns**.
 
-## v1.0.9
+## v1.0.9 (2026-11-27)
 
 ### Fixed
 - **Alphabetical Settings Subcategory Sorting:** Automatically alphabetizes subcategories under the Biggins AddOns parent settings panel both during registration and at `PLAYER_LOGIN`. Modules that initialize at `PLAYER_LOGIN` (such as Angler, Knowledge, and UI) now sort into their exact alphabetical position in the Blizzard Settings navigation tree alongside early-loading modules.
 
-## v1.0.8
+## v1.0.8 (2026-11-27)
 
 ### Added
 - **UI Biggins Integration:** Registered UI Biggins to the suite overview module roster on the main Biggins AddOns settings canvas, with dynamic version tracking, description, and direct subcategory configuration navigation.
 
-## v1.0.7
+## v1.0.7 (2026-11-25)
 
 ### Added
 - **Scrollable Suite Overview Canvas:** Embedded a modern native `ScrollFrameTemplate` with `MinimalScrollBar` into the Biggins AddOns parent settings panel. All suite modules, descriptions, and configure buttons are now smoothly scrollable via mousewheel and scrollbar thumb drag, eliminating bottom-frame border bleeding and supporting infinite future module expansion.
 
 ---
-## v1.0.6
+## v1.0.6 (2026-11-16)
 
 ### Changed
 - **Dynamic TOC Metadata Versioning:** Eliminated hardcoded fallback version numbers across all suite modules; dynamically queries `## Version:` directly from each addon's `.toc` file at runtime via `C_AddOns.GetAddOnMetadata` with safe legacy fallback.
@@ -45,7 +49,7 @@
 
 ---
 
-## v1.0.5
+## v1.0.5 (2026-11-07)
 
 ### Added
 - **Knowledge Biggins Integration:** Added Knowledge Biggins to the suite overview module list.
@@ -56,7 +60,7 @@
 
 ---
 
-## v1.0.4
+## v1.0.4 (2026-11-01)
 
 ### Changed
 - **Reliable Registration:** Enhanced subcategory registration logic for instantaneous module detection and reliable first-click display in Blizzard settings.

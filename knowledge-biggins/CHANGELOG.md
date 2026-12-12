@@ -1,59 +1,64 @@
-# Knowledge Biggins v2.2.10
+# Knowledge Biggins v2.2.11 (2026-12-12)
+
+### Documentation
+- **Changelog Date Backfill (`CHANGELOG.md`)**: Backfilled release dates across historical changelog entries from git tags.
+
+# Knowledge Biggins v2.2.10 (2026-12-12)
 
 ### Fixed
 - **Slash Command Help Cleanup (`KnowledgeBiggins.lua`)**: Updated `/knowledgeb ?` / `help` output to accurately state `"Show settings menu path"` instead of `"Open settings panel"` following the removal of `Settings.OpenToCategory()`.
 
-# Knowledge Biggins v2.2.9
+# Knowledge Biggins v2.2.9 (2026-12-11)
 
 ### Fixed
 - **Loot-Event Pickup Sound (`KnowledgeBiggins.lua`, `Modules/Button.lua`)**: Keyed the pickup sound notification directly off `CHAT_MSG_LOOT` (matching Blizzard's self-loot/receive/create patterns) instead of bag-diff timers. Button display still updates on all bag changes (including mail and bank/Warband withdrawals), while the pickup sound now only triggers for newly looted/received items and can never fire on cold login, `/reload`, zoning, or delayed item-data loads.
 
-# Knowledge Biggins v2.2.8
+# Knowledge Biggins v2.2.8 (2026-12-10)
 
 ### Fixed
 - **Suite Overview Taint Fix (`LibBigginsSuite.lua`)**: Updated embedded `LibBigginsSuite` (`MINOR = 12`) to remove the **Configure** buttons (`Settings.OpenToCategory()`) from the **Biggins AddOns** overview panel, preventing `SettingsPanel` / `UIParentPanelManager` taint (`"Interface action failed because of an AddOn"`). Use the left-hand **Options -> AddOns -> Biggins AddOns** sidebar tree to select individual addons.
 
-# Knowledge Biggins v2.2.7
+# Knowledge Biggins v2.2.7 (2026-12-09)
 
 ### Fixed
 - **Slash Command Taint Fix (`KnowledgeBiggins.lua`, `LibBigginsSuite.lua`)**: Removed `Settings.OpenToCategory()` from `/knowledgeb` / `/knowledgebiggins` (plus `/biggins` and the Addon Compartment entry in `LibBigginsSuite`) so running slash commands no longer taints Blizzard's `SettingsPanel` / `UIParentPanelManager`. Settings remain accessible via **Esc -> Options -> AddOns -> Biggins AddOns -> Knowledge**.
 
-# Knowledge Biggins v2.2.6
+# Knowledge Biggins v2.2.6 (2026-12-08)
 
 ### Fixed
 - **Lockbox Post-Pick Refresh Timing (`KnowledgeBiggins.lua`)**: Added follow-up button refreshes (`0.15s`, `0.5s`, `1.0s`) and spell-name fallback after `UNIT_SPELLCAST_SUCCEEDED` for **Pick Lock** so the button reliably switches from `/cast Pick Lock` to `/use <bag> <slot>` even if the server tooltip update arrives after 0.2s, preventing `"Invalid target"` on the second click.
 
-# Knowledge Biggins v2.2.5
+# Knowledge Biggins v2.2.5 (2026-12-08)
 
 ### Added
 - **Smart Lockbox & Pick Lock Support (`Core/Detection.lua`, `Modules/Button.lua`, `KnowledgeBiggins.lua`)**: Detects locked lockboxes per bag slot instead of caching them as generic openables. Characters with **Pick Lock** (Rogue `1804` or Mechagnome **Skeleton Pinkie** `312480`) who meet the Lockpicking skill requirement can click the button once to cast **Pick Lock** on the box, automatically refresh on cast completion (`UNIT_SPELLCAST_SUCCEEDED`), and click again to open it. Characters without Pick Lock or with insufficient skill automatically skip locked lockboxes so they never log-jam the button.
 
-# Knowledge Biggins v2.2.4
+# Knowledge Biggins v2.2.4 (2026-12-08)
 
 ### Added
 - **Weekly Treatise Cooldown Filter (`Core/Weekly.lua`, `Core/Detection.lua`)**: Automatically hides extra copies of Midnight Treatises (e.g., from Multicraft procs) once you have already consumed that profession's Treatise for the week, preventing them from log-jamming the button queue. They automatically reappear after the weekly Tuesday reset.
 
-# Knowledge Biggins v2.2.3
+# Knowledge Biggins v2.2.3 (2026-12-07)
 
 ### Fixed
 - **Login Pickup Sound Suppression (`KnowledgeBiggins.lua`, `Modules/Button.lua`)**: Added a 4-second post-`PLAYER_ENTERING_WORLD` grace window (`loginSuppressUntil`) so delayed bag/item-data load events on cold login never trigger the pickup sound for items already sitting in your bags.
 
-# Knowledge Biggins v2.2.2
+# Knowledge Biggins v2.2.2 (2026-12-07)
 
 ### Fixed
 - **Loading-Screen Bag Scan Guard (`Modules/Button.lua`)**: Skip bag scanning and `knownBagItems` updates when `C_Container.GetContainerNumSlots(0)` is `0` (inventory not yet initialized during zone/instance transitions), preventing false pickup sound triggers after zoning into dungeons or raids.
 
-# Knowledge Biggins v2.2.1
+# Knowledge Biggins v2.2.1 (2026-12-06)
 
 ### Fixed
 - **Stacked Item Pickup Sound (`Modules/Button.lua`)**: Track total bag count per `itemID` instead of a boolean flag so looting additional copies of a matched item already in your bags (e.g., a 2nd or 3rd *Cloudy Quartz*) triggers the pickup sound, while clicking through stacks or splitting stacks remains silent.
 
-# Knowledge Biggins v2.2.0
+# Knowledge Biggins v2.2.0 (2026-12-06)
 
 ### Added
 - **Pickup Sound Notification (`KnowledgeBiggins.lua`, `Modules/Button.lua`, `Core/Options.lua`)**: Added an audio notification when a new matched item enters your bags (suppressed on login and `/reload`). Includes a **Pickup Sound** dropdown (`None (Muted)`, `WoW Level Up` ID `569593` as default, `Clockwork Ratchet` ID `2906067`, plus Gnome, Mechagnome, and Goblin Female/Male Cheers), a **Play Test** button, and a **Sound Channel** selector (`SFX`, `Master`, `Dialog`, `Ambience`) in Options.
 
-# Knowledge Biggins v2.1.1
+# Knowledge Biggins v2.1.1 (2026-12-05)
 
 ### Added
 - **Unspent Knowledge Points Indicator (`Core/Weekly.lua`)**: Added event-driven tracking for available unspent Midnight specialization knowledge points via `C_ProfSpecs.GetCurrencyInfoForSkillLine` (updating on `TRAIT_CONFIG_UPDATED` as well), displaying `(N to spend)` in green on the profession header in the tooltip and `/knowledgeb weekly` whenever you have unspent points.
@@ -62,7 +67,7 @@
 - **Fresh Loot Negative-Cache Grace Period (`Core/Detection.lua`, `KnowledgeBiggins.lua`)**: Added a 1.5s grace period (`nonMatchPending`), `C_Item.GetItemSpell` + `Use:` line completeness validation, and a follow-up rescan if items are still pending, preventing newly looted/quest-rewarded knowledge items whose `Use:` tooltip line arrives late from being skipped until `/knowledgeb scan` or `/reload`.
 - **Live Tooltip Weekly Refresh (`Core/Weekly.lua`)**: Refreshes weekly/unspent knowledge status on tooltip display and schedules a 0.5s coalesced refresh after bag/quest/currency events so `(N to spend)` updates immediately after consuming a knowledge item without requiring `/reload`.
 
-# Knowledge Biggins v2.1.0
+# Knowledge Biggins v2.1.0 (2026-12-05)
 
 ### Added
 - **Event-Driven Midnight Weekly Knowledge Tracker (`Core/Weekly.lua`)**: Added event-driven tracking for Midnight profession weekly knowledge points and catch-up currency across all 11 primary professions (Alchemy, Blacksmithing, Enchanting, Engineering, Herbalism, Inscription, Jewelcrafting, Leatherworking, Mining, Skinning, Tailoring), updating strictly on `PLAYER_ENTERING_WORLD`, `QUEST_TURNED_IN`, `CURRENCY_DISPLAY_UPDATE`, `SKILL_LINES_CHANGED`, and `BAG_UPDATE_DELAYED` with zero `OnUpdate` polling. Also shows numeric progress (`0/6`..`Done`) for gathering/disenchanting weekly drops.
@@ -73,12 +78,12 @@
 ### Fixed
 - **Freshly Looted Item Detection & Delayed Rescan**: Fixed `InCombatLockdown()` missing parentheses in the `PLAYER_ENTERING_WORLD` and `BAG_UPDATE_DELAYED` fallback timers (`KnowledgeBiggins.lua`), registered `ITEM_DATA_LOAD_RESULT` for newly looted uncached items, prevented `IsKnowledgeItem` (`Core/Detection.lua`) from negatively caching items while `"Retrieving item information"` is present, and made `/knowledgeb scan` clear the detection cache before rescanning.
 
-# Knowledge Biggins v2.0.1
+# Knowledge Biggins v2.0.1 (2026-12-05)
 
 ### Performance
 - **Single-Pass Tooltip Scan & Negative Caching (`Core/Detection.lua`):** Replaced 3 separate `C_TooltipInfo.GetBagItem()` calls per non-matching bag item with a single-pass tooltip evaluation and per-session `nonMatchCache[itemID]`. Eliminates hundreds of temporary Lua table allocations on every `BAG_UPDATE_DELAYED` event, drastically reducing addon memory churn.
 
-# Knowledge Biggins v2.0.0
+# Knowledge Biggins v2.0.0 (2026-11-28)
 
 ### Added
 - **Live Tooltip Queue Preview:** Hovering over the floating button now displays an upcoming queue preview directly beneath the action key hints, listing upcoming items, stack quantities `(xN)`, and a bright green `> ` pointer highlighting the currently active item.
@@ -92,7 +97,7 @@
 - **Slash Commands Suite:** Added `/knowledgeb list` (alias `/knowledgeb queue`) to print the ordered queue with stack counts and bag locations to chat, `/knowledgeb blocklist` (alias `/knowledgeb bl`) to open the manager window, and `/knowledgeb sort` to inspect or adjust sorting.
 - **Live Mouseover Tooltip Auto-Refresh:** Hovering over the floating button when consuming or blocking an item now automatically updates the GameTooltip to the next queued item in real time without having to move the cursor away and back.
 
-# Knowledge Biggins v1.4.0
+# Knowledge Biggins v1.4.0 (2026-11-27)
 
 ### Removed
 - **Custom Allow List Removed:** Completely removed the custom allow list and combine heuristics due to reliability and scope issues. Knowledge Biggins refocuses on its core, zero-maintenance purpose: 100% reliable detection and consumption of true profession knowledge and skill items.
@@ -101,12 +106,12 @@
 - **Item-Specific Stack Count:** The popup button counter now strictly reflects the quantity of the currently displayed item in your bags, rather than summing across all queued items.
 - **Streamlined Settings Panel:** Removed the allow list tray from the settings panel, giving the Block List full prominence with direct drag-and-drop blocking support.
 
-# Knowledge Biggins v1.3.3
+# Knowledge Biggins v1.3.3 (2026-11-27)
 
 ### Refactor
 - **Architecture Modularization:** Refactored monolithic codebase into dedicated `Core/` and `Modules/` subsystems (`Core/Detection.lua`, `Core/Options.lua`, `Modules/Button.lua`), aligning with Biggins Suite architectural standards while preserving 100% identical runtime behavior and secure combat mitigation.
 
-# Knowledge Biggins v1.3.2
+# Knowledge Biggins v1.3.2 (2026-11-25)
 
 ### Fixed
 - **Edit Mode Tooltip Placement:** Updated the floating button's hover tooltip to use `GameTooltip_SetDefaultAnchor`, allowing it to properly dock at the player's configured Edit Mode / UI Layout Editor location instead of forcing an override anchor directly above the button.
@@ -116,20 +121,20 @@
 ### Polish
 - **Options Slash Command Footer:** Elevated slash command documentation in the options panel with highlighted Blizzard Gold styling (`/knowledgeb`) to enhance visual hierarchy and readability across the Biggins Suite.
 
-# Knowledge Biggins v1.3.0
+# Knowledge Biggins v1.3.0 (2026-11-17)
 
 ### Added
 - **Interactive Settings Tray Drag & Drop:** Added direct drag & drop and click-to-drop target zones to both the Custom Allow List and Block List visual trays in `Options -> AddOns -> Biggins AddOns -> Knowledge`. Players can now drop items directly into the options panel trays from their bags without needing to target the floating button.
 - **Universal Container & Click-to-Open Support:** Expanded the Custom Allow List to support containers, lockboxes, satchels, patron order reward bags (such as *Artisan's Consortium Payout*), and coin purses. Items with `<Right Click to Open>` and `<Right Click to Read>` can now be whitelisted and opened with one click via the popup button.
 - **Removed Restrictive Use Validation on Allow List:** Removed the strict `Use:` effect requirement on custom allow list additions, giving players full freedom to whitelist any click-to-use or click-to-open inventory items.
 
-# Knowledge Biggins v1.2.0
+# Knowledge Biggins v1.2.0 (2026-11-17)
 
 ### Added
 - **Master Enable Checkbox:** Added top-level "Enable Knowledge Biggins" checkbox in `Options -> AddOns -> Biggins AddOns -> Knowledge` to seamlessly toggle the addon on or off, aligning with all other addons in the Biggins suite.
 - **Toggle Slash Command:** Added `/knowledgeb toggle` (or `/knowledgeb enable`) slash command to quickly toggle the addon on or off from chat or macros.
 
-# Knowledge Biggins v1.1.1
+# Knowledge Biggins v1.1.1 (2026-11-16)
 
 ### Fixed
 - **World & Bag Initialization on Login:** Added native `PLAYER_ENTERING_WORLD` handling to ensure items already in bags are immediately detected upon entering the game world without requiring a `/reload`.
@@ -138,7 +143,7 @@
 - **Keybinding Label Shortened:** Shortened the keybindings settings label to "Study Knowledge" to prevent truncation in the Blizzard Keybindings UI.
 - **TOC & Keybindings Optimization:** Removed `Bindings.xml` from the `.toc` manifest. The game client automatically loads `Bindings.xml` natively for keybindings; removing it from the `.toc` eliminates FrameXML parse warnings.
 
-# Knowledge Biggins v1.1.0
+# Knowledge Biggins v1.1.0 (2026-11-16)
 
 ### Added
 - **Drag & Drop Custom Allow List:** Drag any item from your bags and drop it directly onto the floating button to add it to your custom allow list. Supports any click-to-use item across all expansions.
@@ -156,7 +161,7 @@
 
 ---
 
-# Knowledge Biggins v1.0.0
+# Knowledge Biggins v1.0.0 (2026-11-16)
 
 ### Initial Release
 - **Universal Zero-Maintenance Detection:** Scans live item tooltips via `C_TooltipInfo` to automatically detect any consumable item that increases Profession Knowledge or skill across all professions (Mining, Herbalism, Skinning, Inscription, Blacksmithing, etc.) and expansions. Zero static item databases to maintain or update.

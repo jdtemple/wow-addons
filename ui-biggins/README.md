@@ -1,4 +1,4 @@
-# UI Biggins (v1.4.0)
+# UI Biggins
 
 A sleek, lightweight action bar and interface visual enhancer for *World of Warcraft: Midnight* (Patch 12.1+) and *The War Within*.
 

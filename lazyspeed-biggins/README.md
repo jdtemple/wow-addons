@@ -1,4 +1,4 @@
-# Speed Biggins (v4.5.0)
+# Speed Biggins
 
 A high-performance speedometer, flight, and swim gauge for *World of Warcraft: Midnight* (Patch 12.1+), architected from the ground up for **maximum CPU efficiency, zero-allocation C++ memory management, modular checkbox settings, and a sleek nameplate-style integrated HUD**.
 

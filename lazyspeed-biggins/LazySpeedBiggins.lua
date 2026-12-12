@@ -8,8 +8,8 @@
 
 local addonName, addon = ...
 _G["LazySpeedBiggins"] = addon
-addon.version = "4.5.0"
-_G["LazySpeedBiggins_Version"] = "4.5.0"
+addon.version = "4.5.1"
+_G["LazySpeedBiggins_Version"] = "4.5.1"
 
 -- Cache global functions
 local CreateFrame         = CreateFrame
