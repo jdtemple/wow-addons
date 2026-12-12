@@ -1,3 +1,8 @@
+# SummonPet Biggins v1.5.9 (2026-12-11)
+
+### Fixed
+- **Filter-Independent Pet Pinning (`Core/Engine.lua`)**: `FindPetByName()` (`/summonpetb pin <name>`) now uses Blizzard's direct `C_PetJournal.FindPetIDByName()` C++ lookup (ignoring all Pet Journal filters) and falls back to `C_PetJournal.SetDefaultFilters()` + `ClearSearchFilter()` for custom pet nicknames when Pet Journal filters are wiped/blank, without adding any overhead to `Summon()`.
+
 # SummonPet Biggins v1.5.8 (2026-12-10)
 
 ### Fixed

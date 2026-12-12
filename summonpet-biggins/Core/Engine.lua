@@ -93,15 +93,9 @@ function addon:PinCurrentPet()
     return true
 end
 
--- Search for an owned pet by custom nickname or species name
-function addon:FindPetByName(targetName)
-    if not targetName or targetName == "" then return nil end
-    local searchLower = targetName:lower()
-
+local function ScanVisiblePetsByName(searchLower)
     local numPets = C_PetJournal.GetNumPets()
     local matchedPetID, matchedDisplayName
-
-    -- First pass: search current view (prioritizing custom nickname over species name)
     for i = 1, numPets do
         local petID, _, isOwned, customName, _, _, _, speciesName = C_PetJournal.GetPetInfoByIndex(i)
         if isOwned and petID then
@@ -113,29 +107,37 @@ function addon:FindPetByName(targetName)
             end
         end
     end
+    return matchedPetID, matchedDisplayName
+end
 
+-- Search for an owned pet by custom nickname or species name
+function addon:FindPetByName(targetName)
+    if not targetName or targetName == "" then return nil end
+    local searchLower = targetName:lower()
+
+    -- First pass: search current view (prioritizing custom nickname over species name)
+    local matchedPetID, matchedDisplayName = ScanVisiblePetsByName(searchLower)
     if matchedPetID then
         return matchedPetID, matchedDisplayName
     end
 
-    -- Second pass: if user had an active search/filter in Pet Journal, clear filter and retry
-    if C_PetJournal.ClearSearchFilter then
-        C_PetJournal.ClearSearchFilter()
-        numPets = C_PetJournal.GetNumPets()
-        for i = 1, numPets do
-            local petID, _, isOwned, customName, _, _, _, speciesName = C_PetJournal.GetPetInfoByIndex(i)
-            if isOwned and petID then
-                if customName and customName:lower() == searchLower then
-                    return petID, customName
-                elseif speciesName and speciesName:lower() == searchLower and not matchedPetID then
-                    matchedPetID = petID
-                    matchedDisplayName = speciesName
-                end
-            end
+    -- Second pass: zero-filter C++ species lookup (ignores all Pet Journal filters)
+    if C_PetJournal.FindPetIDByName then
+        local _, directGUID = C_PetJournal.FindPetIDByName(targetName)
+        if directGUID then
+            local _, customName, _, _, _, _, _, speciesName = C_PetJournal.GetPetInfoByPetID(directGUID)
+            return directGUID, customName or speciesName or targetName
         end
     end
 
-    return matchedPetID, matchedDisplayName
+    -- Third pass: fallback for custom nicknames when Pet Journal filters are blank/narrowed
+    if C_PetJournal.SetDefaultFilters then
+        C_PetJournal.SetDefaultFilters()
+    end
+    if C_PetJournal.ClearSearchFilter then
+        C_PetJournal.ClearSearchFilter()
+    end
+    return ScanVisiblePetsByName(searchLower)
 end
 
 -- Pin & Summon Pet by Name
