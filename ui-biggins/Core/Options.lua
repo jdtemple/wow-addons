@@ -234,9 +234,19 @@ function addon:CreateSettingsPanel()
         end
     )
 
+    local cbFlyout = CreateSettingCheckbox(
+        "showFlyoutLabels",
+        "Show Spell Flyout Labels",
+        "Displays clean side labels next to open Spell Flyout buttons (such as Hero's Path dungeon teleports, Poisons, and Skyriding) so you can identify them at a glance without hovering.",
+        "TOPLEFT", cbKeybind, "BOTTOMLEFT", 0, -8,
+        function()
+            if addon.ActionBars then addon.ActionBars:UpdateFlyoutLabels() end
+        end
+    )
+
     -- Typography & Font Replacement Section
     local fontHeader = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-    fontHeader:SetPoint("TOPLEFT", cbKeybind, "BOTTOMLEFT", 0, -18)
+    fontHeader:SetPoint("TOPLEFT", cbFlyout, "BOTTOMLEFT", 0, -18)
     fontHeader:SetText("Typography & Fonts")
 
     local fontDesc = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")

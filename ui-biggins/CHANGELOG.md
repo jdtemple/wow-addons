@@ -1,5 +1,9 @@
 # UI Biggins Changelog
 
+## v1.6.8 (2026-12-11)
+### Added
+- **Spell Flyout Side Labels (`Modules/ActionBars.lua`, `Core/Options.lua`, `UIBiggins.lua`)**: Added a toggleable **Show Spell Flyout Labels** option (enabled by default) that renders clean, non-interactive side labels next to open Blizzard `SpellFlyout` buttons (Hero's Path teleports, Poisons, Skyriding, etc.) with auto-side placement so they never clip off-screen. For `"Path of ..."` dungeon teleports, smartly displays the destination dungeon name (from spell subtext/description) instead of repeating *"Path of the..."*.
+
 ## v1.6.7 (2026-12-10)
 ### Fixed
 - **Suite Overview Taint Fix (`LibBigginsSuite.lua`)**: Updated embedded `LibBigginsSuite` (`MINOR = 12`) to remove the **Configure** buttons (`Settings.OpenToCategory()`) from the **Biggins AddOns** overview panel, preventing `SettingsPanel` / `UIParentPanelManager` taint (`"Interface action failed because of an AddOn"`). Use the left-hand **Options -> AddOns -> Biggins AddOns** sidebar tree to select individual addons.

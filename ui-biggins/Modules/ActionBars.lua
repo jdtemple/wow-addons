@@ -7,6 +7,9 @@ local ipairs = ipairs
 local type = type
 local hooksecurefunc = hooksecurefunc
 local GetCursorInfo = GetCursorInfo
+local CreateFrame = CreateFrame
+local UIParent = UIParent
+local C_Spell = C_Spell
 
 local ActionBars = {}
 addon.ActionBars = ActionBars
@@ -15,7 +18,9 @@ local isDragging = false
 local isEditMode = false
 local isQuickKeybind = false
 local quickKeybindHooked = false
+local flyoutHooked = false
 local trackedButtons = {}
+local flyoutLabels = {}
 
 local function ShouldRevealText()
     return isDragging or isEditMode or isQuickKeybind
@@ -117,6 +122,132 @@ local function HookQuickKeybindFrame()
     quickKeybindHooked = true
     QuickKeybindFrame:HookScript("OnShow", RefreshRevealState)
     QuickKeybindFrame:HookScript("OnHide", RefreshRevealState)
+end
+
+local function GetFlyoutButtonLabel(btn)
+    local spellID = btn and btn.spellID
+    if not spellID then return nil end
+
+    local name = (C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(spellID))
+        or (GetSpellInfo and GetSpellInfo(spellID))
+    if not name or name == "" then return nil end
+
+    local subtext = (C_Spell and C_Spell.GetSpellSubtext and C_Spell.GetSpellSubtext(spellID))
+        or (GetSpellSubtext and GetSpellSubtext(spellID))
+
+    if name:find("^Path of ") then
+        if subtext and subtext ~= "" then
+            return subtext
+        end
+        if C_Spell and C_Spell.GetSpellDescription then
+            local desc = C_Spell.GetSpellDescription(spellID)
+            local dest = desc and (desc:match("Teleport to the entrance of ([^%.]+)") or desc:match("Teleport to ([^%.]+)"))
+            if dest and dest ~= "" then
+                return dest
+            end
+        end
+    end
+
+    return name
+end
+
+local function GetOrCreateFlyoutLabel(btn)
+    local pill = flyoutLabels[btn]
+    if pill then return pill end
+
+    local template = (TooltipBackdropTemplateMixin and "TooltipBackdropTemplate")
+        or (BackdropTemplateMixin and "BackdropTemplate")
+        or nil
+    pill = CreateFrame("Frame", nil, SpellFlyout, template)
+    pill:EnableMouse(false)
+    pill:SetFrameStrata("DIALOG")
+    pill:SetHeight(24)
+
+    if TooltipBackdropTemplateMixin and SharedTooltip_SetBackdropStyle and GAME_TOOLTIP_BACKDROP_STYLE_DEFAULT then
+        SharedTooltip_SetBackdropStyle(pill, GAME_TOOLTIP_BACKDROP_STYLE_DEFAULT)
+    elseif pill.SetBackdrop then
+        pill:SetBackdrop({
+            bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
+            edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+            tile = true,
+            tileSize = 16,
+            edgeSize = 12,
+            insets = { left = 3, right = 3, top = 3, bottom = 3 },
+        })
+        pill:SetBackdropColor(0.09, 0.09, 0.11, 0.95)
+        pill:SetBackdropBorderColor(0.6, 0.6, 0.6, 1)
+    end
+
+    local text = pill:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    text:SetPoint("CENTER", pill, "CENTER", 0, 0)
+    text:SetTextColor(1, 1, 1)
+    pill.text = text
+
+    flyoutLabels[btn] = pill
+    return pill
+end
+
+function ActionBars:HideFlyoutLabels()
+    for _, pill in pairs(flyoutLabels) do
+        pill:Hide()
+    end
+end
+
+function ActionBars:UpdateFlyoutLabels()
+    local db = UIBigginsDB or addon.DB_DEFAULTS
+    if db.showFlyoutLabels == false or not SpellFlyout or not SpellFlyout:IsShown() then
+        self:HideFlyoutLabels()
+        return
+    end
+
+    self:HideFlyoutLabels()
+
+    local cx = SpellFlyout:GetCenter() or 0
+    local halfW = (UIParent and UIParent:GetWidth() or 1920) * 0.5
+    local placeOnLeft = (cx > halfW)
+
+    -- Iterate all shown children with a spellID (supports Retail pooled flyout buttons as well as legacy globals)
+    local children = { SpellFlyout:GetChildren() }
+    for i = 1, #children do
+        local btn = children[i]
+        if btn and not btn.isBigginsFlyoutLabel and btn:IsShown() and btn.spellID then
+            local label = GetFlyoutButtonLabel(btn)
+            if label and label ~= "" then
+                local pill = GetOrCreateFlyoutLabel(btn)
+                pill.isBigginsFlyoutLabel = true
+                pill.text:SetText(label)
+                local w = (pill.text:GetStringWidth() or 40) + 18
+                pill:SetWidth(w)
+                pill:ClearAllPoints()
+                if placeOnLeft then
+                    pill:SetPoint("RIGHT", btn, "LEFT", -6, 0)
+                else
+                    pill:SetPoint("LEFT", btn, "RIGHT", 6, 0)
+                end
+                pill:Show()
+            end
+        end
+    end
+end
+
+local function HookSpellFlyout()
+    if flyoutHooked or not SpellFlyout then return end
+    flyoutHooked = true
+    local function ScheduleUpdate()
+        ActionBars:UpdateFlyoutLabels()
+        if C_Timer and C_Timer.After then
+            C_Timer.After(0, function()
+                ActionBars:UpdateFlyoutLabels()
+            end)
+        end
+    end
+    if SpellFlyout.Toggle then
+        hooksecurefunc(SpellFlyout, "Toggle", ScheduleUpdate)
+    end
+    SpellFlyout:HookScript("OnShow", ScheduleUpdate)
+    SpellFlyout:HookScript("OnHide", function()
+        ActionBars:HideFlyoutLabels()
+    end)
 end
 
 function ActionBars:SetDragging(dragging)
@@ -252,6 +383,7 @@ function ActionBars:Initialize()
     end
 
     HookQuickKeybindFrame()
+    HookSpellFlyout()
 
     if EventRegistry and EventRegistry.RegisterCallback then
         EventRegistry:RegisterCallback("EditMode.Enter", RefreshRevealState, ActionBars)
@@ -271,6 +403,7 @@ function ActionBars:Initialize()
     qkWatcher:SetScript("OnEvent", function(self, _, loadedName)
         if loadedName == "Blizzard_QuickKeybind" then
             HookQuickKeybindFrame()
+    HookSpellFlyout()
             RefreshRevealState()
             self:UnregisterAllEvents()
         end
