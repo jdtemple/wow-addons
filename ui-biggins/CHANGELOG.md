@@ -1,5 +1,9 @@
 # UI Biggins Changelog
 
+## v1.7.1 (2026-12-12)
+### Fixed
+- **Volume Control Drum Spin Direction (`Modules/VolumeSlider.lua`)**: Volume percentage drums now roll upward when increasing volume and downward when decreasing volume or muting, with an in-flight animation guard so redundant `CVAR_UPDATE` + `RefreshDisplay` calls don't reset the spin direction.
+
 ## v1.7.0 (2026-12-12)
 ### Added
 - **Floating Master Volume Control (`Modules/VolumeSlider.lua`, `Core/Options.lua`, `UIBiggins.lua`, `Media/volume_*.tga`)**: Added a toggleable floating Master Volume widget with a 3-digit animated rolling mechanical `%` drum readout (`0%` - `100%`), click-to-mute speaker toggle (`Sound_EnableAllSound`), mouse-wheel step adjustment (`5%` per notch, `1%` with `Shift`/`Ctrl`), live `CVAR_UPDATE` sync, two display modes (**Compact (Hover Slider)** and **Expanded Slider**), two themes (**Biggins** with custom weathered brass-and-iron chassis, steampunk speaker horn, and 12-tooth brass gear knob; **Blizzard** with native `UI-Tooltip-Border` styling), scale slider with center-anchored scaling, and position lock/reset.

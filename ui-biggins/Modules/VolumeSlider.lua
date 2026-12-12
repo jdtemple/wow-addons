@@ -36,6 +36,7 @@ local popupFrame
 local wheels = {}
 local activeAnimCount = 0
 local lastSavedVolume = 100
+local lastDisplayedPct = nil
 local hoverHideTimer = 0
 local isHovering = false
 
@@ -96,10 +97,10 @@ local function EnsureOnUpdate()
     end
 end
 
-local function SetWheelDigit(wheel, newChar, animate)
-    if not wheel or wheel.value == newChar then
-        return
-    end
+local function SetWheelDigit(wheel, newChar, animate, dir)
+    if not wheel then return end
+    if wheel.animating and wheel.pendingValue == newChar then return end
+    if not wheel.animating and wheel.value == newChar then return end
 
     if not animate or not wheel.value then
         wheel.value = newChar
@@ -122,6 +123,7 @@ local function SetWheelDigit(wheel, newChar, animate)
 
     wheel.pendingValue = newChar
     wheel.animElapsed = 0
+    wheel.animDir = dir or 1
     if not wheel.animating then
         wheel.animating = true
         activeAnimCount = activeAnimCount + 1
@@ -147,11 +149,13 @@ local function UpdateWheelAnimations(elapsed)
                 w.curText:SetPoint("CENTER", w, "CENTER", 0, 0)
                 w.nextText:Hide()
             else
-                local offset = t * DRUM_STEP_Y
+                local dir = w.animDir or 1
+                local step = DRUM_STEP_Y * dir
+                local offset = t * step
                 w.curText:ClearAllPoints()
                 w.curText:SetPoint("CENTER", w, "CENTER", 0, offset)
                 w.nextText:ClearAllPoints()
-                w.nextText:SetPoint("CENTER", w, "CENTER", 0, offset - DRUM_STEP_Y)
+                w.nextText:SetPoint("CENTER", w, "CENTER", 0, offset - step)
             end
         end
     end
@@ -351,6 +355,11 @@ function VolumeSlider:RefreshDisplay(animate)
     local isBiggins = (theme ~= "blizzard")
     local muted = not IsAudioEnabled()
     local pct = muted and 0 or GetCurrentVolumePct()
+    local dir = 1
+    if lastDisplayedPct and pct < lastDisplayedPct then
+        dir = -1
+    end
+    lastDisplayedPct = pct
 
     local str = string_format("%3d", pct)
     local fontPath = GetMeterFont()
@@ -370,7 +379,7 @@ function VolumeSlider:RefreshDisplay(animate)
             w.curText:SetTextColor(1.0, 0.88, 0.45, 1)
             w.nextText:SetTextColor(1.0, 0.88, 0.45, 1)
         end
-        SetWheelDigit(w, ch, animate)
+        SetWheelDigit(w, ch, animate, dir)
     end
 
     pcall(mainFrame.pctLabel.SetFont, mainFrame.pctLabel, fontPath, isBiggins and 12 or 11, "")
