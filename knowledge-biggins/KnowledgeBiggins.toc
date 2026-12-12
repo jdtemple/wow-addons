@@ -2,7 +2,7 @@
 ## Title: Knowledge Biggins
 ## Notes: Lightweight popup button to instantly study and consume profession knowledge items from your bags without menu diving.
 ## Author: Biggins
-## Version: 2.2.11
+## Version: 2.3.0
 ## SavedVariables: KnowledgeBigginsDB
 ## Category: Professions
 ## IconTexture: Interface\Icons\INV_Misc_Book_11
@@ -11,6 +11,7 @@ LibBigginsSuite.lua
 Core\Detection.lua
 Core\Weekly.lua
 Modules\Button.lua
+Modules\ProfessionDrawer.lua
 Modules\BlockList.lua
 Core\Options.lua
 KnowledgeBiggins.lua

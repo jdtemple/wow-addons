@@ -12,6 +12,7 @@ local CreateFrame                  = CreateFrame
 local InCombatLockdown             = InCombatLockdown
 local IsShiftKeyDown               = IsShiftKeyDown
 local IsAltKeyDown                 = IsAltKeyDown
+local IsControlKeyDown             = IsControlKeyDown
 local PlaySound                    = PlaySound
 local SOUNDKIT                     = SOUNDKIT
 local GameTooltip                  = GameTooltip
@@ -167,6 +168,13 @@ button:SetScript("PreClick", function(self, btn, down)
         return
     end
 
+    if btn == "LeftButton" and IsControlKeyDown() then
+        if not down and addon.ToggleProfessionDrawer then
+            addon:ToggleProfessionDrawer()
+        end
+        return
+    end
+
     if btn == "RightButton" and IsAltKeyDown() then
         -- Disarm attributes so right-click cannot trigger secure action
         self.blockingItem = true
@@ -231,6 +239,7 @@ local function ShowButtonTooltip(self)
             GameTooltip:AddLine("|cFF888888Position Locked (Unlock in Settings to move)|r")
         end
         GameTooltip:AddLine("|cFFFF5555Alt + Right-Click:|r Block Item from Showing")
+        GameTooltip:AddLine("|cFF00CCFFCtrl + Left-Click:|r Toggle Professions Drawer")
 
         -- Queue preview: show upcoming items and sequence order
         if addon.GetQueueSummary then
@@ -278,6 +287,7 @@ local function ShowButtonTooltip(self)
             GameTooltip:AddLine("|cFF888888Position Locked (Unlock in Settings to move)|r")
         end
         GameTooltip:AddLine("|cFF888888Tip: Alt + Right-Click on an item to block it from showing.|r")
+        GameTooltip:AddLine("|cFF00CCFFCtrl + Left-Click:|r Toggle Professions Drawer")
     end
     if addon.AppendWeeklyTooltipLines then
         addon:AppendWeeklyTooltipLines(GameTooltip)
@@ -308,6 +318,9 @@ function addon:UpdateKnowledgeButton()
     if db.enabled == false then
         addon.currentLootedItem = nil
         button:Hide()
+        if addon.HideProfessionDrawer then
+            addon:HideProfessionDrawer()
+        end
         if GameTooltip:IsOwned(button) then
             GameTooltip:Hide()
         end
@@ -414,6 +427,12 @@ function addon:UpdateKnowledgeButton()
     button:SetAttribute("shift-macrotext", "")
     button:SetAttribute("shift-macrotext1", "")
     button:SetAttribute("shift-macrotext2", "")
+    button:SetAttribute("ctrl-type", "")
+    button:SetAttribute("ctrl-type1", "")
+    button:SetAttribute("ctrl-type2", "")
+    button:SetAttribute("ctrl-macrotext", "")
+    button:SetAttribute("ctrl-macrotext1", "")
+    button:SetAttribute("ctrl-macrotext2", "")
 
     button:Show()
 

@@ -1,3 +1,8 @@
+# Knowledge Biggins v2.3.0 (2026-12-12)
+
+### Added
+- **Zero-Config Profession Drawer (`Modules/ProfessionDrawer.lua`, `Modules/Button.lua`)**: `Ctrl + Left-Click` the floating Knowledge Biggins button to open a compact drawer of your learned professions (Primary 1 & 2, Cooking, Fishing Journal, and Archaeology) using `GetProfessions()` + `C_TradeSkillUI.OpenTradeSkill()` / `ToggleArchaeologyFrame()`, with automatic outside-click dismissal and skill tooltips.
+
 # Knowledge Biggins v2.2.11 (2026-12-12)
 
 ### Documentation
