@@ -44,7 +44,7 @@ addon.defaults = {
 
 local KnowledgeBiggins = {}
 _G["KnowledgeBiggins"] = KnowledgeBiggins
-KnowledgeBiggins.version = "2.2.8"
+KnowledgeBiggins.version = "2.2.9"
 
 -- Native Blizzard Keybinding strings
 _G["BINDING_HEADER_KNOWLEDGEBIGGINS_HEADER"] = "Knowledge Biggins"
@@ -56,9 +56,35 @@ addon.currentLootedItem = nil
 addon.optionsPanel = nil
 addon.lootOrderHistory = {}
 addon.lootSequence = 0
-addon.knownBagItems = {}
-addon.initialScanDone = false
-addon.loginSuppressUntil = 0
+addon.pendingLootSound = {}
+
+local SELF_LOOT_PATTERNS = {}
+do
+    local globals = {
+        LOOT_ITEM_SELF,
+        LOOT_ITEM_SELF_MULTIPLE,
+        LOOT_ITEM_PUSHED_SELF,
+        LOOT_ITEM_PUSHED_SELF_MULTIPLE,
+        LOOT_ITEM_CREATED_SELF,
+        LOOT_ITEM_CREATED_SELF_MULTIPLE,
+    }
+    for _, fmt in ipairs(globals) do
+        if type(fmt) == "string" and fmt ~= "" then
+            local pat = fmt:gsub("([%(%)%.%%%+%-%*%?%[%]%^%$])", "%%%1")
+            pat = pat:gsub("%%%%s", ".+"):gsub("%%%%d", "%%d+")
+            SELF_LOOT_PATTERNS[#SELF_LOOT_PATTERNS + 1] = "^" .. pat .. "$"
+        end
+    end
+end
+
+local function IsSelfLootMessage(text)
+    for i = 1, #SELF_LOOT_PATTERNS do
+        if text:match(SELF_LOOT_PATTERNS[i]) then
+            return true
+        end
+    end
+    return false
+end
 
 addon.PICKUP_SOUNDS = {
     { id = "none",               name = "None (Muted)" },
@@ -143,6 +169,7 @@ eventFrame:RegisterEvent("BAG_UPDATE_DELAYED")
 eventFrame:RegisterEvent("ITEM_DATA_LOAD_RESULT")
 eventFrame:RegisterEvent("PLAYER_REGEN_DISABLED")
 eventFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
+eventFrame:RegisterEvent("CHAT_MSG_LOOT")
 eventFrame:RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED", "player")
 
 eventFrame:SetScript("OnEvent", function(self, event, arg1, ...)
@@ -164,18 +191,13 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1, ...)
         addon:ApplyPosition()
         addon:RegisterSettingsUI()
     elseif event == "PLAYER_ENTERING_WORLD" then
-        addon.initialScanDone = false
-        addon.loginSuppressUntil = (GetTime and GetTime() or 0) + 4.0
         addon:UpdateLootOrderTracking()
         addon:UpdateKnowledgeButton()
-        addon.initialScanDone = true
         if C_Timer and C_Timer.After then
             C_Timer.After(0.5, function()
                 if not InCombatLockdown() and addon.UpdateKnowledgeButton then
-                    addon.initialScanDone = false
                     addon:UpdateLootOrderTracking()
                     addon:UpdateKnowledgeButton()
-                    addon.initialScanDone = true
                 end
             end)
         end
@@ -208,6 +230,16 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1, ...)
         local loadedItemID, success = arg1, ...
         if success and loadedItemID and not (addon.nonMatchCache and addon.nonMatchCache[loadedItemID]) then
             addon:UpdateKnowledgeButton()
+        end
+    elseif event == "CHAT_MSG_LOOT" then
+        if type(arg1) == "string" and IsSelfLootMessage(arg1) then
+            local itemID = tonumber(arg1:match("|Hitem:(%d+):"))
+            if itemID then
+                addon.pendingLootSound[itemID] = (GetTime and GetTime() or 0) + 10.0
+                if not InCombatLockdown() and addon.UpdateKnowledgeButton then
+                    addon:UpdateKnowledgeButton()
+                end
+            end
         end
     elseif event == "UNIT_SPELLCAST_SUCCEEDED" then
         local _, spellID = ...

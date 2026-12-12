@@ -1,3 +1,8 @@
+# Knowledge Biggins v2.2.9
+
+### Fixed
+- **Loot-Event Pickup Sound (`KnowledgeBiggins.lua`, `Modules/Button.lua`)**: Keyed the pickup sound notification directly off `CHAT_MSG_LOOT` (matching Blizzard's self-loot/receive/create patterns) instead of bag-diff timers. Button display still updates on all bag changes (including mail and bank/Warband withdrawals), while the pickup sound now only triggers for newly looted/received items and can never fire on cold login, `/reload`, zoning, or delayed item-data loads.
+
 # Knowledge Biggins v2.2.8
 
 ### Fixed

@@ -322,25 +322,27 @@ function addon:UpdateKnowledgeButton()
     end
 
     local items = addon:ScanBagsForKnowledge()
-    local newKnown = {}
-    for i = 1, #items do
-        local entry = items[i]
-        newKnown[entry.itemID] = (newKnown[entry.itemID] or 0) + (entry.count or 1)
-    end
-    local hasNewPickup = false
-    local canPlaySound = addon.initialScanDone and (not addon.loginSuppressUntil or (GetTime and GetTime() or 0) >= addon.loginSuppressUntil)
-    if canPlaySound then
-        for itemID, newCount in pairs(newKnown) do
-            local prevCount = (addon.knownBagItems and addon.knownBagItems[itemID]) or 0
-            if newCount > prevCount then
-                hasNewPickup = true
-                break
+    if addon.pendingLootSound and next(addon.pendingLootSound) ~= nil then
+        local now = (GetTime and GetTime()) or 0
+        local hasNewPickup = false
+        for i = 1, #items do
+            local itemID = items[i].itemID
+            local expiresAt = addon.pendingLootSound[itemID]
+            if expiresAt then
+                addon.pendingLootSound[itemID] = nil
+                if now <= expiresAt then
+                    hasNewPickup = true
+                end
             end
         end
-    end
-    addon.knownBagItems = newKnown
-    if hasNewPickup and addon.PlayPickupSound then
-        addon:PlayPickupSound()
+        for itemID, expiresAt in pairs(addon.pendingLootSound) do
+            if now > expiresAt then
+                addon.pendingLootSound[itemID] = nil
+            end
+        end
+        if hasNewPickup and addon.PlayPickupSound then
+            addon:PlayPickupSound()
+        end
     end
 
     if #items == 0 then
