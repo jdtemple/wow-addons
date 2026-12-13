@@ -475,7 +475,7 @@ function NixieClock:RestorePosition()
             standaloneFrame:SetFrameLevel(clockFrame:GetFrameLevel() + 2)
             standaloneFrame:SetPoint("TOP", clockFrame, "TOP", 0, -ch * 0.734)
         else
-            standaloneFrame:SetFrameLevel(clockFrame and clockFrame:GetFrameLevel() or 2)
+            standaloneFrame:SetFrameLevel(10)
             local opos = UIBigginsDB and UIBigginsDB.odometerPos
             if opos and opos.point and opos.x and opos.y then
                 standaloneFrame:SetPoint(opos.point, UIParent, opos.relativePoint or opos.point, opos.x, opos.y)
@@ -618,6 +618,8 @@ function NixieClock:CreateStandaloneFrame()
 
     standaloneFrame = CreateFrame("Frame", "UIBigginsStandaloneOdometerFrame", UIParent)
     standaloneFrame:SetFrameStrata("MEDIUM")
+    standaloneFrame:SetFrameLevel(10)
+    standaloneFrame:SetToplevel(true)
     standaloneFrame:SetClampedToScreen(true)
     standaloneFrame:SetMovable(true)
     standaloneFrame:EnableMouse(true)

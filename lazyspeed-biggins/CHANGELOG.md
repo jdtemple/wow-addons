@@ -1,3 +1,8 @@
+# Speed Biggins v4.5.3 (2026-12-13)
+
+### Fixed
+- **Trip Meter Frame Layering (`Modules/Odometer.lua`)**: Set `LazySpeedBigginsOdometerFrame` to `FrameLevel 30` with `SetToplevel(true)` so it no longer interleaves with other `MEDIUM`-strata HUD widgets (such as UI Biggins' Playtime Counter).
+
 # Speed Biggins v4.5.2 (2026-12-13)
 
 ### Changed

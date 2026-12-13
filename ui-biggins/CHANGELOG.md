@@ -1,5 +1,9 @@
 # UI Biggins Changelog
 
+## v1.7.3 (2026-12-13)
+### Fixed
+- **Playtime Counter Frame Layering (`Modules/NixieClock.lua`)**: Set standalone `UIBigginsStandaloneOdometerFrame` to `FrameLevel 10` with `SetToplevel(true)` when detached so it no longer interleaves with other `MEDIUM`-strata HUD widgets (such as Speed Biggins' Trip Meter).
+
 ## v1.7.2 (2026-12-13)
 ### Changed
 - **Minimal Opt-In Defaults (`UIBiggins.lua`)**: Set `enableVolumeControl`, `enableNixieClock`, and `enableStandaloneOdometer` to `false` by default for fresh installs (existing users' SavedVariables are preserved), and changed default `volumeTheme` and `odometerTheme` to `"blizzard"` so the steampunk widgets and themes are opt-in.

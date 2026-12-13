@@ -386,6 +386,8 @@ function Odometer:CreateFrame()
 
     odoFrame = CreateFrame("Button", "LazySpeedBigginsOdometerFrame", UIParent)
     odoFrame:SetFrameStrata("MEDIUM")
+    odoFrame:SetFrameLevel(30)
+    odoFrame:SetToplevel(true)
     odoFrame:SetClampedToScreen(true)
     odoFrame:SetMovable(true)
     odoFrame:EnableMouse(true)
