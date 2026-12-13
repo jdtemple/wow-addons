@@ -1,3 +1,12 @@
+# Speed Biggins v4.6.0 (2026-12-13)
+
+### Added
+- **Trip Meter Right-Click Unit Cycling (`Modules/Odometer.lua`)**: Right-click the Trip Meter widget to cycle through **Miles (`mi`)**, **Yards (`yd`)**, and **Kilometers (`km`)**, resizing 6/7 drums and syncing Options/tooltip immediately.
+- **Unrolled Distance Readout & `/speedb trip` (`Modules/Odometer.lua`, `LazySpeedBiggins.lua`, `Core/Options.lua`)**: Added `/speedb trip` (and `/speedb odo`), a Trip Meter summary line to `/speedb status`, and a live `Cumulative Total` / `Trip` readout in the Trip Meter section of Options, with comma-formatted numbers at `1,000.0+` in your active unit.
+
+### Fixed
+- **Trip Meter Tooltip & Reset Rebrand (`Modules/Odometer.lua`)**: Updated the Trip Meter tooltip title (`Speed Biggins - Trip Meter`) and reset chat messages (`Speed Biggins:`) to match the rebrand.
+
 # Speed Biggins v4.5.3 (2026-12-13)
 
 ### Fixed

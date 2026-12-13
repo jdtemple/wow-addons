@@ -129,12 +129,25 @@ end
 local function FormatDistanceText(yards, unit)
     local val = ConvertYards(yards or 0, unit)
     local tenths = math.floor(val * 10 + 0.5) / 10
-    if unit == "yd" then
-        return string.format("%.1f yd", tenths)
-    elseif unit == "km" then
-        return string.format("%.1f km", tenths)
+    local s = string.format("%.1f", tenths)
+    local intPart, decPart = s:match("^(%d+)(%.%d)$")
+    if intPart then
+        while true do
+            local nextInt, k = intPart:gsub("^(%d+)(%d%d%d)", "%1,%2")
+            intPart = nextInt
+            if k == 0 then break end
+        end
+        s = intPart .. decPart
     end
-    return string.format("%.1f mi", tenths)
+    local suffix = (unit == "yd" and "yd") or (unit == "km" and "km") or "mi"
+    return s .. " " .. suffix
+end
+
+function Odometer:GetFormattedTotals()
+    local db = GetDB()
+    local cdb = GetCharDB()
+    local unit = db.odometerUnit or addon.DB_DEFAULTS.odometerUnit or "yd"
+    return FormatDistanceText(cdb.totalYards, unit), FormatDistanceText(cdb.tripYards, unit), unit
 end
 
 local function SetWheelDigit(wheel, newChar, animate)
@@ -238,9 +251,9 @@ function Odometer:ResetTrip(resetTotal)
     end
     if resetTotal then
         cdb.totalYards = 0
-        DEFAULT_CHAT_FRAME:AddMessage("|cFFFFD100LazySpeed Biggins:|r Cumulative Total & Trip Meter reset to 0.")
+        DEFAULT_CHAT_FRAME:AddMessage("|cFFFFD100Speed Biggins:|r Cumulative Total & Trip Meter reset to 0.")
     else
-        DEFAULT_CHAT_FRAME:AddMessage("|cFFFFD100LazySpeed Biggins:|r Trip Meter reset to 0.")
+        DEFAULT_CHAT_FRAME:AddMessage("|cFFFFD100Speed Biggins:|r Trip Meter reset to 0.")
     end
     lastDisplayedStr = nil
     self:UpdateDisplay(false)
@@ -521,6 +534,25 @@ function Odometer:CreateFrame()
             if GameTooltip:IsOwned(odoFrame) then
                 odoFrame:GetScript("OnEnter")(odoFrame)
             end
+        elseif button == "RightButton" then
+            if not LazySpeedBigginsDB then LazySpeedBigginsDB = {} end
+            local cur = LazySpeedBigginsDB.odometerUnit or addon.DB_DEFAULTS.odometerUnit
+            if cur == "mi" then
+                LazySpeedBigginsDB.odometerUnit = "yd"
+            elseif cur == "yd" then
+                LazySpeedBigginsDB.odometerUnit = "km"
+            else
+                LazySpeedBigginsDB.odometerUnit = "mi"
+            end
+            lastDisplayedStr = nil
+            Odometer:ApplyThemeAndScale()
+            Odometer:UpdateDisplay(false)
+            if addon.UpdateOptionsUI then
+                addon:UpdateOptionsUI()
+            end
+            if GameTooltip:IsOwned(odoFrame) then
+                odoFrame:GetScript("OnEnter")(odoFrame)
+            end
         end
     end)
 
@@ -530,12 +562,13 @@ function Odometer:CreateFrame()
         local unit = db.odometerUnit or addon.DB_DEFAULTS.odometerUnit
         local mode = db.odometerMode or addon.DB_DEFAULTS.odometerMode
         GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
-        GameTooltip:AddLine("LazySpeed - Trip Meter", 1, 0.82, 0)
+        GameTooltip:AddLine("Speed Biggins - Trip Meter", 1, 0.82, 0)
         GameTooltip:AddDoubleLine("Trip Distance:", FormatDistanceText(cdb.tripYards, unit), 1, 1, 1, 0.92, 0.88, 0.76)
         GameTooltip:AddDoubleLine("Cumulative Total:", FormatDistanceText(cdb.totalYards, unit), 0.8, 0.8, 0.8, 0.75, 0.75, 0.75)
         GameTooltip:AddDoubleLine("Active Display:", (mode == "odo") and "Cumulative" or "Trip", 0.8, 0.8, 0.8, 1, 0.82, 0)
         GameTooltip:AddLine(" ")
         GameTooltip:AddLine("Left-Click: Toggle Trip / Cumulative", 0.7, 0.7, 0.7)
+        GameTooltip:AddLine("Right-Click: Cycle Unit (mi / yd / km)", 0.7, 0.7, 0.7)
         GameTooltip:AddLine("Red Button: Reset Trip Meter", 0.7, 0.7, 0.7)
         GameTooltip:AddLine("Drag: Move anywhere", 0.7, 0.7, 0.7)
         GameTooltip:Show()

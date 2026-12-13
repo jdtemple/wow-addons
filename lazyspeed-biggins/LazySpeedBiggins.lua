@@ -8,8 +8,8 @@
 
 local addonName, addon = ...
 _G["LazySpeedBiggins"] = addon
-addon.version = "4.5.3"
-_G["LazySpeedBiggins_Version"] = "4.5.3"
+addon.version = "4.6.0"
+_G["LazySpeedBiggins_Version"] = "4.6.0"
 
 -- Cache global functions
 local CreateFrame         = CreateFrame
@@ -208,6 +208,13 @@ SlashCmdList["LAZYSPEED"] = function(msg)
         else
             DEFAULT_CHAT_FRAME:AddMessage("|cFFFFD100Speed Biggins|r: Current bar spacing is |cFF00FF00" .. (db.barSpacing or 4) .. " px|r. Usage: |cFFFFD100/speedb spacing <0-50>|r")
         end
+    elseif command == "trip" or command == "odo" then
+        if addon.Odometer and addon.Odometer.GetFormattedTotals then
+            local totalStr, tripStr = addon.Odometer:GetFormattedTotals()
+            DEFAULT_CHAT_FRAME:AddMessage(string_format("|cFFFFD100Speed Biggins|r: Cumulative Total: |cFF00FF00%s|r  |  Current Trip: |cFF00FF00%s|r", totalStr, tripStr))
+        else
+            DEFAULT_CHAT_FRAME:AddMessage("|cFFFFD100Speed Biggins|r: Trip Meter module is not loaded.")
+        end
     elseif command == "defaults" or command == "reset defaults" then
         addon:ResetAllToDefaults()
     elseif command == "reset" then
@@ -236,6 +243,10 @@ SlashCmdList["LAZYSPEED"] = function(msg)
         DEFAULT_CHAT_FRAME:AddMessage(string_format("  Bar Dimensions:   %d x %d px", db.barWidth or 180, db.barHeight or 22))
         DEFAULT_CHAT_FRAME:AddMessage(string_format("  Bar Spacing:      %d px", db.barSpacing or 4))
         DEFAULT_CHAT_FRAME:AddMessage(string_format("  Background Opacity: %d%%", db.bgAlpha ~= nil and db.bgAlpha or 25))
+        if addon.Odometer and addon.Odometer.GetFormattedTotals then
+            local totalStr, tripStr = addon.Odometer:GetFormattedTotals()
+            DEFAULT_CHAT_FRAME:AddMessage(string_format("  Trip Meter:       %s (Total: |cFF00FF00%s|r | Trip: |cFF00FF00%s|r)", ColorBool(db.enableOdometer == true), totalStr, tripStr))
+        end
     elseif command:find("^opacity") or command:find("^alpha") or command:find("^bg") then
         local val = tonumber(command:match("%d+"))
         if val ~= nil then
@@ -258,6 +269,7 @@ SlashCmdList["LAZYSPEED"] = function(msg)
         DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFD100/speedb spacing <0-50>|r - Adjust spacing between stacked bars in pixels")
         DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFD100/speedb opacity <0-100>|r - Adjust background opacity percentage")
         DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFD100/speedb lock|r - Toggle locking frame position")
+        DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFD100/speedb trip|r - Print cumulative total & current trip distance")
         DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFD100/speedb reset|r - Reset frame position to center")
         DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFD100/speedb defaults|r - Reset all options to default")
         DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFD100/speedb status|r - Display current configuration")

@@ -120,6 +120,11 @@ function addon:UpdateOptionsUI()
         end
     end
 
+    if uiWidgets.odoTotalsText and addon.Odometer and addon.Odometer.GetFormattedTotals then
+        local totalStr, tripStr = addon.Odometer:GetFormattedTotals()
+        uiWidgets.odoTotalsText:SetText(string.format("|cFFFFD100Cumulative Total:|r %s   |cFF888888(|r|cFFFFD100Trip:|r %s|cFF888888)|r", totalStr, tripStr))
+    end
+
     local odoChildren = {
         uiWidgets.cbOdometerLock, uiWidgets.odoStyleHeader, uiWidgets.rbOdoBiggins, uiWidgets.rbOdoBlizzard,
         uiWidgets.odoUnitHeader, uiWidgets.rbOdoMI, uiWidgets.rbOdoKM, uiWidgets.rbOdoYD,
@@ -524,9 +529,16 @@ function addon:InitializeBlizzardSettings()
     end)
     uiWidgets.btnResetOdoPos = btnResetOdoPos
 
+    local odoTotalsText = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    odoTotalsText:SetPoint("TOPLEFT", btnResetOdoPos, "BOTTOMLEFT", 0, -12)
+    odoTotalsText:SetPoint("RIGHT", panel, "RIGHT", -24, 0)
+    odoTotalsText:SetJustifyH("LEFT")
+    odoTotalsText:SetWordWrap(true)
+    uiWidgets.odoTotalsText = odoTotalsText
+
     -- Slash Command Help Note (anchored below Trip Meter controls)
     local helpNote = panel:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
-    helpNote:SetPoint("TOP", btnResetOdoPos, "BOTTOM", 0, -16)
+    helpNote:SetPoint("TOP", odoTotalsText, "BOTTOM", 0, -14)
     helpNote:SetPoint("LEFT", title, "LEFT", 0, 0)
     helpNote:SetJustifyH("LEFT")
     helpNote:SetText("Type |cFFFFD100/speedb ?|r for available commands")

@@ -93,6 +93,7 @@ Commands are available via `/speedb`. In-game command help is available at any t
 | `/speedb spacing <0-50>`     | Adjusts spacing between stacked bars in pixels             |
 | `/speedb opacity <0-100>`    | Adjusts background opacity percentage                      |
 | `/speedb lock`               | Toggles locking frame position                             |
+| `/speedb trip`               | Prints cumulative total and current trip distance in chat  |
 | `/speedb reset`              | Resets frame position to center                            |
 | `/speedb status`             | Displays current configuration in chat                     |
 | `/speedb defaults`           | Resets all settings to defaults                            |
