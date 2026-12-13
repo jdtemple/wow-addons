@@ -16,7 +16,7 @@
   - **Specific Pinned Pet:** Keeps your chosen companion (e.g. Byte) summoned at all times.
 - **Smart Stealth & Dungeon Mute:**
   - Automatically dismisses companion pets when entering Stealth (Rogues & Druids).
-  - Automatically dismisses companion pets during Mythic+ dungeon keys (`CHALLENGE_MODE_START`) to keep nameplate clutter and visual noise at zero.
+  - Automatically dismisses companion pets during Mythic+ dungeon keys to keep nameplate clutter and visual noise at zero.
 - **Ultra-Lightweight (< 20 KB Footprint):** Pure standalone Lua with zero external library dependencies (no Ace3 overhead).
 
 ---
@@ -36,13 +36,3 @@ Commands are available via `/summonpetb`. In-game command help is available at a
 | `/summonpetb mount`                 | Toggle companion summoning while mounted on ground                 |
 | `/summonpetb status`                | Display current addon status in chat                               |
 | `/summonpetb help`, `/summonpetb ?` | Display list of commands                                           |
-
----
-
-## Installation
-
-To install manually:
-1. Copy the `SummonPetBiggins` folder into your World of Warcraft directory:
-   `World of Warcraft\_retail_\Interface\AddOns\SummonPetBiggins`
-2. Restart World of Warcraft or type `/reload`.
-3. Open **Game Menu -> Options -> Keybindings -> AddOns -> SummonPet Biggins** to assign your toggle hotkey (or open **Options -> AddOns -> Biggins AddOns -> SummonPet** to configure).

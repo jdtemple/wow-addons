@@ -51,7 +51,7 @@ if (Test-Path $stagingDir) {
 New-Item -ItemType Directory -Path $stagingDir -Force | Out-Null
 
 # Copy root release files
-$releaseFiles = @('UIBiggins.lua', 'UIBiggins.toc', 'logo.jpg', 'README.md', 'CHANGELOG.md', 'description.md')
+$releaseFiles = @('UIBiggins.lua', 'UIBiggins.toc', 'logo.jpg', 'README.md', 'CHANGELOG.md')
 foreach ($file in $releaseFiles) {
     $sourcePath = Join-Path $addonDir $file
     if (Test-Path $sourcePath) {

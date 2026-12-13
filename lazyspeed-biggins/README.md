@@ -29,10 +29,10 @@ A high-performance speedometer, flight, and swim gauge for *World of Warcraft: M
 * **Contextual Color Theming:**
   * **Flying / Ground:** Green (Cruising) -> Yellow (High Speed) -> Red (Max Thruster).
   * **Swimming:** Deep Ocean Blue -> Electric Cyan gradient.
-* **Zero-Allocation C++ Rendering Pipeline:** Formats speed values directly inside Blizzard's native C++ engine via `FontString:SetFormattedText()` using pre-cached static format string pointers. No temporary string objects are ever created on Lua's garbage-collected heap.
-* **True Script Detachment Engine (`OnUpdate = nil`):** When inactive on the ground or in combat, the `OnUpdate` script is completely unhooked from the frame engine. This guarantees zero background function calls while walking, standing, or fighting in dungeons and raids.
-* **Stationary "Dirty Check":** Includes an idle gate that detects when speed is zero and skips redundant text reformatting and GPU status bar redraws while standing still.
-* **Hardware-Accelerated UI:** Single native Blizzard `StatusBar` with smooth fill and classic Blizzard Metallic Gold backdrop.
+* **Zero-Allocation Rendering:** Formats speed values without creating temporary strings or garbage-collector churn.
+* **Idle Script Detachment:** When inactive on the ground or in combat, the update loop detaches completely for zero background CPU usage while walking, standing, or fighting in dungeons and raids.
+* **Stationary Idle Gate:** Automatically skips redundant text and bar redraws while standing still.
+* **Native Blizzard UI:** Built on a lightweight native status bar with smooth fill and classic Blizzard Metallic Gold backdrop.
 * **Mechanical Trip Meter:** Optional independent, draggable 6-drum distance counter tracking character travel in Miles (`mi`), Yards (`yd`), or Kilometers (`km`), with **Biggins** (steampunk) and **Blizzard** themes, adjustable scale (`60%` - `160%`), and position locking.
 * **Draggable & Moveable:** Left-click and drag the frame anywhere on your screen.
 
@@ -43,36 +43,36 @@ A high-performance speedometer, flight, and swim gauge for *World of Warcraft: M
 Speed Biggins integrates directly into the official game menu (`Escape -> Options -> AddOns -> Biggins AddOns -> Speed`):
 
 ### 1. Modular Visibility & Telemetry Checkboxes
-* **Show While Flying / Skyriding** *(Default: ON)*
-* **Show While Swimming** *(Default: ON)*
-* **Show While on Ground** *(Default: OFF)*
-* **Show Skyriding Vigor Bar** *(Default: ON)*
-  * **Hide Vigor Bar When Full** *(Child option: auto-hides bar at 6/6 charges, reappears when recharging; Default: OFF)*
-  * **Glow on Accelerated Recharge Buffs** *(Child option: Thrill/Skim aura glow; Default: ON)*
-* **Hide During Combat** *(Default: ON)*
+* **Show While Flying / Skyriding**
+* **Show While Swimming**
+* **Show While on Ground**
+* **Show Skyriding Vigor Bar**
+  * **Hide Vigor Bar When Full** *(Child option: auto-hides bar at 6/6 charges, reappears when recharging)*
+  * **Glow on Accelerated Recharge Buffs** *(Child option: Thrill/Skim aura glow)*
+* **Hide During Combat**
 
 ### 2. Stacking Mode
-* **Vertical Stack** *(Default: Speedometer on top, Vigor bar below)*
+* **Vertical Stack** *(Speedometer on top, Vigor bar below)*
 * **Horizontal Stack** *(Side-by-side)*
 
 ### 3. Speed Measurement Unit
-* **Miles per Hour (mph)** *(Default)*
+* **Miles per Hour (mph)**
 * **Yards per Second (y/s)**
 * **Kilometers per Hour (km/h)**
 * **Percentage (%)**
 
 ### 4. Custom Sizing & Appearance Sliders
-* **Bar Width** *(100px - 300px, 1px step, Default: 180px)*
-* **Bar Height** *(14px - 36px, 1px step, Default: 22px)* - with automatic dynamic font scaling!
-* **Bar Spacing** *(0px - 50px, 1px step, Default: 4px)*
-* **Background Opacity** *(0% - 100%, 1% step, Default: 25%)* - adjust transparency from floating glass to solid dark plate!
+* **Bar Width**
+* **Bar Height** - with automatic dynamic font scaling!
+* **Bar Spacing**
+* **Background Opacity** - adjust transparency from floating glass to solid dark plate!
 
 ### 5. Trip Meter
-* **Enable Trip Meter** *(Default: ON)*
-* **Lock Trip Meter Position** *(Default: OFF)*
-* **Trip Meter Style:** `Biggins` *(Default)* or `Blizzard`
+* **Enable Trip Meter**
+* **Lock Trip Meter Position**
+* **Trip Meter Style:** `Biggins` or `Blizzard`
 * **Distance Unit:** `Miles (mi)`, `Yards (yd)`, or `Kilometers (km)`
-* **Trip Meter Scale** *(60% - 160%, 5% step)* & **Reset Trip Meter Position**
+* **Trip Meter Scale** & **Reset Trip Meter Position**
 
 ### 6. Reset to Defaults
 * **Defaults Button:** Native button in the settings panel (or `/speedb defaults`) that restores all triggers, speed measurement units, Trip Meter settings, and bar dimensions back to default.
@@ -97,23 +97,3 @@ Commands are available via `/speedb`. In-game command help is available at any t
 | `/speedb status`             | Displays current configuration in chat                     |
 | `/speedb defaults`           | Resets all settings to defaults                            |
 | `/speedb help`, `/speedb ?`  | Displays available in-game slash commands and descriptions |
-
----
-
-## Installation
-
-1. Download the latest release from the repository.
-2. Place the `LazySpeedBiggins` folder into your World of Warcraft AddOns directory:
-   ```
-   World of Warcraft\_retail_\Interface\AddOns\LazySpeedBiggins\
-   ```
-3. Ensure the folder contains:
-   * `LazySpeedBiggins.lua`
-   * `LazySpeedBiggins.toc`
-4. Launch World of Warcraft (or type `/reload` if already in-game) and ensure **Speed Biggins** is enabled in your AddOn list.
-
----
-
-## License
-
-This project is licensed under the [MIT License](../../LICENSE) - feel free to use, modify, distribute, or incorporate this code into your own projects.

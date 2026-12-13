@@ -17,14 +17,14 @@ This repository uses a native **GitHub Actions CI/CD Pipeline** that automatical
 | **Git Release Tag** | Version Tagging        | **Automated (CI/CD)** | Automatically tags the commit with `<addon>-<version>` (e.g. `perf-biggins-1.4.0`) |
 | **Storefront Icon** | Project Avatar         | **Manual (One-time)** | Set once in CurseForge Author Portal using addon `logo.jpg`                        |
 | **Media / Gallery** | Screenshots            | **Manual (Optional)** | Uploaded via CurseForge Author Portal Media tab                                    |
-| **Storefront Text** | Project Description    | **Manual (One-time)** | Copied from addon `description.md` or `README.md` into web editor                  |
+| **Storefront Text** | Project Description    | **Manual (One-time)** | Copied from addon `README.md` into web editor                                      |
 | **Issue Tracker**   | External GitHub Issues | **Manual (One-time)** | Configured once in project settings to redirect to GitHub                          |
 
 ---
 
 ## 2. Active Addons & CurseForge Project IDs
 
-Each addon folder in this monorepo maps to a specific numeric **Project ID** on CurseForge, configured in [`scripts/addons-config.json`](file:///C:/Code/wow-addons/scripts/addons-config.json):
+Each addon folder in this monorepo maps to a specific numeric **Project ID** on CurseForge, configured in [`scripts/addons-config.json`](./scripts/addons-config.json):
 
 | Addon Directory       | Public Display Name | CurseForge Project ID | Primary Category                           |
 | :-------------------- | :------------------ | :-------------------- | :----------------------------------------- |
@@ -42,7 +42,7 @@ Each addon folder in this monorepo maps to a specific numeric **Project ID** on 
 
 ## 3. Supported Game Versions & Compatibility Whitelist
 
-To protect against accidentally tagging unsupported game versions (such as Classic, Era, Forever, or legacy 11.x expansions), game version targeting is controlled strictly via a whitelist in [`scripts/addons-config.json`](file:///C:/Code/wow-addons/scripts/addons-config.json).
+To protect against accidentally tagging unsupported game versions (such as Classic, Era, Forever, or legacy 11.x expansions), game version targeting is controlled strictly via a whitelist in [`scripts/addons-config.json`](./scripts/addons-config.json).
 
 ### Suite-Wide Default
 By default, all addons inherit the top-level `supportedGameVersions` array:
@@ -71,7 +71,7 @@ If an individual addon ever has unique compatibility requirements (e.g. it only 
 ```
 
 ### Resolution Hierarchy
-When publishing, [`scripts/publish-curseforge.ps1`](file:///C:/Code/wow-addons/scripts/publish-curseforge.ps1) resolves version IDs using this order of precedence:
+When publishing, [`scripts/publish-curseforge.ps1`](./scripts/publish-curseforge.ps1) resolves version IDs using this order of precedence:
 1. **Per-Addon Override:** Checks for `supportedGameVersions` in the addon's configuration block.
 2. **Suite-Wide Default:** Falls back to the root `supportedGameVersions` list.
 3. **CurseForge Filter:** Queries CurseForge strictly for **Retail** (`gameVersionTypeID: 517`) and matches **only** the exact version strings declared in the whitelist.
@@ -151,7 +151,7 @@ Commit your code changes, the bumped `.toc`, and `CHANGELOG.md`, then push to `m
 ### Step 4: GitHub Actions Deploys Automatically
 1. The **`detect-changes`** job checks which files were modified.
 2. If only `perf-biggins/` changed, only `perf-biggins` is queued.
-3. If [`lib-biggins-suite/`](file:///C:/Code/wow-addons/lib-biggins-suite) changed, the pipeline automatically packages and publishes **all 9 addons** in parallel.
+3. If [`lib-biggins-suite/`](./lib-biggins-suite) changed, the pipeline automatically packages and publishes **all 9 addons** in parallel.
 4. The **`publish`** matrix job runs, executes `package.ps1` in an isolated VM, and streams the `.zip` directly to CurseForge via REST API.
 5. Upon a successful CurseForge upload, the pipeline automatically creates and pushes the matching Git release tag (e.g. `perf-biggins-1.4.0`) to your GitHub repository.
 
@@ -200,7 +200,7 @@ Because CurseForge requires project creation and initial staff moderation, onboa
    - **Primary Category:** Select appropriate category (e.g. `Buffs & Debuffs`, `Action Bars`).
    - **License:** `MIT License` (matches repository root `LICENSE`).
    - **Avatar / Icon:** Upload the addon's square `logo.jpg` (512x512+).
-5. **Description:** Paste the markdown from the addon's `description.md` or `README.md`.
+5. **Description:** Paste the markdown from the addon's `README.md`.
 6. Click **Submit Project**. CurseForge will assign a **Numeric Project ID** visible on the project's overview page.
 
 ### Phase 2: Link External GitHub Issue Tracker (Manual)
@@ -214,14 +214,14 @@ Because CurseForge requires project creation and initial staff moderation, onboa
 5. Click **Save Changes**.
 
 ### Phase 3: Register in Repository Automation (Code)
-1. Add the addon entry to [`scripts/addons-config.json`](file:///C:/Code/wow-addons/scripts/addons-config.json):
+1. Add the addon entry to [`scripts/addons-config.json`](./scripts/addons-config.json):
    ```json
    "coolnew-biggins": {
      "name": "CoolNew Biggins",
      "projectId": YOUR_NEW_PROJECT_ID
    }
    ```
-2. Add the directory path to [`.github/workflows/publish-addons.yml`](file:///C:/Code/wow-addons/.github/workflows/publish-addons.yml):
+2. Add the directory path to [`.github/workflows/publish-addons.yml`](./.github/workflows/publish-addons.yml):
    - Under `on.push.paths`: add `- 'coolnew-biggins/**'`
    - Under `on.workflow_dispatch.inputs.target.options`: add `- coolnew-biggins`
 3. Commit and push to `main`. GitHub Actions will automatically compile and upload the initial release file.

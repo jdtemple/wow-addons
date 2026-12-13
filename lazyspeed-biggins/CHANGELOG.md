@@ -1,3 +1,8 @@
+# Speed Biggins v4.5.2 (2026-12-13)
+
+### Changed
+- **Minimal Opt-In Trip Meter Default (`Core/Constants.lua`)**: Set `enableOdometer` to `false` by default for fresh installs (preserving existing users' SavedVariables; `odometerTheme` already defaults to `"blizzard"`).
+
 # Speed Biggins v4.5.1 (2026-12-12)
 
 ### Documentation

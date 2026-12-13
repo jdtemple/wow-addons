@@ -27,7 +27,7 @@
 
 local addonName, addon = ...
 _G["UIBiggins"] = addon
-addon.version = "1.7.1"
+addon.version = "1.7.2"
 
 -- Cache upvalues
 local _G = _G
@@ -46,21 +46,21 @@ addon.DB_DEFAULTS = {
     hideKeybindText   = true,
     showFlyoutLabels  = true,
     fontChoice        = "default",
-    enableNixieClock         = true,
+    enableNixieClock         = false,
     lockNixieClock           = false,
     enableNixieOverlay       = false,
     nixieClockScale          = 100,
     nixieClockPos            = nil,
-    enableStandaloneOdometer = true,
+    enableStandaloneOdometer = false,
     lockStandaloneOdometer   = false,
     attachOdometerToClock    = false,
-    odometerTheme            = "biggins",
+    odometerTheme            = "blizzard",
     odometerScale            = 100,
     odometerPos              = nil,
-    enableVolumeControl      = true,
+    enableVolumeControl      = false,
     lockVolumeControl        = false,
     volumeDisplayMode        = "compact",
-    volumeTheme              = "biggins",
+    volumeTheme              = "blizzard",
     volumeScale              = 100,
     volumePos                = nil,
 }

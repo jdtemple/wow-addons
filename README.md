@@ -70,6 +70,29 @@ The shared parent settings logic and suite branding are maintained in a canonica
 
 ---
 
+## Manual Installation
+
+### From a Release Archive (Recommended)
+1. Download the `.zip` for the addon you want from [CurseForge](https://www.curseforge.com/members/biggins_whisperwind/projects) (or GitHub Releases).
+2. Extract the addon folder (for example `AnglerBiggins\` or `UIBiggins\`) into your World of Warcraft `AddOns` directory:
+   ```text
+   World of Warcraft\_retail_\Interface\AddOns\
+   ```
+3. Launch World of Warcraft or type `/reload` if already in-game.
+
+### From a Cloned Repository (PowerShell)
+Because `LibBigginsSuite` is bundled at build time rather than duplicated in every source folder, run `package.ps1 -Install` inside an individual addon directory, or run [`package-all.ps1`](./package-all.ps1) from the repository root to package and install all 9 addons at once:
+```powershell
+# Install a single addon:
+cd angler-biggins
+.\package.ps1 -Install
+
+# Or install the entire suite from the repo root:
+.\package-all.ps1 -Install
+```
+
+---
+
 ## License
 
 This repository is licensed under the [MIT License](LICENSE) - feel free to use, modify, distribute, or incorporate any of this code into your own projects.

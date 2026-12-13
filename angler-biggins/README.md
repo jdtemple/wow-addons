@@ -12,10 +12,10 @@
 - **One-Click Action Bar Toggle Macro:** Place a macro directly onto your action bars via `[ Put Swap Button on Cursor ]` or `/anglerb button`. The macro dynamically flips its icon, name, and tooltip to show whichever pole will be equipped on next click.
 - **Emergency Water Lifejacket:** Automatically equips the Underlight Angler from your backpack whenever you enter water with your primary rod equipped, granting instant fish form, swim speed, and permanent water walking (customizable in settings).
 - **Native Slot 28 Container Swapping:** Leverages direct 1-to-1 container-to-inventory equipment swapping to ensure fishing tools are never abandoned in bags during unseat/reseat handshakes.
-- **Zero-Taint Event-Driven Architecture:** Purely event-driven (`MOUNT_JOURNAL_USABILITY_CHANGED`, `MIRROR_TIMER_START`, `PLAYER_REGEN_ENABLED`) with zero background `OnUpdate` polling loops.
+- **Zero-Taint Event-Driven Architecture:** Purely event-driven with zero background polling loops.
 - **Dedicated Slot 28 Integration:** Operates directly on your character's dedicated Fishing Profession Tool slot (slot 28), eliminating bag shuffling.
 - **Dragonflight & The War Within Trait Wakeup:** Resolves Blizzard's dormant profession equipment trait bug cleanly when entering water, waking up the Underlight Angler traits without breaking your UI.
-- **Instance & Dungeon Resilience:** Fully functional across standard Dungeons, Raids, and Delves (Mythic+ keystones are safely suppressed due to Blizzard's active equipment lockdown). Eliminates the infinite gear-swapping loop bug found in legacy addons by completely avoiding fragile outdoor cosmetic aura dependencies (`394009`).
+- **Instance & Dungeon Resilience:** Fully functional across standard Dungeons, Raids, and Delves (Mythic+ keystones are safely suppressed due to Blizzard's active equipment lockdown), avoiding the infinite gear-swapping loops found in legacy addons.
 - **Underwater Delve & Submerged Breath Support:** Detects active breath timers in underwater Delves (such as *The Sinkhole* and *Tak-Rethan Abyss*), maintaining fish form and infinite water breathing even when walking on the sea floor.
 - **Persistent Water Walking & Stand-on-Water Fishing:** Never strips the Underlight Angler upon transitioning from deep water to surface walking or dry land. Enables seamless water walking across lakes and lets you fish while standing directly on top of deep water pools.
 - **Modern Blizzard Canvas Settings UI:** Integrated into `Game Menu -> Options -> AddOns -> Biggins AddOns -> Angler` with master enable toggle, dual-pole pinning controls, live telemetry diagnostics, and top-right `[ Defaults ]` button.
@@ -50,15 +50,3 @@ Commands are available via `/anglerb`. In-game command help is available at any 
 | `/anglerb delves`             | Toggles underwater Delve & breath meter detection                         |
 | `/anglerb status`             | Displays current rod location, pinned pole, environment, and buff state   |
 | `/anglerb help`, `/anglerb ?` | Displays available in-game slash commands and descriptions                |
-
----
-
-## Installation
-
-### Automatic (via PowerShell)
-
-From the `angler-biggins` directory:
-
-```powershell
-.\package.ps1 -Install
-```

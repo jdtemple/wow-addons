@@ -1,5 +1,9 @@
 # UI Biggins Changelog
 
+## v1.7.2 (2026-12-13)
+### Changed
+- **Minimal Opt-In Defaults (`UIBiggins.lua`)**: Set `enableVolumeControl`, `enableNixieClock`, and `enableStandaloneOdometer` to `false` by default for fresh installs (existing users' SavedVariables are preserved), and changed default `volumeTheme` and `odometerTheme` to `"blizzard"` so the steampunk widgets and themes are opt-in.
+
 ## v1.7.1 (2026-12-12)
 ### Fixed
 - **Volume Control Drum Spin Direction (`Modules/VolumeSlider.lua`)**: Volume percentage drums now roll upward when increasing volume and downward when decreasing volume or muting, with an in-flight animation guard so redundant `CVAR_UPDATE` + `RefreshDisplay` calls don't reset the spin direction.

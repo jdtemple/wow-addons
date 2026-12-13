@@ -208,7 +208,7 @@ addon.DB_DEFAULTS = {
     xOfs          = 0,
     yOfs          = -200,
     -- Distance Odometer
-    enableOdometer = true,
+    enableOdometer = false,
     odometerLock   = false,
     odometerMode   = "trip",         -- "trip" (Resettable Trip) or "odo" (Cumulative)
     odometerUnit   = "yd",           -- "mi", "yd", or "km" (Yards is Blizzard default)
