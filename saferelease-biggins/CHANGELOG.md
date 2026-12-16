@@ -1,3 +1,8 @@
+# SafeRelease Biggins v1.1.7 (2026-12-15)
+
+### Changed
+- **WoW 12.2.0 Interface Update (SafeReleaseBiggins.toc)**: Added 120200 interface version support for World of Warcraft 12.2.0.
+
 # SafeRelease Biggins v1.1.6 (2026-12-12)
 
 ### Fixed

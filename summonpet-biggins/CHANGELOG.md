@@ -1,3 +1,8 @@
+# SummonPet Biggins v1.5.11 (2026-12-15)
+
+### Changed
+- **WoW 12.2.0 Interface Update (SummonPetBiggins.toc)**: Added 120200 interface version support for World of Warcraft 12.2.0.
+
 # SummonPet Biggins v1.5.10 (2026-12-12)
 
 ### Fixed

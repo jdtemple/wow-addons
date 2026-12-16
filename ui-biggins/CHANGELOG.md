@@ -1,5 +1,9 @@
 # UI Biggins Changelog
 
+## v1.7.4 (2026-12-15)
+### Changed
+- **WoW 12.2.0 Interface Update (UIBiggins.toc)**: Added 120200 interface version support for World of Warcraft 12.2.0.
+
 ## v1.7.3 (2026-12-13)
 ### Fixed
 - **Playtime Counter Frame Layering (`Modules/NixieClock.lua`)**: Set standalone `UIBigginsStandaloneOdometerFrame` to `FrameLevel 10` with `SetToplevel(true)` when detached so it no longer interleaves with other `MEDIUM`-strata HUD widgets (such as Speed Biggins' Trip Meter).

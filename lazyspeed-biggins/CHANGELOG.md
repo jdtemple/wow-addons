@@ -1,3 +1,8 @@
+# Speed Biggins v4.6.1 (2026-12-15)
+
+### Changed
+- **WoW 12.2.0 Interface Update (LazySpeedBiggins.toc)**: Added 120200 interface version support for World of Warcraft 12.2.0.
+
 # Speed Biggins v4.6.0 (2026-12-13)
 
 ### Added

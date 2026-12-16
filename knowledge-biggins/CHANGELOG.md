@@ -1,3 +1,8 @@
+# Knowledge Biggins v2.3.2 (2026-12-15)
+
+### Changed
+- **WoW 12.2.0 Interface Update (KnowledgeBiggins.toc)**: Added 120200 interface version support for World of Warcraft 12.2.0.
+
 # Knowledge Biggins v2.3.1 (2026-12-12)
 
 ### Performance

@@ -1,3 +1,8 @@
+# AutoJoin Biggins v1.4.7 (2026-12-15)
+
+### Changed
+- **WoW 12.2.0 Interface Update (AutoJoinBiggins.toc)**: Added 120200 interface version support for World of Warcraft 12.2.0.
+
 # AutoJoin Biggins v1.4.6 (2026-12-12)
 
 ### Fixed

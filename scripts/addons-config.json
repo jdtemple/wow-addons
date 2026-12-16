@@ -1,5 +1,6 @@
 {
   "supportedGameVersions": [
+    "12.2.0",
     "12.1.7",
     "12.1.5"
   ],

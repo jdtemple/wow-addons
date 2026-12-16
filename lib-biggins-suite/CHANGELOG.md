@@ -1,5 +1,9 @@
 # LibBigginsSuite Changelog
 
+## v1.0.16 (2026-12-15)
+### Changed
+- **WoW 12.2.0 Interface Update (LibBigginsSuite.toc)**: Added 120200 interface version support for World of Warcraft 12.2.0.
+
 ## v1.0.15 (2026-12-12)
 ### Documentation
 - **Changelog Date Backfill (`CHANGELOG.md`)**: Backfilled release dates across historical changelog entries (`v1.0.4` - `v1.0.9`) from git tags.

@@ -1,3 +1,8 @@
+# Perf Biggins v1.7.6 (2026-12-15)
+
+### Changed
+- **WoW 12.2.0 Interface Update (PerfBiggins.toc)**: Added 120200 interface version support for World of Warcraft 12.2.0.
+
 # Perf Biggins v1.7.5 (2026-12-12)
 
 ### Fixed
