@@ -28,7 +28,7 @@ function addon:CreateSettingsPanel()
     local outerPanel = CreateFrame("Frame", "UIBigginsSettingsPanel", UIParent)
     outerPanel.name = "UI Biggins"
 
-    local panel = LibBigginsSuite:CreateScrollContainer(outerPanel, "UIBigginsOptionsScrollFrame", 640, 1260, 42, "UIBigginsOptionsScrollChild")
+    local panel = LibBigginsSuite:CreateScrollContainer(outerPanel, "UIBigginsOptionsScrollFrame", 640, 1560, 42, "UIBigginsOptionsScrollChild")
 
     local function AddSectionDivider(header)
         local line = panel:CreateTexture(nil, "ARTWORK")
@@ -65,7 +65,7 @@ function addon:CreateSettingsPanel()
     btnDefaults:SetScript("OnClick", function()
         if not UIBigginsDB then UIBigginsDB = {} end
         for k, v in pairs(addon.DB_DEFAULTS) do
-            UIBigginsDB[k] = v
+            UIBigginsDB[k] = (type(v) == "table") and CopyTable(v) or v
         end
         for key, cb in pairs(checkboxes) do
             cb:SetChecked(UIBigginsDB[key])
@@ -87,6 +87,13 @@ function addon:CreateSettingsPanel()
         end
         if panel.UpdateVolumeControlsState then
             panel.UpdateVolumeControlsState()
+        end
+        if panel.UpdateOutfitControlsState then
+            panel.UpdateOutfitControlsState()
+        end
+        if addon.OutfitDrawer then
+            addon.OutfitDrawer:UpdateButton()
+            addon.OutfitDrawer:RefreshAll()
         end
         if addon.TellMeWhen and addon.TellMeWhen.UpdateBarOpacity then
             addon.TellMeWhen:UpdateBarOpacity()
@@ -802,9 +809,237 @@ function addon:CreateSettingsPanel()
     reloadNotice:SetPoint("LEFT", reloadBtn, "RIGHT", 12, 0)
     UpdateReloadState()
 
+    -- ==========================================================================
+    -- FAVORITE OUTFITS DRAWER SECTION
+    -- ==========================================================================
+    local outfitHeader = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    outfitHeader:SetPoint("TOPLEFT", btnOdoReset, "BOTTOMLEFT", -16, -24)
+    outfitHeader:SetText("Favorite Outfits Drawer")
+
+    local outfitDivider = panel:CreateTexture(nil, "ARTWORK")
+    outfitDivider:SetPoint("TOPLEFT", outfitHeader, "BOTTOMLEFT", 0, -4)
+    outfitDivider:SetSize(420, 1)
+    outfitDivider:SetColorTexture(1, 0.82, 0, 0.35)
+
+    local cbOutfitEnable, cbOutfitLock, orientLabel, radioOrientH, radioOrientV, alphaLabel, outfitAlphaSlider, outfitAlphaValue, btnAddOutfit
+
+    local function UpdateOutfitControlsState()
+        local db = UIBigginsDB or addon.DB_DEFAULTS
+        local on = db.enableOutfitDrawer == true
+        if cbOutfitEnable then cbOutfitEnable:SetChecked(on) end
+        if cbOutfitLock then
+            cbOutfitLock:SetChecked(db.lockOutfitDrawer == true)
+            cbOutfitLock:SetEnabled(on)
+            cbOutfitLock:SetAlpha(on and 1.0 or 0.5)
+        end
+        local orient = db.outfitDrawerOrient or "HORIZONTAL"
+        if radioOrientH then
+            radioOrientH:SetChecked(orient ~= "VERTICAL")
+            radioOrientH:SetEnabled(on)
+            radioOrientH:SetAlpha(on and 1.0 or 0.5)
+        end
+        if radioOrientV then
+            radioOrientV:SetChecked(orient == "VERTICAL")
+            radioOrientV:SetEnabled(on)
+            radioOrientV:SetAlpha(on and 1.0 or 0.5)
+        end
+        if orientLabel then orientLabel:SetAlpha(on and 1.0 or 0.5) end
+        if outfitAlphaSlider then
+            local aVal = (db.outfitDrawerBgAlpha ~= nil) and db.outfitDrawerBgAlpha or 0.45
+            outfitAlphaSlider:SetValue(aVal)
+            outfitAlphaSlider:SetEnabled(on)
+            outfitAlphaSlider:SetAlpha(on and 1.0 or 0.5)
+            if outfitAlphaValue then
+                outfitAlphaValue:SetText(string.format("%d%%", math.floor(aVal * 100 + 0.5)))
+            end
+        end
+        if alphaLabel then alphaLabel:SetAlpha(on and 1.0 or 0.5) end
+        if btnAddOutfit then
+            btnAddOutfit:SetEnabled(on)
+            btnAddOutfit:SetAlpha(on and 1.0 or 0.5)
+        end
+        if panel.RefreshOutfitList then
+            panel.RefreshOutfitList()
+        end
+    end
+    panel.UpdateOutfitControlsState = UpdateOutfitControlsState
+
+    cbOutfitEnable = CreateSettingCheckbox(
+        "enableOutfitDrawer",
+        "Enable Favorite Outfits Drawer Button",
+        "Show an independent floating button that opens a compact drawer of your favorite transmog outfits.",
+        "TOPLEFT", outfitDivider, "BOTTOMLEFT", 0, -10,
+        function()
+            UpdateOutfitControlsState()
+            if addon.OutfitDrawer then addon.OutfitDrawer:UpdateButton() end
+        end
+    )
+
+    cbOutfitLock = CreateSettingCheckbox(
+        "lockOutfitDrawer",
+        "Lock Drawer Button Position",
+        "Lock the floating Favorite Outfits Drawer button so it cannot be dragged accidentally.",
+        "TOPLEFT", cbOutfitEnable, "BOTTOMLEFT", 20, -4
+    )
+
+    orientLabel = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    orientLabel:SetPoint("TOPLEFT", cbOutfitLock, "BOTTOMLEFT", 4, -8)
+    orientLabel:SetText("Drawer Orientation:")
+
+    local function CreateOutfitOrientRadio(orientKey, label, anchorPoint, relativeTo, relPoint, x, y)
+        local rb = CreateFrame("CheckButton", nil, panel, "UIRadioButtonTemplate")
+        rb:SetPoint(anchorPoint, relativeTo, relPoint, x, y)
+        rb.Text = rb:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+        rb.Text:SetPoint("LEFT", rb, "RIGHT", 4, 0)
+        rb.Text:SetText(label)
+        rb:SetScript("OnClick", function()
+            if not UIBigginsDB then UIBigginsDB = {} end
+            UIBigginsDB.outfitDrawerOrient = orientKey
+            UpdateOutfitControlsState()
+            if addon.OutfitDrawer then addon.OutfitDrawer:RefreshDrawer() end
+        end)
+        return rb
+    end
+
+    radioOrientH = CreateOutfitOrientRadio("HORIZONTAL", "Horizontal", "LEFT", orientLabel, "RIGHT", 10, 0)
+    radioOrientV = CreateOutfitOrientRadio("VERTICAL", "Vertical", "LEFT", radioOrientH.Text, "RIGHT", 14, 0)
+
+    alphaLabel = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    alphaLabel:SetPoint("TOPLEFT", orientLabel, "BOTTOMLEFT", 0, -12)
+    alphaLabel:SetText("Drawer Background Opacity:")
+
+    outfitAlphaValue = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
+    outfitAlphaValue:SetPoint("LEFT", alphaLabel, "RIGHT", 6, 0)
+
+    outfitAlphaSlider = CreateFrame("Slider", "UIBigginsOutfitDrawerAlphaSlider", panel, "OptionsSliderTemplate")
+    outfitAlphaSlider:SetPoint("TOPLEFT", alphaLabel, "BOTTOMLEFT", 0, -8)
+    outfitAlphaSlider:SetWidth(200)
+    outfitAlphaSlider:SetMinMaxValues(0.0, 1.0)
+    outfitAlphaSlider:SetValueStep(0.05)
+    outfitAlphaSlider:SetObeyStepOnDrag(true)
+    if outfitAlphaSlider.Low then outfitAlphaSlider.Low:SetText("0%") end
+    if outfitAlphaSlider.High then outfitAlphaSlider.High:SetText("100%") end
+    if outfitAlphaSlider.Text then outfitAlphaSlider.Text:SetText("") end
+    outfitAlphaSlider:SetScript("OnValueChanged", function(_, value)
+        local rounded = math.floor(value * 20 + 0.5) / 20
+        if not UIBigginsDB then UIBigginsDB = {} end
+        UIBigginsDB.outfitDrawerBgAlpha = rounded
+        outfitAlphaValue:SetText(string.format("%d%%", math.floor(rounded * 100 + 0.5)))
+        if addon.OutfitDrawer then addon.OutfitDrawer:UpdateBackdropAlpha() end
+    end)
+
+    btnAddOutfit = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
+    btnAddOutfit:SetSize(160, 22)
+    btnAddOutfit:SetPoint("TOPLEFT", outfitAlphaSlider, "BOTTOMLEFT", 0, -14)
+    btnAddOutfit:SetText("Add Active Outfit")
+    btnAddOutfit:SetScript("OnClick", function()
+        if addon.OutfitDrawer then addon.OutfitDrawer:AddActiveOutfit() end
+    end)
+
+    local outfitHint = panel:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+    outfitHint:SetPoint("LEFT", btnAddOutfit, "RIGHT", 10, 0)
+    outfitHint:SetText("Or drag outfits from Transmog UI onto the floating button.")
+
+    local outfitListBox = CreateFrame("Frame", nil, panel, BackdropTemplateMixin and "BackdropTemplate" or nil)
+    outfitListBox:SetPoint("TOPLEFT", btnAddOutfit, "BOTTOMLEFT", 0, -8)
+    outfitListBox:SetSize(480, 56)
+    if outfitListBox.SetBackdrop then
+        outfitListBox:SetBackdrop({
+            bgFile   = "Interface\\Tooltips\\UI-Tooltip-Background",
+            edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+            tile     = true,
+            tileSize = 16,
+            edgeSize = 12,
+            insets   = { left = 3, right = 3, top = 3, bottom = 3 },
+        })
+        outfitListBox:SetBackdropColor(0.05, 0.05, 0.07, 0.7)
+        outfitListBox:SetBackdropBorderColor(0.35, 0.35, 0.38, 0.8)
+    end
+
+    local emptyOutfitText = outfitListBox:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+    emptyOutfitText:SetPoint("CENTER", outfitListBox, "CENTER", 0, 0)
+    emptyOutfitText:SetText("No favorite outfits yet. Click 'Add Active Outfit' or drop one onto the button.")
+
+    local outfitRows = {}
+    local function GetOrCreateOutfitRow(idx)
+        if outfitRows[idx] then return outfitRows[idx] end
+        local row = CreateFrame("Frame", nil, outfitListBox)
+        row:SetSize(460, 24)
+
+        row.Icon = row:CreateTexture(nil, "ARTWORK")
+        row.Icon:SetSize(18, 18)
+        row.Icon:SetPoint("LEFT", row, "LEFT", 6, 0)
+        row.Icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+
+        row.Name = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+        row.Name:SetPoint("LEFT", row.Icon, "RIGHT", 8, 0)
+        row.Name:SetPoint("RIGHT", row, "RIGHT", -120, 0)
+        row.Name:SetJustifyH("LEFT")
+
+        row.BtnRemove = CreateFrame("Button", nil, row, "UIPanelButtonTemplate")
+        row.BtnRemove:SetSize(26, 20)
+        row.BtnRemove:SetPoint("RIGHT", row, "RIGHT", -4, 0)
+        row.BtnRemove:SetText("X")
+
+        row.BtnDown = CreateFrame("Button", nil, row, "UIPanelButtonTemplate")
+        row.BtnDown:SetSize(40, 20)
+        row.BtnDown:SetPoint("RIGHT", row.BtnRemove, "LEFT", -4, 0)
+        row.BtnDown:SetText("Down")
+
+        row.BtnUp = CreateFrame("Button", nil, row, "UIPanelButtonTemplate")
+        row.BtnUp:SetSize(34, 20)
+        row.BtnUp:SetPoint("RIGHT", row.BtnDown, "LEFT", -4, 0)
+        row.BtnUp:SetText("Up")
+
+        outfitRows[idx] = row
+        return row
+    end
+
+    panel.RefreshOutfitList = function()
+        for i = 1, #outfitRows do
+            outfitRows[i]:Hide()
+        end
+        local outfits = addon.OutfitDrawer and addon.OutfitDrawer:GetOutfits() or {}
+        local count = #outfits
+        emptyOutfitText:SetShown(count == 0)
+        outfitListBox:SetHeight(math.max(56, (count * 26) + 12))
+
+        for i = 1, count do
+            local entry = outfits[i]
+            local row = GetOrCreateOutfitRow(i)
+            local displayName = entry.name or ("Outfit #" .. tostring(entry.outfitID))
+            local displayIcon = entry.icon or "Interface\\Icons\\INV_Misc_Gear_01"
+            if C_TransmogOutfitInfo and C_TransmogOutfitInfo.GetOutfitInfo and entry.outfitID then
+                local ok, info = pcall(C_TransmogOutfitInfo.GetOutfitInfo, entry.outfitID)
+                if ok and type(info) == "table" then
+                    displayName = info.name or displayName
+                    displayIcon = info.icon or displayIcon
+                end
+            end
+            row.Icon:SetTexture(displayIcon)
+            row.Name:SetText(displayName)
+            row.BtnUp:SetEnabled(i > 1)
+            row.BtnDown:SetEnabled(i < count)
+            row.BtnUp:SetScript("OnClick", function()
+                if addon.OutfitDrawer then addon.OutfitDrawer:MoveOutfitTo(i, i - 1) end
+            end)
+            row.BtnDown:SetScript("OnClick", function()
+                if addon.OutfitDrawer then addon.OutfitDrawer:MoveOutfitTo(i, i + 1) end
+            end)
+            row.BtnRemove:SetScript("OnClick", function()
+                if addon.OutfitDrawer then addon.OutfitDrawer:RemoveOutfit(i) end
+            end)
+            row:ClearAllPoints()
+            row:SetPoint("TOPLEFT", outfitListBox, "TOPLEFT", 8, -6 - ((i - 1) * 26))
+            row:Show()
+        end
+    end
+
+    UpdateOutfitControlsState()
+
     -- Slash Command Help Note
     local helpNote = panel:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
-    helpNote:SetPoint("TOP", btnOdoReset, "BOTTOM", 0, -18)
+    helpNote:SetPoint("TOPLEFT", outfitListBox, "BOTTOMLEFT", -20, -18)
     helpNote:SetPoint("LEFT", title, "LEFT", 0, 0)
     helpNote:SetJustifyH("LEFT")
     helpNote:SetText("Type |cFFFFD100/uibiggins ?|r for available commands")
@@ -830,6 +1065,9 @@ function addon:CreateSettingsPanel()
         end
         if panel.UpdateVolumeControlsState then
             panel.UpdateVolumeControlsState()
+        end
+        if panel.UpdateOutfitControlsState then
+            panel.UpdateOutfitControlsState()
         end
         local curChoice = (UIBigginsDB and UIBigginsDB.fontChoice) or "default"
         UpdateDropdownVisual(curChoice)

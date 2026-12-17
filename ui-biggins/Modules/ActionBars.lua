@@ -44,6 +44,7 @@ local STANDALONE_BUTTONS = {
     "ExtraActionButton1",
     "KnowledgeBigginsButton",
     "SummonPetBigginsDrawerButton",
+    "UIBigginsOutfitDrawerButton",
 }
 
 function ActionBars:FlattenButton(btn)

@@ -2,7 +2,7 @@
 ## Title: |cFFFFD100UI Biggins|r
 ## Notes: Clean, flat action bar and TellMeWhen styling, with global modern font replacement.
 ## Author: Biggins
-## Version: 1.7.5
+## Version: 1.8.0
 ## SavedVariables: UIBigginsDB
 ## Category: User Interface
 ## IconTexture: Interface\AddOns\UIBiggins\logo.jpg
@@ -17,4 +17,5 @@ Modules\TellMeWhen.lua
 Modules\Chat.lua
 Modules\NixieClock.lua
 Modules\VolumeSlider.lua
+Modules\OutfitDrawer.lua
 UIBiggins.lua

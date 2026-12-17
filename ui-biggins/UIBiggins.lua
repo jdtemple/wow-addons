@@ -27,7 +27,7 @@
 
 local addonName, addon = ...
 _G["UIBiggins"] = addon
-addon.version = "1.7.3"
+addon.version = "1.8.0"
 
 -- Cache upvalues
 local _G = _G
@@ -63,6 +63,12 @@ addon.DB_DEFAULTS = {
     volumeTheme              = "blizzard",
     volumeScale              = 100,
     volumePos                = nil,
+    enableOutfitDrawer       = false,
+    lockOutfitDrawer         = false,
+    outfitDrawerOrient       = "HORIZONTAL",
+    outfitDrawerBgAlpha      = 0.45,
+    outfitDrawerPos          = nil,
+    favoriteOutfitsByChar    = {},
 }
 
 -- ==============================================================================
@@ -85,7 +91,7 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1)
             end
             for k, v in pairs(addon.DB_DEFAULTS) do
                 if UIBigginsDB[k] == nil then
-                    UIBigginsDB[k] = v
+                    UIBigginsDB[k] = (type(v) == "table") and CopyTable(v) or v
                 end
             end
             -- Migration: preserve legacy flattenTellMeWhen setting if present
@@ -134,6 +140,9 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1)
         end
         if addon.VolumeSlider then
             addon.VolumeSlider:Initialize()
+        end
+        if addon.OutfitDrawer then
+            addon.OutfitDrawer:Initialize()
         end
         addon:CreateSettingsPanel()
     elseif event == "PLAYER_ENTERING_WORLD" then

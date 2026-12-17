@@ -1,5 +1,13 @@
 # UI Biggins Changelog
 
+## v1.8.0 (2026-12-17)
+### Added
+- **Favorite Outfits Drawer (`Modules/OutfitDrawer.lua`, `Core/Options.lua`)**: Added an opt-in, draggable, and lockable floating button (`UIBigginsOutfitDrawerButton`) that opens a compact drawer of your per-character favorite transmog outfits:
+  - Drag outfits directly from Blizzard's Transmog UI onto the floating button (or empty-state `+` slot), or click **Add Active Outfit** in Options.
+  - Left-Click an outfit in the drawer to equip or toggle it anywhere out of combat via `SecureActionButtonTemplate` (`type = "outfit"`, `action = "toggle"`, `outfit-index`), with a `3s` `CooldownFrameTemplate` radial cooldown sweep on `TRANSMOG_DISPLAYED_OUTFIT_CHANGED`.
+  - `Shift + Drag` in the drawer for live drag-and-drop reordering, `Shift + Right-Click` to remove, or manage order via the **Up / Down / Remove** list in Options.
+  - Configurable **Horizontal / Vertical** drawer orientation and **Drawer Background Opacity** (`0%` - `100%`) slider, with automatic combat lockdown hiding (`PLAYER_REGEN_DISABLED`).
+
 ## v1.7.5 (2026-12-17)
 ### Changed
 - **Standalone Button Skinning (`Modules/ActionBars.lua`)**: Added `SummonPetBigginsDrawerButton` to `STANDALONE_BUTTONS` so SummonPet Biggins' Pinned Pets Drawer button inherits UI Biggins' flat action bar skinning.
