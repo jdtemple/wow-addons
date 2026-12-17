@@ -1,5 +1,9 @@
 # LibBigginsSuite Changelog
 
+## v1.1.0 (2026-12-17)
+### Added
+- **Suite Minimap Button (`LibBigginsSuite.lua`, `MINOR = 19`)**: Added `BigginsSuiteMinimapButton` around the minimap with `suite-logo.jpg`, Left-Click to open the **Biggins AddOns** settings panel, Right-Click `MenuUtil` quick-jump menu for all loaded suite addons, draggable minimap positioning, **Show Minimap Button** toggle on the parent panel, and shared `suiteMinimap` SavedVariables persistence across loaded Biggins addon DBs.
+
 ## v1.0.18 (2026-12-17)
 ### Fixed
 - **Taint-Free Alphabetical Subcategory Ordering (`LibBigginsSuite.lua`, `MINOR = 18`)**: Deferred subcategory registration until after `PLAYER_LOGIN` and sorted the local pending queue before calling `Settings.RegisterCanvasLayoutSubcategory()`, keeping the **Biggins AddOns** sidebar alphabetical without mutating Blizzard's internal `parent.subcategories` table.

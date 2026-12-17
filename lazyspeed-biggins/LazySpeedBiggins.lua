@@ -8,7 +8,7 @@
 
 local addonName, addon = ...
 _G["LazySpeedBiggins"] = addon
-addon.version = "4.6.0"
+addon.version = "4.6.2"
 _G["LazySpeedBiggins_Version"] = "4.6.0"
 
 -- Cache global functions

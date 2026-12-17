@@ -1,3 +1,8 @@
+# Perf Biggins v1.7.7 (2026-12-17)
+
+### Changed
+- **LibBigginsSuite v1.1.0 (LibBigginsSuite.lua)**: Updated embedded shared suite library with the new **Biggins AddOns** minimap button (Left-Click opens Suite Settings, Right-Click opens quick-jump menu, Drag repositions, plus **Show Minimap Button** toggle on the parent panel).
+
 # Perf Biggins v1.7.6 (2026-12-15)
 
 ### Changed

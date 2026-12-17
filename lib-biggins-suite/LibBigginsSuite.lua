@@ -5,7 +5,7 @@
     Compatibility: World of Warcraft: Midnight / The War Within (Patch 11.x - 12.x)
 ============================================================================== ]]--
 
-local MAJOR, MINOR = "LibBigginsSuite-1.0", 18
+local MAJOR, MINOR = "LibBigginsSuite-1.0", 19
 local Suite = _G["LibBigginsSuite"]
 if Suite and Suite.minor and Suite.minor >= MINOR then return end
 
@@ -15,11 +15,21 @@ Suite.LOGO_SIZE = 126
 _G["LibBigginsSuite"] = Suite
 
 -- Cache upvalues
-local CreateFrame = CreateFrame
-local Settings    = Settings
-local UIParent    = UIParent
-local C_AddOns    = C_AddOns
-local type        = type
+local CreateFrame     = CreateFrame
+local Settings        = Settings
+local UIParent        = UIParent
+local Minimap         = Minimap
+local GameTooltip     = GameTooltip
+local InCombatLockdown = InCombatLockdown
+local GetCursorPosition = GetCursorPosition
+local C_AddOns        = C_AddOns
+local C_Timer         = C_Timer
+local type            = type
+local math_atan2      = math.atan2
+local math_cos        = math.cos
+local math_sin        = math.sin
+local math_deg        = math.deg
+local math_rad        = math.rad
 
 local function IsAddOnLoadedSafe(addonName)
     if C_AddOns and C_AddOns.IsAddOnLoaded then
@@ -55,7 +65,208 @@ local function GetAddOnCategoryID(addonName)
     return _G[addonName .. "_CategoryID"]
 end
 
+local SUITE_DB_NAMES = {
+    "AnglerBigginsDB",
+    "AutoJoinBigginsDB",
+    "ChatLinkBigginsDB",
+    "KnowledgeBigginsDB",
+    "LazySpeedBigginsDB",
+    "PerfBigginsDB",
+    "SafeReleaseBigginsDB",
+    "SummonPetBigginsDB",
+    "UIBigginsDB",
+}
+
+local SUITE_MODULE_LIST = {
+    { addon = "AnglerBiggins",      title = "Angler Biggins" },
+    { addon = "AutoJoinBiggins",    title = "AutoJoin Biggins" },
+    { addon = "ChatLinkBiggins",    title = "ChatLink Biggins" },
+    { addon = "KnowledgeBiggins",   title = "Knowledge Biggins" },
+    { addon = "PerfBiggins",        title = "Perf Biggins" },
+    { addon = "SafeReleaseBiggins", title = "SafeRelease Biggins" },
+    { addon = "LazySpeedBiggins",   title = "Speed Biggins" },
+    { addon = "SummonPetBiggins",   title = "SummonPet Biggins" },
+    { addon = "UIBiggins",          title = "UI Biggins" },
+}
+
+local function GetSuiteMinimapConfig()
+    for i = 1, #SUITE_DB_NAMES do
+        local db = _G[SUITE_DB_NAMES[i]]
+        if type(db) == "table" and type(db.suiteMinimap) == "table" then
+            local show = (db.suiteMinimap.show ~= false)
+            local angle = type(db.suiteMinimap.angle) == "number" and db.suiteMinimap.angle or 225
+            return show, angle
+        end
+    end
+    return true, 225
+end
+
+local function SaveSuiteMinimapConfig(show, angle)
+    for i = 1, #SUITE_DB_NAMES do
+        local db = _G[SUITE_DB_NAMES[i]]
+        if type(db) == "table" then
+            if type(db.suiteMinimap) ~= "table" then
+                db.suiteMinimap = {}
+            end
+            if show ~= nil then
+                db.suiteMinimap.show = show
+            end
+            if angle ~= nil then
+                db.suiteMinimap.angle = angle
+            end
+        end
+    end
+end
+
+local function OpenSettingsCategory(catID)
+    if InCombatLockdown and InCombatLockdown() then
+        return
+    end
+    if Settings and Settings.OpenToCategory and catID then
+        Settings.OpenToCategory(catID)
+    end
+end
+
+local function UpdateMinimapButtonPosition(btn, angleDeg)
+    if not btn or not Minimap then return end
+    local rad = math_rad(angleDeg or 225)
+    local radius = ((Minimap:GetWidth() or 140) / 2) + 8
+    local x = math_cos(rad) * radius
+    local y = math_sin(rad) * radius
+    btn:ClearAllPoints()
+    btn:SetPoint("CENTER", Minimap, "CENTER", x, y)
+end
+
+local minimapButton = nil
+
+function Suite:SetMinimapButtonShown(shown)
+    local _, angle = GetSuiteMinimapConfig()
+    SaveSuiteMinimapConfig(shown and true or false, angle)
+    if minimapButton then
+        if shown then
+            minimapButton:Show()
+        else
+            minimapButton:Hide()
+        end
+    end
+    if self.minimapCheckButton then
+        self.minimapCheckButton:SetChecked(shown and true or false)
+    end
+end
+
+local function EnsureMinimapButton()
+    if minimapButton or not Minimap then return minimapButton end
+
+    local btn = CreateFrame("Button", "BigginsSuiteMinimapButton", Minimap)
+    btn:SetSize(31, 31)
+    btn:SetFrameStrata("MEDIUM")
+    btn:SetFrameLevel(8)
+    btn:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")
+    btn:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    btn:RegisterForDrag("LeftButton")
+    btn:SetClampedToScreen(true)
+
+    local bg = btn:CreateTexture(nil, "BACKGROUND")
+    bg:SetSize(25, 25)
+    bg:SetPoint("CENTER", btn, "CENTER", 0, 0)
+    bg:SetTexture("Interface\\Minimap\\UI-Minimap-Background")
+
+    local icon = btn:CreateTexture(nil, "ARTWORK")
+    icon:SetSize(20, 20)
+    icon:SetPoint("CENTER", btn, "CENTER", 0, 0)
+    icon:SetTexture("Interface\\AddOns\\" .. (Suite.iconAddonDir or "AutoJoinBiggins") .. "\\suite-logo.jpg")
+    icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    if icon.AddMaskTexture then
+        local mask = btn:CreateMaskTexture()
+        mask:SetTexture("Interface\\CharacterFrame\\TempPortraitAlphaMask", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+        mask:SetAllPoints(icon)
+        icon:AddMaskTexture(mask)
+    end
+
+    local border = btn:CreateTexture(nil, "OVERLAY")
+    border:SetSize(53, 53)
+    border:SetPoint("TOPLEFT", btn, "TOPLEFT", 0, 0)
+    border:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
+
+    btn:SetScript("OnEnter", function(self)
+        if not GameTooltip then return end
+        GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+        GameTooltip:AddLine("Biggins AddOns", 1, 0.82, 0)
+        GameTooltip:AddLine("|cFF00FF00Left-Click:|r Open Suite Settings", 1, 1, 1)
+        GameTooltip:AddLine("|cFF00FF00Right-Click:|r Quick Jump Menu", 0.85, 0.85, 0.85)
+        GameTooltip:AddLine("|cFF00FF00Drag:|r Move Minimap Button", 0.85, 0.85, 0.85)
+        GameTooltip:Show()
+    end)
+
+    btn:SetScript("OnLeave", function()
+        if GameTooltip then GameTooltip:Hide() end
+    end)
+
+    btn:SetScript("OnDragStart", function(self)
+        self:LockHighlight()
+        self:SetScript("OnUpdate", function(frameSelf)
+            local mx, my = Minimap:GetCenter()
+            local cx, cy = GetCursorPosition()
+            local scale = Minimap:GetEffectiveScale() or 1
+            cx = cx / scale
+            cy = cy / scale
+            local angle = math_deg(math_atan2(cy - my, cx - mx))
+            SaveSuiteMinimapConfig(nil, angle)
+            UpdateMinimapButtonPosition(frameSelf, angle)
+        end)
+    end)
+
+    btn:SetScript("OnDragStop", function(self)
+        self:UnlockHighlight()
+        self:SetScript("OnUpdate", nil)
+    end)
+
+    btn:SetScript("OnClick", function(self, mouseButton)
+        if mouseButton == "RightButton" then
+            if MenuUtil and MenuUtil.CreateContextMenu then
+                MenuUtil.CreateContextMenu(self, function(_, rootDescription)
+                    rootDescription:CreateTitle("Biggins AddOns")
+                    rootDescription:CreateButton("Suite Overview", function()
+                        OpenSettingsCategory(Suite.categoryID)
+                    end)
+                    rootDescription:CreateDivider()
+                    for i = 1, #SUITE_MODULE_LIST do
+                        local mod = SUITE_MODULE_LIST[i]
+                        if IsAddOnLoadedSafe(mod.addon) then
+                            local catID = GetAddOnCategoryID(mod.addon)
+                            if catID then
+                                rootDescription:CreateButton(mod.title, function()
+                                    OpenSettingsCategory(catID)
+                                end)
+                            end
+                        end
+                    end
+                    rootDescription:CreateDivider()
+                    rootDescription:CreateButton("Hide Minimap Button", function()
+                        Suite:SetMinimapButtonShown(false)
+                    end)
+                end)
+            else
+                OpenSettingsCategory(Suite.categoryID)
+            end
+            return
+        end
+        OpenSettingsCategory(Suite.categoryID)
+    end)
+
+    minimapButton = btn
+    local show, angle = GetSuiteMinimapConfig()
+    UpdateMinimapButtonPosition(btn, angle)
+    if show then
+        btn:Show()
+    else
+        btn:Hide()
+    end
+    return btn
+end
+
 function Suite:GetOrCreateParentCategory(addonDir)
+    self.iconAddonDir = self.iconAddonDir or addonDir or "AutoJoinBiggins"
     if self.parentCategory then
         return self.parentCategory
     end
@@ -130,11 +341,20 @@ function Suite:GetOrCreateParentCategory(addonDir)
     line:SetSize(580, 1)
     line:SetColorTexture(0.8, 0.7, 0.2, 0.3)
 
-    -- Installed AddOns Header
+    -- Installed AddOns Header + Suite Minimap Button Toggle
     local addonsHeader = scrollChild:CreateFontString(nil, "ARTWORK", "GameFontNormal")
     addonsHeader:SetPoint("TOPLEFT", line, "BOTTOMLEFT", 0, -14)
     addonsHeader:SetJustifyH("LEFT")
     addonsHeader:SetText("Installed Suite Modules:")
+
+    local minimapCheck = CreateFrame("CheckButton", nil, scrollChild, "InterfaceOptionsCheckButtonTemplate")
+    minimapCheck:SetPoint("TOPRIGHT", line, "BOTTOMRIGHT", -130, -8)
+    minimapCheck.Text:SetText("Show Minimap Button")
+    minimapCheck.Text:SetFontObject("GameFontHighlightSmall")
+    minimapCheck:SetScript("OnClick", function(cb)
+        Suite:SetMinimapButtonShown(cb:GetChecked())
+    end)
+    self.minimapCheckButton = minimapCheck
 
     -- Dynamic rows for each addon (alphabetical, zero hardcoded versions)
     local modules = {
@@ -213,6 +433,11 @@ function Suite:GetOrCreateParentCategory(addonDir)
     end
 
     local function RefreshParentPanel()
+        local showMinimap = GetSuiteMinimapConfig()
+        if Suite.minimapCheckButton then
+            Suite.minimapCheckButton:SetChecked(showMinimap)
+        end
+
         local scrollW = scrollFrame:GetWidth()
         if scrollW and scrollW > 0 then
             scrollChild:SetWidth(scrollW)
@@ -372,6 +597,7 @@ local function FlushPendingSubcategories()
     if Suite.Refresh then
         Suite:Refresh()
     end
+    EnsureMinimapButton()
 end
 
 function Suite:RegisterSubcategory(addonDir, panel, shortName)

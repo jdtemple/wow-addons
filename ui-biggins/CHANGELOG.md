@@ -1,5 +1,9 @@
 # UI Biggins Changelog
 
+## v1.8.1 (2026-12-17)
+### Changed
+- **LibBigginsSuite v1.1.0 (LibBigginsSuite.lua)**: Updated embedded shared suite library with the new **Biggins AddOns** minimap button (Left-Click opens Suite Settings, Right-Click opens quick-jump menu, Drag repositions, plus **Show Minimap Button** toggle on the parent panel).
+
 ## v1.8.0 (2026-12-17)
 ### Added
 - **Favorite Outfits Drawer (`Modules/OutfitDrawer.lua`, `Core/Options.lua`)**: Added an opt-in, draggable, and lockable floating button (`UIBigginsOutfitDrawerButton`) that opens a compact drawer of your per-character favorite transmog outfits:
