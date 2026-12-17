@@ -1,3 +1,8 @@
+# Angler Biggins v2.2.9 (2026-12-16)
+
+### Fixed
+- **Action Button Tooltip False Match (`Modules/Macro.lua`)**: Fixed `IsAnglerBigginsTooltip` using `TooltipDataProcessor`'s 1-based `data.id` (`1` for Character Macro #1) with `GetMacroInfo()`, which collided with Account Macro #1 (`AnglerBiggins`) and appended the pole-swap tooltip onto unrelated character macros like Plumber's `Outfit Collection`. Now resolves by tooltip title (`GetMacroIndexByName`) and exact action-slot macro matching.
+
 # Angler Biggins v2.2.8 (2026-12-15)
 
 ### Changed

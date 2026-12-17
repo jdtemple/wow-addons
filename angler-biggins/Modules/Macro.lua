@@ -268,7 +268,7 @@ local function IsAnglerBigginsButton(btn)
     -- Check displayed Name fontstring (Blizzard ActionButton.Name)
     if btn.Name and btn.Name.GetText then
         local text = btn.Name:GetText()
-        if text and (text == MACRO_NAME or text == "AnglerBiggins" or text:find("^Angl")) then
+        if text and text == MACRO_NAME then
             return true
         end
     end
@@ -277,14 +277,11 @@ local function IsAnglerBigginsButton(btn)
     local slot = GetActionSlotFromButton(btn)
     if slot then
         local actionText = GetActionText(slot)
-        if actionText and (actionText == MACRO_NAME or actionText:find("^AnglerBiggins")) then
+        if actionText and actionText == MACRO_NAME then
             return true
         end
         local actionType, id = GetActionInfo(slot)
-        if actionType == "macro" then
-            if id and id == GetMacroIndexByName(MACRO_NAME) then
-                return true
-            end
+        if actionType == "macro" and id and id > 0 then
             local mName, _, mBody = GetMacroInfo(id)
             if mName == MACRO_NAME or (mBody and mBody:find("/anglerb swap", 1, true)) then
                 return true
@@ -295,7 +292,7 @@ local function IsAnglerBigginsButton(btn)
     -- Check button attributes directly
     if btn.GetAttribute then
         local mAttr = btn:GetAttribute("macro") or btn:GetAttribute("macrotext")
-        if mAttr and (mAttr == MACRO_NAME or (type(mAttr) == "string" and mAttr:find("/anglerb", 1, true))) then
+        if mAttr and (mAttr == MACRO_NAME or (type(mAttr) == "string" and mAttr:find("/anglerb swap", 1, true))) then
             return true
         end
     end
@@ -305,6 +302,24 @@ end
 
 local function IsAnglerBigginsTooltip(tooltip, data)
     if tooltip ~= GameTooltip then return false end
+
+    local td = data or (tooltip.infoList and tooltip.infoList[1] and tooltip.infoList[1].tooltipData)
+
+    -- Never tag tooltips whose title belongs to a different macro/spell/item (e.g. Plumber's "Outfit Collection")
+    local titleObj = _G.GameTooltipTextLeft1
+    local title = (titleObj and titleObj.GetText and titleObj:GetText())
+        or (td and td.lines and td.lines[1] and td.lines[1].leftText)
+    if title and title ~= "" and title ~= MACRO_NAME then
+        -- Look up by exact macro name rather than td.id (WoW passes 1-based per-tab IDs like 1 for Character Macro #1, colliding with Account Macro #1)
+        local realMacroIdx = GetMacroIndexByName(title)
+        if realMacroIdx and realMacroIdx > 0 then
+            local _, _, macroBody = GetMacroInfo(realMacroIdx)
+            if macroBody and macroBody:find("/anglerb swap", 1, true) then
+                return true
+            end
+        end
+        return false
+    end
 
     -- 1. Check tooltip owner
     local owner = tooltip:GetOwner()
@@ -321,14 +336,6 @@ local function IsAnglerBigginsTooltip(tooltip, data)
     elseif GetMouseFocus then
         local focus = GetMouseFocus()
         if IsAnglerBigginsButton(focus) then
-            return true
-        end
-    end
-
-    -- 3. Check macro data id if data was resolved as a macro
-    if data and data.type == Enum.TooltipDataType.Macro and data.id then
-        local macroName, _, macroBody = GetMacroInfo(data.id)
-        if macroName == MACRO_NAME or (macroBody and macroBody:find("/anglerb swap", 1, true)) then
             return true
         end
     end
