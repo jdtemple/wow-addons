@@ -1,3 +1,12 @@
+# Angler Biggins v2.3.0 (2026-12-17)
+
+### Added
+- **Floating Pole Button & Favorite Fishing Toys Drawer (`Modules/Drawer.lua`, `Core/Options.lua`)**: Added an opt-in, draggable, and lockable `45x45` floating button (`AnglerBigginsDrawerButton`) alongside the existing action bar macro option:
+  - **Left-Click:** Swaps fishing poles (`Underlight Angler` <-> pinned pole).
+  - **Right-Click:** Opens a compact `TooltipBackdropTemplate` drawer of your favorite reusable fishing toys (`SecureActionButtonTemplate` `type = "toy"`, with cooldown sweeps).
+  - Drag fishing toys from the Toy Box onto the button (or empty-state `+` slot) to add, `Shift + Drag` in the drawer for live reordering, `Shift + Right-Click` to remove, or manage order via the **Up / Down / Remove** list in Options.
+  - Configurable **Horizontal / Vertical** drawer orientation and **Drawer Background Opacity** (`0%` - `100%`) slider, with automatic combat lockdown hiding (`PLAYER_REGEN_DISABLED`).
+
 # Angler Biggins v2.2.9 (2026-12-16)
 
 ### Fixed

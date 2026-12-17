@@ -8,7 +8,7 @@
 
 local addonName, addon = ...
 _G["AnglerBiggins"] = addon
-addon.version = "2.2.7"
+addon.version = "2.3.0"
 
 -- Cache global functions
 local CreateFrame              = CreateFrame
@@ -30,6 +30,15 @@ addon.defaults = {
     pinnedPoleID     = nil,   -- Item ID of secondary pinned fishing pole
     pinnedPoleName   = "None",-- Display name of secondary pinned fishing pole
     pinnedPoleIcon   = nil,   -- Icon texture of secondary pinned fishing pole
+    drawerEnabled    = false, -- Floating button + Favorite Toys Drawer (opt-in)
+    drawerLocked     = false, -- Lock floating button position
+    drawerOrientation = "HORIZONTAL", -- "HORIZONTAL" or "VERTICAL"
+    drawerBgAlpha    = 0.45,  -- Drawer background opacity (0.0 - 1.0)
+    drawerPoint      = "CENTER",
+    drawerRelPoint   = "CENTER",
+    drawerX          = 120,
+    drawerY          = -120,
+    drawerToys       = {},    -- Ordered list of { itemID, name, icon }
 }
 
 -- Print formatted addon message
@@ -62,7 +71,7 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1, ...)
         else
             for k, v in pairs(addon.defaults) do
                 if AnglerBigginsDB[k] == nil then
-                    AnglerBigginsDB[k] = v
+                    AnglerBigginsDB[k] = (type(v) == "table") and CopyTable(v) or v
                 end
             end
         end
@@ -71,6 +80,9 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1, ...)
         addon:CreateSettingsUI()
         addon:SetupTooltipHook()
         addon:UpdateMacro()
+        if addon.UpdateDrawerButton then
+            addon:UpdateDrawerButton()
+        end
         C_Timer.After(0.5, function()
             addon:UpdateMacro()
         end)
@@ -81,6 +93,9 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1, ...)
         addon.queue.unequip = false
         addon.queue.equip = nil
         addon.queueFrame:SetScript("OnUpdate", nil)
+        if addon.HideDrawer then
+            addon:HideDrawer()
+        end
     elseif event == "PLAYER_REGEN_ENABLED" then
         -- Dropped combat: sync macro and evaluate water state
         addon.isAwake = false
@@ -108,6 +123,9 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1, ...)
             end
         end
         addon:UpdateMacro()
+        if addon.RefreshDrawer then
+            addon:RefreshDrawer()
+        end
         if addon.optionsPanel and addon.optionsPanel:IsShown() then
             addon:UpdateOptionsUI()
         end
