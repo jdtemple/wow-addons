@@ -1,5 +1,13 @@
 # LibBigginsSuite Changelog
 
+## v1.0.18 (2026-12-17)
+### Fixed
+- **Taint-Free Alphabetical Subcategory Ordering (`LibBigginsSuite.lua`, `MINOR = 18`)**: Deferred subcategory registration until after `PLAYER_LOGIN` and sorted the local pending queue before calling `Settings.RegisterCanvasLayoutSubcategory()`, keeping the **Biggins AddOns** sidebar alphabetical without mutating Blizzard's internal `parent.subcategories` table.
+
+## v1.0.17 (2026-12-17)
+### Fixed
+- **SettingsPanel Search Taint Fix (`LibBigginsSuite.lua`, `MINOR = 17`)**: Removed `SortSubcategories()` mutating Blizzard's internal `parent.subcategories` table, preventing `ADDON_ACTION_BLOCKED` taint errors when typing in the Game Options search box.
+
 ## v1.0.16 (2026-12-15)
 ### Changed
 - **WoW 12.2.0 Interface Update (LibBigginsSuite.toc)**: Added 120200 interface version support for World of Warcraft 12.2.0.

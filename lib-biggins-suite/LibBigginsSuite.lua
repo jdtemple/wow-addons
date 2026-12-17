@@ -5,7 +5,7 @@
     Compatibility: World of Warcraft: Midnight / The War Within (Patch 11.x - 12.x)
 ============================================================================== ]]--
 
-local MAJOR, MINOR = "LibBigginsSuite-1.0", 16
+local MAJOR, MINOR = "LibBigginsSuite-1.0", 18
 local Suite = _G["LibBigginsSuite"]
 if Suite and Suite.minor and Suite.minor >= MINOR then return end
 
@@ -252,16 +252,6 @@ function Suite:GetOrCreateParentCategory(addonDir)
     return parentCategory
 end
 
-local function SortSubcategories(parent)
-    if parent and parent.subcategories and #parent.subcategories > 1 then
-        table.sort(parent.subcategories, function(a, b)
-            local nameA = (a.GetName and a:GetName()) or a.name or ""
-            local nameB = (b.GetName and b:GetName()) or b.name or ""
-            return nameA:lower() < nameB:lower()
-        end)
-    end
-end
-
 local function ReflowPanelText(root)
     if not root then return end
     if root.GetRegions then
@@ -337,13 +327,15 @@ function Suite:CreateScrollContainer(parent, scrollName, childWidth, childHeight
     return scrollChild, scrollFrame
 end
 
-function Suite:RegisterSubcategory(addonDir, panel, shortName)
+local pendingSubcategories = {}
+local subcategoriesFlushed = false
+
+local function RegisterSingleSubcategory(addonDir, panel, shortName)
     local subcatID = nil
     if Settings and Settings.RegisterCanvasLayoutSubcategory then
-        local parent = self:GetOrCreateParentCategory(addonDir)
+        local parent = Suite:GetOrCreateParentCategory(addonDir)
         local subcategory = Settings.RegisterCanvasLayoutSubcategory(parent, panel, shortName)
         subcatID = subcategory:GetID()
-        SortSubcategories(parent)
     elseif Settings and Settings.RegisterCanvasLayoutCategory then
         local category = Settings.RegisterCanvasLayoutCategory(panel, panel.name or shortName)
         Settings.RegisterAddOnCategory(category)
@@ -353,6 +345,36 @@ function Suite:RegisterSubcategory(addonDir, panel, shortName)
         subcatID = nil
     end
 
+    if addonDir and type(_G[addonDir]) == "table" and subcatID then
+        _G[addonDir].categoryID = subcatID
+    end
+    return subcatID
+end
+
+local function FlushPendingSubcategories()
+    if subcategoriesFlushed then return end
+    subcategoriesFlushed = true
+
+    if #pendingSubcategories > 1 then
+        table.sort(pendingSubcategories, function(a, b)
+            local nameA = a.shortName or (a.panel and a.panel.name) or a.addonDir or ""
+            local nameB = b.shortName or (b.panel and b.panel.name) or b.addonDir or ""
+            return nameA:lower() < nameB:lower()
+        end)
+    end
+
+    for i = 1, #pendingSubcategories do
+        local entry = pendingSubcategories[i]
+        RegisterSingleSubcategory(entry.addonDir, entry.panel, entry.shortName)
+    end
+    pendingSubcategories = {}
+
+    if Suite.Refresh then
+        Suite:Refresh()
+    end
+end
+
+function Suite:RegisterSubcategory(addonDir, panel, shortName)
     if panel and panel.HookScript and not panel.__bigginsButtonFitHooked then
         panel.__bigginsButtonFitHooked = true
         local function RefreshPanelLayout(self)
@@ -376,23 +398,30 @@ function Suite:RegisterSubcategory(addonDir, panel, shortName)
         end)
     end
 
-    -- Dynamically refresh parent panel whenever a new subcategory registers
+    if Settings and Settings.RegisterCanvasLayoutSubcategory and not subcategoriesFlushed then
+        pendingSubcategories[#pendingSubcategories + 1] = {
+            addonDir  = addonDir,
+            panel     = panel,
+            shortName = shortName,
+        }
+        return nil
+    end
+
+    local subcatID = RegisterSingleSubcategory(addonDir, panel, shortName)
     if self.Refresh then
         self:Refresh()
     end
-
     return subcatID
 end
 
--- Refresh suite dashboard at PLAYER_LOGIN when all addons are fully loaded into memory
+-- Flush sorted subcategories and refresh dashboard after all PLAYER_LOGIN handlers run
 local suiteEventFrame = CreateFrame("Frame")
 suiteEventFrame:RegisterEvent("PLAYER_LOGIN")
-suiteEventFrame:SetScript("OnEvent", function(frameSelf, event)
-    if Suite.parentCategory then
-        SortSubcategories(Suite.parentCategory)
-    end
-    if Suite.Refresh then
-        Suite:Refresh()
-    end
+suiteEventFrame:SetScript("OnEvent", function(frameSelf)
     frameSelf:UnregisterEvent("PLAYER_LOGIN")
+    if C_Timer and C_Timer.After then
+        C_Timer.After(0, FlushPendingSubcategories)
+    else
+        FlushPendingSubcategories()
+    end
 end)
