@@ -43,13 +43,15 @@ local BUTTON_PREFIXES = {
 local STANDALONE_BUTTONS = {
     "ExtraActionButton1",
     "KnowledgeBigginsButton",
+    "SummonPetBigginsDrawerButton",
 }
 
 function ActionBars:FlattenButton(btn)
     if not btn then return end
     addon.Skinning:HideMetallicFrame(btn)
 
-    local icon = btn.icon or btn.Icon or (btn.GetName and _G[btn:GetName() .. "Icon"])
+    local btnName = btn.GetName and btn:GetName()
+    local icon = btn.icon or btn.Icon or (btnName and _G[btnName .. "Icon"])
     if icon then
         if btn.NormalBorder then
             icon:ClearAllPoints()
@@ -79,8 +81,10 @@ function ActionBars:UpdateButtonText(btn)
 
     local reveal = ShouldRevealText()
 
+    local btnName = btn.GetName and btn:GetName()
+
     -- Macro Name Text
-    local nameText = btn.Name or (btn.GetName and _G[btn:GetName() .. "Name"])
+    local nameText = btn.Name or (btnName and _G[btnName .. "Name"])
     if nameText then
         if db.hideMacroText then
             nameText:SetAlpha(reveal and 1 or 0)
@@ -90,7 +94,7 @@ function ActionBars:UpdateButtonText(btn)
     end
 
     -- Hotkey / Keybind Text
-    local hotKey = btn.HotKey or (btn.GetName and _G[btn:GetName() .. "HotKey"])
+    local hotKey = btn.HotKey or (btnName and _G[btnName .. "HotKey"])
     if hotKey then
         if db.hideKeybindText then
             hotKey:SetAlpha(reveal and 1 or 0)

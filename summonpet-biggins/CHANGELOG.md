@@ -1,3 +1,12 @@
+# SummonPet Biggins v1.6.0 (2026-12-17)
+
+### Added
+- **Pinned Pets Drawer (`Modules/Drawer.lua`, `Core/Engine.lua`, `Core/Options.lua`)**: Added an opt-in, draggable, and lockable floating button (with `TooltipBackdropTemplate` drawer styling and UI Biggins action bar skinning) that opens a compact drawer of your pinned favorite pets:
+  - Drag pets directly from the Pet Journal onto the floating button (or empty-state `+` slot), click **Add Current Pet** in Options, or use `/summonpetb add [name]`.
+  - Left-Click a pet in the drawer to summon it immediately and pin it for auto-resummon.
+  - `Shift + Drag` in the drawer for live drag-and-drop reordering, `Shift + Right-Click` to remove, or manage order via the **Up / Down / Remove** list in Options.
+  - Configurable **Horizontal / Vertical** drawer orientation and **Drawer Background Opacity** (`0%` - `100%`) slider in Options.
+
 # SummonPet Biggins v1.5.11 (2026-12-15)
 
 ### Changed

@@ -2,7 +2,7 @@
 ## Title: |cFFFFD100SummonPet Biggins|r
 ## Notes: Ultra-lightweight, event-driven companion pet summoner with native keybind, zero PetJournal hooking, and clean settings.
 ## Author: Biggins
-## Version: 1.5.11
+## Version: 1.6.0
 ## SavedVariables: SummonPetBigginsDB
 ## Category: Collections
 ## IconTexture: Interface\AddOns\SummonPetBiggins\logo.jpg
@@ -11,5 +11,6 @@ LibBigginsSuite.lua
 Core\Constants.lua
 Core\Engine.lua
 Modules\Watcher.lua
+Modules\Drawer.lua
 Core\Options.lua
 SummonPetBiggins.lua

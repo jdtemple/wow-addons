@@ -47,6 +47,16 @@ addon.defaults = {
     dismissDelves        = false,       -- Delves & Labyrinths
     summonWhileMounted   = false,       -- Allow companion while mounted on the ground
     printStatus          = true,
+    drawerEnabled        = false,       -- Floating Pinned Pets Drawer button (opt-in)
+    drawerLocked         = false,       -- Lock floating drawer button position
+    drawerOrientation    = "HORIZONTAL",-- "HORIZONTAL" or "VERTICAL"
+    drawerBgAlpha        = 0.45,        -- Drawer background opacity (0.0 - 1.0)
+    drawerScale          = 1.0,         -- Floating drawer button scale
+    drawerPoint          = "CENTER",
+    drawerRelPoint       = "CENTER",
+    drawerX              = 0,
+    drawerY              = -120,
+    drawerPets           = {},          -- Ordered list of { guid, name, icon }
 }
 
 -- Print helper with colored prefix

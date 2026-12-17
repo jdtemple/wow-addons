@@ -89,14 +89,63 @@ function addon:UpdateOptionsUI()
         local petName = SummonPetBigginsDB.pinnedPetName or "None"
         uiWidgets.pinLabel:SetText("Currently Pinned Pet: |cFF00FF00" .. petName .. "|r")
     end
+
+    local drawerOn = SummonPetBigginsDB.drawerEnabled == true
+    if uiWidgets.cbDrawerEnable then
+        uiWidgets.cbDrawerEnable:SetChecked(drawerOn)
+    end
+    if uiWidgets.cbDrawerLock then
+        uiWidgets.cbDrawerLock:SetChecked(SummonPetBigginsDB.drawerLocked == true)
+        uiWidgets.cbDrawerLock:SetEnabled(drawerOn)
+        uiWidgets.cbDrawerLock:SetAlpha(drawerOn and 1.0 or 0.5)
+    end
+    local orient = SummonPetBigginsDB.drawerOrientation or "HORIZONTAL"
+    if uiWidgets.radioOrientH then
+        uiWidgets.radioOrientH:SetChecked(orient ~= "VERTICAL")
+        uiWidgets.radioOrientH:SetEnabled(drawerOn)
+        uiWidgets.radioOrientH:SetAlpha(drawerOn and 1.0 or 0.5)
+    end
+    if uiWidgets.radioOrientV then
+        uiWidgets.radioOrientV:SetChecked(orient == "VERTICAL")
+        uiWidgets.radioOrientV:SetEnabled(drawerOn)
+        uiWidgets.radioOrientV:SetAlpha(drawerOn and 1.0 or 0.5)
+    end
+    if uiWidgets.orientLabel then
+        uiWidgets.orientLabel:SetAlpha(drawerOn and 1.0 or 0.5)
+    end
+    if uiWidgets.drawerAlphaSlider then
+        local alphaVal = (SummonPetBigginsDB.drawerBgAlpha ~= nil) and SummonPetBigginsDB.drawerBgAlpha or (addon.defaults.drawerBgAlpha or 0.45)
+        uiWidgets.drawerAlphaSlider:SetValue(alphaVal)
+        uiWidgets.drawerAlphaSlider:SetEnabled(drawerOn)
+        uiWidgets.drawerAlphaSlider:SetAlpha(drawerOn and 1.0 or 0.5)
+        if uiWidgets.drawerAlphaValue then
+            uiWidgets.drawerAlphaValue:SetText(string.format("%d%%", math.floor(alphaVal * 100 + 0.5)))
+        end
+    end
+    if uiWidgets.alphaLabel then
+        uiWidgets.alphaLabel:SetAlpha(drawerOn and 1.0 or 0.5)
+    end
+    if uiWidgets.btnAddCurrent then
+        uiWidgets.btnAddCurrent:SetEnabled(drawerOn)
+        uiWidgets.btnAddCurrent:SetAlpha(drawerOn and 1.0 or 0.5)
+    end
+    if uiWidgets.RefreshDrawerList then
+        uiWidgets.RefreshDrawerList()
+    end
+    if addon.RefreshDrawer then
+        addon:RefreshDrawer()
+    end
 end
 
 local function ResetAllToDefaults()
     if not SummonPetBigginsDB then SummonPetBigginsDB = {} end
     for varName, defVal in pairs(addon.defaults) do
-        SummonPetBigginsDB[varName] = defVal
+        SummonPetBigginsDB[varName] = (type(defVal) == "table") and CopyTable(defVal) or defVal
     end
     addon:UpdateOptionsUI()
+    if addon.UpdateDrawerButton then
+        addon:UpdateDrawerButton()
+    end
     if SummonPetBigginsDB.enabled then
         addon:Summon()
     else
@@ -107,9 +156,13 @@ end
 
 -- Register Modern Blizzard Settings Panel (Canvas Layout)
 function addon:RegisterOptions()
-    local panel = CreateFrame("Frame", "SummonPetBigginsOptionsPanel", UIParent)
-    panel.name = "SummonPet Biggins"
+    local outerPanel = CreateFrame("Frame", "SummonPetBigginsOptionsPanel", UIParent)
+    outerPanel.name = "SummonPet Biggins"
+    local panel = (LibBigginsSuite and LibBigginsSuite.CreateScrollContainer)
+        and LibBigginsSuite:CreateScrollContainer(outerPanel, "SummonPetBigginsScrollFrame", 600, 860, 0, "SummonPetBigginsScrollChild")
+        or outerPanel
     uiWidgets.panel = panel
+    uiWidgets.outerPanel = outerPanel
 
     -- Title (Blizzard Gold)
     local title = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
@@ -298,27 +351,207 @@ function addon:RegisterOptions()
     end)
     uiWidgets.btnPin = btnPin
 
+    -- Pinned Pets Drawer Section
+    local drawerHeader = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    drawerHeader:SetPoint("TOPLEFT", btnPin, "BOTTOMLEFT", -26, -18)
+    drawerHeader:SetText("Pinned Pets Drawer:")
+
+    local cbDrawerEnable = CreateSettingCheckbox("drawerEnabled", "Enable Pinned Pets Drawer Button", "Show a floating button that opens a compact drawer of your favorite pinned pets.", "TOPLEFT", drawerHeader, "BOTTOMLEFT", 0, -6, function()
+        if addon.UpdateDrawerButton then addon:UpdateDrawerButton() end
+    end)
+    uiWidgets.cbDrawerEnable = cbDrawerEnable
+
+    local cbDrawerLock = CreateSettingCheckbox("drawerLocked", "Lock Drawer Button Position", "Lock the floating Pinned Pets Drawer button so it cannot be dragged accidentally.", "TOPLEFT", cbDrawerEnable, "BOTTOMLEFT", 20, -4)
+    uiWidgets.cbDrawerLock = cbDrawerLock
+
+    local orientLabel = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    orientLabel:SetPoint("TOPLEFT", cbDrawerLock, "BOTTOMLEFT", 4, -8)
+    orientLabel:SetText("Drawer Orientation:")
+    uiWidgets.orientLabel = orientLabel
+
+    local function CreateOrientRadio(orientKey, label, anchorPoint, relativeTo, relPoint, x, y)
+        local radio = CreateFrame("CheckButton", nil, panel, "UIRadioButtonTemplate")
+        radio:SetPoint(anchorPoint, relativeTo, relPoint, x, y)
+        radio.text = radio:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+        radio.text:SetPoint("LEFT", radio, "RIGHT", 4, 0)
+        radio.text:SetText(label)
+        radio:SetScript("OnClick", function()
+            if SummonPetBigginsDB then
+                SummonPetBigginsDB.drawerOrientation = orientKey
+            end
+            addon:UpdateOptionsUI()
+            if addon.RefreshDrawer then addon:RefreshDrawer() end
+        end)
+        return radio
+    end
+
+    local radioOrientH = CreateOrientRadio("HORIZONTAL", "Horizontal", "LEFT", orientLabel, "RIGHT", 10, 0)
+    uiWidgets.radioOrientH = radioOrientH
+
+    local radioOrientV = CreateOrientRadio("VERTICAL", "Vertical", "LEFT", radioOrientH.text, "RIGHT", 14, 0)
+    uiWidgets.radioOrientV = radioOrientV
+
+    local alphaLabel = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    alphaLabel:SetPoint("TOPLEFT", orientLabel, "BOTTOMLEFT", 0, -12)
+    alphaLabel:SetText("Drawer Background Opacity:")
+    uiWidgets.alphaLabel = alphaLabel
+
+    local drawerAlphaValue = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
+    drawerAlphaValue:SetPoint("LEFT", alphaLabel, "RIGHT", 6, 0)
+    uiWidgets.drawerAlphaValue = drawerAlphaValue
+
+    local drawerAlphaSlider = CreateFrame("Slider", "SummonPetBigginsDrawerAlphaSlider", panel, "OptionsSliderTemplate")
+    drawerAlphaSlider:SetPoint("TOPLEFT", alphaLabel, "BOTTOMLEFT", 0, -8)
+    drawerAlphaSlider:SetWidth(200)
+    drawerAlphaSlider:SetMinMaxValues(0.0, 1.0)
+    drawerAlphaSlider:SetValueStep(0.05)
+    drawerAlphaSlider:SetObeyStepOnDrag(true)
+    if drawerAlphaSlider.Low then drawerAlphaSlider.Low:SetText("0%") end
+    if drawerAlphaSlider.High then drawerAlphaSlider.High:SetText("100%") end
+    if drawerAlphaSlider.Text then drawerAlphaSlider.Text:SetText("") end
+    drawerAlphaSlider:SetScript("OnValueChanged", function(_, value)
+        local rounded = math.floor(value * 20 + 0.5) / 20
+        if SummonPetBigginsDB then
+            SummonPetBigginsDB.drawerBgAlpha = rounded
+        end
+        drawerAlphaValue:SetText(string.format("%d%%", math.floor(rounded * 100 + 0.5)))
+        if addon.UpdateDrawerBackdropAlpha then addon:UpdateDrawerBackdropAlpha() end
+    end)
+    uiWidgets.drawerAlphaSlider = drawerAlphaSlider
+
+    local btnAddCurrent = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
+    btnAddCurrent:SetPoint("TOPLEFT", drawerAlphaSlider, "BOTTOMLEFT", 0, -16)
+    btnAddCurrent:SetSize(160, 22)
+    btnAddCurrent:SetText("Add Current Pet")
+    btnAddCurrent:SetScript("OnClick", function()
+        if addon.AddCurrentPetToDrawer then
+            addon:AddCurrentPetToDrawer()
+        end
+    end)
+    uiWidgets.btnAddCurrent = btnAddCurrent
+
+    local drawerHint = panel:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+    drawerHint:SetPoint("LEFT", btnAddCurrent, "RIGHT", 10, 0)
+    drawerHint:SetText("Or drag pets from Pet Journal onto the floating button.")
+
+    local listContainer = CreateFrame("Frame", nil, panel, BackdropTemplateMixin and "BackdropTemplate" or nil)
+    listContainer:SetPoint("TOPLEFT", btnAddCurrent, "BOTTOMLEFT", 0, -8)
+    listContainer:SetSize(480, 120)
+    if listContainer.SetBackdrop then
+        listContainer:SetBackdrop({
+            bgFile   = "Interface\\Tooltips\\UI-Tooltip-Background",
+            edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+            tile     = true,
+            tileSize = 16,
+            edgeSize = 12,
+            insets   = { left = 3, right = 3, top = 3, bottom = 3 },
+        })
+        listContainer:SetBackdropColor(0.05, 0.05, 0.07, 0.7)
+        listContainer:SetBackdropBorderColor(0.35, 0.35, 0.38, 0.8)
+    end
+
+    local emptyListText = listContainer:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+    emptyListText:SetPoint("CENTER", listContainer, "CENTER", 0, 0)
+    emptyListText:SetText("No pets in drawer yet. Click 'Add Current Pet' or drop a pet onto the button.")
+
+    local listRows = {}
+    local function GetOrCreateListRow(idx)
+        if listRows[idx] then return listRows[idx] end
+        local row = CreateFrame("Frame", nil, listContainer)
+        row:SetSize(460, 24)
+
+        row.Icon = row:CreateTexture(nil, "ARTWORK")
+        row.Icon:SetSize(18, 18)
+        row.Icon:SetPoint("LEFT", row, "LEFT", 6, 0)
+        row.Icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+
+        row.Name = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+        row.Name:SetPoint("LEFT", row.Icon, "RIGHT", 8, 0)
+        row.Name:SetPoint("RIGHT", row, "RIGHT", -120, 0)
+        row.Name:SetJustifyH("LEFT")
+
+        row.BtnRemove = CreateFrame("Button", nil, row, "UIPanelButtonTemplate")
+        row.BtnRemove:SetSize(26, 20)
+        row.BtnRemove:SetPoint("RIGHT", row, "RIGHT", -4, 0)
+        row.BtnRemove:SetText("X")
+
+        row.BtnDown = CreateFrame("Button", nil, row, "UIPanelButtonTemplate")
+        row.BtnDown:SetSize(40, 20)
+        row.BtnDown:SetPoint("RIGHT", row.BtnRemove, "LEFT", -4, 0)
+        row.BtnDown:SetText("Down")
+
+        row.BtnUp = CreateFrame("Button", nil, row, "UIPanelButtonTemplate")
+        row.BtnUp:SetSize(34, 20)
+        row.BtnUp:SetPoint("RIGHT", row.BtnDown, "LEFT", -4, 0)
+        row.BtnUp:SetText("Up")
+
+        listRows[idx] = row
+        return row
+    end
+
+    uiWidgets.RefreshDrawerList = function()
+        for i = 1, #listRows do
+            listRows[i]:Hide()
+        end
+        local pets = (SummonPetBigginsDB and SummonPetBigginsDB.drawerPets) or {}
+        local count = #pets
+        emptyListText:SetShown(count == 0)
+
+        local containerH = math.max(56, (count * 26) + 12)
+        listContainer:SetHeight(containerH)
+
+        for i = 1, count do
+            local entry = pets[i]
+            local row = GetOrCreateListRow(i)
+            local displayName = entry.name or "Unknown Pet"
+            local displayIcon = entry.icon or "Interface\\AddOns\\SummonPetBiggins\\logo.jpg"
+            if C_PetJournal and C_PetJournal.GetPetInfoByPetID and entry.guid then
+                local _, customName, _, _, _, _, _, speciesName, icon = C_PetJournal.GetPetInfoByPetID(entry.guid)
+                displayName = customName or speciesName or displayName
+                displayIcon = icon or displayIcon
+            end
+
+            row.Icon:SetTexture(displayIcon)
+            row.Name:SetText(displayName)
+            row.BtnUp:SetEnabled(i > 1)
+            row.BtnDown:SetEnabled(i < count)
+            row.BtnUp:SetScript("OnClick", function()
+                if addon.MoveDrawerPetTo then addon:MoveDrawerPetTo(i, i - 1) end
+            end)
+            row.BtnDown:SetScript("OnClick", function()
+                if addon.MoveDrawerPetTo then addon:MoveDrawerPetTo(i, i + 1) end
+            end)
+            row.BtnRemove:SetScript("OnClick", function()
+                if addon.RemovePetFromDrawer then addon:RemovePetFromDrawer(i) end
+            end)
+
+            row:ClearAllPoints()
+            row:SetPoint("TOPLEFT", listContainer, "TOPLEFT", 8, -6 - ((i - 1) * 26))
+            row:Show()
+        end
+    end
+
     -- Keybinding Hint
     local keybindNote = panel:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
-    keybindNote:SetPoint("TOPLEFT", btnPin, "BOTTOMLEFT", -26, -18)
+    keybindNote:SetPoint("TOPLEFT", listContainer, "BOTTOMLEFT", 0, -14)
     keybindNote:SetPoint("RIGHT", panel, "RIGHT", -24, 0)
     keybindNote:SetJustifyH("LEFT")
     keybindNote:SetWordWrap(true)
     keybindNote:SetText("Keybinds: Game Menu -> Options -> Keybindings -> AddOns -> SummonPet Biggins\nType |cFFFFD100/summonpetb ?|r for available commands")
 
-    panel:SetScript("OnShow", function()
+    outerPanel:SetScript("OnShow", function()
         addon:UpdateOptionsUI()
     end)
 
     -- Register with modern Settings UI as a subcategory under Biggins AddOns
     if LibBigginsSuite then
-        addon.categoryID = LibBigginsSuite:RegisterSubcategory("SummonPetBiggins", panel, "SummonPet")
+        addon.categoryID = LibBigginsSuite:RegisterSubcategory("SummonPetBiggins", outerPanel, "SummonPet")
     elseif Settings and Settings.RegisterCanvasLayoutCategory then
-        local category = Settings.RegisterCanvasLayoutCategory(panel, "SummonPet Biggins")
+        local category = Settings.RegisterCanvasLayoutCategory(outerPanel, "SummonPet Biggins")
         Settings.RegisterAddOnCategory(category)
         addon.categoryID = category:GetID()
     elseif InterfaceOptions_AddCategory then
-        InterfaceOptions_AddCategory(panel)
+        InterfaceOptions_AddCategory(outerPanel)
     end
 
     addon:UpdateOptionsUI()

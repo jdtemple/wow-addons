@@ -14,7 +14,7 @@
 
 local addonName, addon = ...
 _G["SummonPetBiggins"] = addon
-addon.version = "1.5.10"
+addon.version = "1.6.0"
 
 -- Localize Keybinding Labels in WoW Settings
 _G["BINDING_HEADER_SUMMONPETBIGGINS_HEADER"] = "SummonPet Biggins"
@@ -141,6 +141,10 @@ local function OnPlayerLogin(frameRef)
     if IsMounted() and SummonPetBigginsDB and SummonPetBigginsDB.summonWhileMounted then
         addon:StartMountWatcher()
     end
+
+    if addon.UpdateDrawerButton then
+        addon:UpdateDrawerButton()
+    end
 end
 
 local eventHandlers = {
@@ -230,7 +234,7 @@ frame:SetScript("OnEvent", function(self, event, ...)
                 -- Ensure any newly added default keys exist
                 for k, v in pairs(addon.defaults) do
                     if SummonPetBigginsDB[k] == nil then
-                        SummonPetBigginsDB[k] = v
+                        SummonPetBigginsDB[k] = (type(v) == "table") and CopyTable(v) or v
                     end
                 end
             end
@@ -268,6 +272,14 @@ SlashCmdList["SUMMONPETBIGGINS"] = function(msg)
         else
             addon:PinCurrentPet()
         end
+    elseif cmd == "add" then
+        if arg ~= "" then
+            addon:AddPetToDrawerByName(arg)
+        else
+            addon:AddCurrentPetToDrawer()
+        end
+    elseif cmd == "drawer" then
+        if addon.ToggleDrawer then addon:ToggleDrawer() end
     elseif cmd == "fav" or cmd == "favorites" then
         addon:SetMode("FAVORITES")
     elseif cmd == "random" or cmd == "rand" then
@@ -307,6 +319,8 @@ SlashCmdList["SUMMONPETBIGGINS"] = function(msg)
         print("  |cFFFFD100/summonpetb|r - Show settings menu path")
         print("  |cFFFFD100/summonpetb toggle|r - Toggle companion auto-summoning on/off")
         print("  |cFFFFD100/summonpetb pin [name]|r - Pin current pet, or search and summon by name")
+        print("  |cFFFFD100/summonpetb add [name]|r - Add current or named pet to Pinned Pets Drawer")
+        print("  |cFFFFD100/summonpetb drawer|r - Toggle the Pinned Pets Drawer")
         print("  |cFFFFD100/summonpetb fav|r - Set mode to random favorites")
         print("  |cFFFFD100/summonpetb random|r - Set mode to completely random")
         print("  |cFFFFD100/summonpetb mount|r - Toggle companion summoning while mounted on ground")

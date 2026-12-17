@@ -1,5 +1,12 @@
 # UI Biggins Changelog
 
+## v1.7.5 (2026-12-17)
+### Changed
+- **Standalone Button Skinning (`Modules/ActionBars.lua`)**: Added `SummonPetBigginsDrawerButton` to `STANDALONE_BUTTONS` so SummonPet Biggins' Pinned Pets Drawer button inherits UI Biggins' flat action bar skinning.
+
+### Fixed
+- **Unnamed Frame Nil Guard (`Modules/ActionBars.lua`)**: Guarded `btn:GetName()` in `FlattenButton` and `UpdateButtonText` so unnamed frames in `trackedButtons` cannot abort `UpdateAllText()` while dragging action bar icons.
+
 ## v1.7.4 (2026-12-15)
 ### Changed
 - **WoW 12.2.0 Interface Update (UIBiggins.toc)**: Added 120200 interface version support for World of Warcraft 12.2.0.
