@@ -517,6 +517,8 @@ local function EnsureAnchorButton()
     local btn = CreateFrame("Button", "SummonPetBigginsDrawerButton", UIParent)
     btn:SetSize(ANCHOR_SIZE, ANCHOR_SIZE)
     btn:SetFrameStrata("MEDIUM")
+    btn:SetFrameLevel(10)
+    btn:SetToplevel(true)
     btn:SetClampedToScreen(true)
     btn:SetMovable(true)
     btn:EnableMouse(true)
@@ -541,11 +543,13 @@ local function EnsureAnchorButton()
         if SummonPetBigginsDB and SummonPetBigginsDB.drawerLocked then return end
         if GetCursorInfo and GetCursorInfo() == "battlepet" then return end
         addon:HideDrawer()
+        self:SetFrameStrata("HIGH")
         self:StartMoving()
     end)
 
     btn:SetScript("OnDragStop", function(self)
         self:StopMovingOrSizing()
+        self:SetFrameStrata("MEDIUM")
         SaveButtonPosition(self)
     end)
 

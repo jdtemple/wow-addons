@@ -1,3 +1,8 @@
+# SummonPet Biggins v1.6.1 (2026-12-17)
+
+### Fixed
+- **Floating Button Layering (`Modules/Drawer.lua`)**: Set `FrameLevel 10` + `SetToplevel(true)` on `SummonPetBigginsDrawerButton` and raised it to `HIGH` strata while dragging so overlapping floating buttons no longer z-fight or interleave drop shadows.
+
 # SummonPet Biggins v1.6.0 (2026-12-17)
 
 ### Added
