@@ -1,6 +1,6 @@
 ## Interface: 120200, 120107, 120105, 16001
 ## Title: |cFFFFD100UI Biggins|r
-## Notes: Clean, flat action bar and TellMeWhen styling, with global modern font replacement.
+## Notes: Clean, flat action bar and TellMeWhen styling, Favorite Outfits transmog drawer, and global modern font replacement.
 ## Author: Biggins
 ## Version: 1.8.1
 ## SavedVariables: UIBigginsDB

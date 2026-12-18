@@ -1,6 +1,6 @@
 # Perf Biggins
 
-**Perf Biggins** is a lightweight, high-performance telemetry HUD for World of Warcraft that displays an integrated tri-bar meter for **FPS**, **World Latency**, and **Home Latency** styled after the classic Blizzard gold and dark slate aesthetic of Speed Biggins.
+A lightweight, high-performance telemetry HUD for World of Warcraft that displays an integrated tri-bar meter for **FPS**, **World Latency**, and **Home Latency** styled after the classic Blizzard gold and dark slate aesthetic of Speed Biggins.
 
 ---
 

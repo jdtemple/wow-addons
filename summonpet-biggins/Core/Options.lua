@@ -182,7 +182,7 @@ function addon:RegisterOptions()
     desc:SetPoint("RIGHT", logo, "LEFT", -20)
     desc:SetJustifyH("LEFT")
     desc:SetWordWrap(true)
-    desc:SetText("Ultra-lightweight, event-driven companion pet summoner.")
+    desc:SetText("Lightweight, event-driven companion pet summoner.")
 
     -- Top-Right "Defaults" Button
     local btnDefaults = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")

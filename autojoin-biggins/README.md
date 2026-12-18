@@ -1,6 +1,6 @@
 # AutoJoin Biggins
 
-**AutoJoin Biggins** is a lightweight, purpose-built World of Warcraft addon that automatically accepts party invitations from configurable whitelists (Guildmates, Character Friends, Battle.net Friends, or All Players) with instant popup suppression and zero bloat.
+A lightweight, purpose-built World of Warcraft addon that automatically accepts party invitations from configurable whitelists (Guildmates, Character Friends, Battle.net Friends, or All Players) with instant popup suppression and zero bloat.
 
 ---
 

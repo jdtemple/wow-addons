@@ -1,3 +1,8 @@
+# SummonPet Biggins v1.6.3 (2026-12-18)
+
+### Changed
+- **Options Text**: Small change to the text on the Options screen.
+
 # SummonPet Biggins v1.6.2 (2026-12-17)
 
 ### Changed

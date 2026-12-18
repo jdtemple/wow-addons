@@ -1,6 +1,6 @@
 # Knowledge Biggins
 
-**Knowledge Biggins** is a lightweight, low-maintenance World of Warcraft addon that provides an instant, one-click popup button to study and consume profession knowledge items (like shards, dragon/void shards, treatises, and skill books) directly from your bags without menu diving.
+A lightweight, low-maintenance World of Warcraft addon that provides an instant, one-click popup button to study and consume profession knowledge items (like shards, dragon/void shards, treatises, and skill books) directly from your bags without menu diving.
 
 ---
 

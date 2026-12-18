@@ -1,6 +1,6 @@
 ## Interface: 120200, 120107, 120105
 ## Title: |cFFFFD100Angler Biggins|r
-## Notes: Complete dual-rod fishing suite with dynamic action bar swapping, Underlight Angler water walking & fish form automation, and underwater gathering recovery.
+## Notes: Complete dual-rod fishing suite with floating pole-swap button & favorite fishing toys drawer, Underlight Angler water walking & fish form automation, and underwater gathering recovery.
 ## Author: Biggins
 ## Version: 2.3.1
 ## SavedVariables: AnglerBigginsDB

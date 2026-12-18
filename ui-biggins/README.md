@@ -28,7 +28,11 @@ Part of the **Biggins Suite**, **UI Biggins** modernizes your default action but
 * **Signature Suite Styling:** Wraps the active chat input in the Biggins Suite metallic gold border and dark slate backdrop, perfectly matching the geometry, thickness, and color of companion status bars (Speed, Perf Biggins, TellMeWhen).
 * **Zero Combat Overhead:** Smooth, lightweight styling with instant live toggling.
 
-### 4. Global Typography & Modern Font Replacement
+### 4. Favorite Outfits Drawer
+* **Floating Transmog Switcher:** Opt-in, draggable, and lockable floating button (`UIBigginsOutfitDrawerButton`) that opens a compact drawer of your favorite transmog outfits.
+* **Drag-and-Drop Management:** Drag outfits straight from the Appearances UI onto the button to add, Shift+Drag inside the drawer to reorder, Shift+Right-Click to remove, and see the 3s outfit-swap cooldown sweep right on the icons.
+
+### 5. Global Typography & Modern Font Replacement
 * **Zero-Allocation Font Engine:** Replaces standard Blizzard UI fonts across core interface elements, system labels, numeric cooldown counts, tooltips, quests, chat, and nameplates without layout distortion.
 * **Preserves Native Hierarchy:** Retains native font sizes, outlines, and shadow offsets for crisp rendering at any UI scale.
 * **Curated Open-Source Typefaces:** Includes IM Fell English, Fira Code, Roboto, Fira Sans, Oxanium, Share Tech, or Blizzard Default (completely disables font replacement).

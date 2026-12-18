@@ -1,6 +1,6 @@
 # SummonPet Biggins
 
-**SummonPet Biggins** is an ultra-lightweight, high-performance World of Warcraft companion pet summoner designed to keep your favorite companion pet summoned automatically without CPU stutter, memory bloat, or clumsy UI overlays.
+A lightweight, high-performance World of Warcraft companion pet summoner designed to keep your favorite companion pet summoned automatically without CPU stutter, memory bloat, or clumsy UI overlays.
 
 ---
 
@@ -9,7 +9,7 @@
 - **0.00% Movement CPU Usage:** Purely event-driven. Unlike legacy summoners that hook movement and camera keys on every step, SummonPet Biggins only executes for microseconds when you dismount, exit stealth, drop combat, or zone.
 - **Native Game Engine Keybinding:** Binds directly in **Game Menu -> Options -> Keybindings -> AddOns -> SummonPetBiggins**. No action bar buttons, macros, or `/run` scripts needed.
 - **Unified Settings UI:** All options live cleanly inside **Game Menu -> Options -> AddOns -> Biggins AddOns -> SummonPet** (see `/summonpetb ?` for slash commands). Zero hooking or tampering with Blizzard's PetJournal frames (100% taint-free and compatible with *Rematch*).
-- **1-Click Pet Pinning:** Summon whatever companion pet you want in-game, then click **`[ Use Currently Summoned Pet ]`** (or type `/summonpetb pin`) to lock it in. No dragging icons across the screen.
+- **1-Click Pet Pinning & Pinned Pets Drawer:** Summon whatever companion pet you want in-game, then click **`[ Use Currently Summoned Pet ]`** (or type `/summonpetb pin`) to lock it in, or enable the draggable floating **Pinned Pets Drawer** to drag-and-drop favorite pets, reorder via Shift+Drag, and swap pinned companions in one click.
 - **3 Flexible Modes:**
   - **Random Favorites:** Automatically summons a random favorite pet from your Pet Journal stars.
   - **Completely Random:** Summons any pet in your collection.
@@ -17,7 +17,7 @@
 - **Smart Stealth & Dungeon Mute:**
   - Automatically dismisses companion pets when entering Stealth (Rogues & Druids).
   - Automatically dismisses companion pets during Mythic+ dungeon keys to keep nameplate clutter and visual noise at zero.
-- **Ultra-Lightweight (< 20 KB Footprint):** Pure standalone Lua with zero external library dependencies (no Ace3 overhead).
+- **Lightweight (< 20 KB Footprint):** Pure standalone Lua with zero external library dependencies (no Ace3 overhead).
 
 ---
 

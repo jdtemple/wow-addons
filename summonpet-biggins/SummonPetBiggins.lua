@@ -2,7 +2,7 @@
     SummonPet Biggins v1.5.5
     ------------------------------------------------------------------------------
     Author: Biggins
-    Ultra-lightweight, event-driven companion pet summoner.
+    Lightweight, event-driven companion pet summoner.
 
     Modular Architecture:
       - Core/Constants.lua: Defaults, grace period timers, environment state guards.
@@ -14,7 +14,7 @@
 
 local addonName, addon = ...
 _G["SummonPetBiggins"] = addon
-addon.version = "1.6.2"
+addon.version = "1.6.3"
 
 -- Localize Keybinding Labels in WoW Settings
 _G["BINDING_HEADER_SUMMONPETBIGGINS_HEADER"] = "SummonPet Biggins"
