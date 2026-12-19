@@ -123,7 +123,7 @@ function addon:RegisterSettingsUI()
     end)
 
     -- Checkbox 2: Lock Frame Position (Indented 20px)
-    local cbLocked = CreateSettingCheckbox("locked", "Lock Frame Position", "Prevents moving the button. When unchecked, you can hold Shift and drag the button.", "TOPLEFT", cbAlwaysShow, "BOTTOMLEFT", 0, -8, function(val)
+    local cbLocked = CreateSettingCheckbox("locked", "Lock Frame Position", "Prevents moving the button. When unchecked, you can hold Shift and drag the button with Left-Click.", "TOPLEFT", cbAlwaysShow, "BOTTOMLEFT", 0, -8, function(val)
         local status = val and "|cFFFF0000Locked|r" or "|cFF00FF00Unlocked|r"
         addon:PrintMsg("Button position is now " .. status .. ".")
     end)

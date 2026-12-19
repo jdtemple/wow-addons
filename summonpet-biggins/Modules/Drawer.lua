@@ -554,6 +554,7 @@ local function EnsureAnchorButton()
     end)
 
     btn:SetScript("OnDragStart", function(self)
+        if not IsShiftKeyDown() then return end
         if SummonPetBigginsDB and SummonPetBigginsDB.drawerLocked then return end
         if GetCursorInfo and GetCursorInfo() == "battlepet" then return end
         addon:HideDrawer()
@@ -580,7 +581,7 @@ local function EnsureAnchorButton()
             GameTooltip:AddLine("|cFF00FF00Left-Click:|r Open Pinned Pets Drawer", 0.85, 0.85, 0.85)
             GameTooltip:AddLine("|cFF00FF00Drag Pet Here:|r Add to Drawer", 0.85, 0.85, 0.85)
             if not (db and db.drawerLocked) then
-                GameTooltip:AddLine("|cFF00FF00Drag Button:|r Move", 0.85, 0.85, 0.85)
+                GameTooltip:AddLine("|cFF00FF00Shift + Drag:|r Move", 0.85, 0.85, 0.85)
             end
         end
         GameTooltip:Show()

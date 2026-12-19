@@ -2,10 +2,10 @@
     Angler Biggins - Custom Floating Button & Favorite Fishing Toys Drawer
     ------------------------------------------------------------------------------
     Independent, draggable, lockable floating button (Knowledge / SummonPet style)
-    that swaps fishing poles on Left-Click and opens a compact Favorite Toys
-    drawer on Right-Click:
-      - Left-Click anchor button: Swap Underlight Angler <-> Pinned Pole
-      - Right-Click anchor button: Open / close Favorite Fishing Toys drawer
+    that opens a compact Favorite Toys drawer on Left-Click and swaps fishing
+    poles on Right-Click:
+      - Left-Click anchor button: Open / close Favorite Fishing Toys drawer
+      - Right-Click anchor button: Swap Underlight Angler <-> Pinned Pole
       - Drag & drop a toy from the Toy Box onto the button (or empty '+') to add
       - Left-Click a toy in the drawer to use it (SecureActionButton)
       - Shift + Drag in the drawer to reorder
@@ -628,12 +628,12 @@ local function EnsureAnchorButton()
     btn:SetScript("OnClick", function(_, mouseButton)
         if TryAcceptCursorToy() then return end
         if mouseButton == "RightButton" then
-            addon:ToggleDrawer()
+            if addon.TogglePoles then
+                addon:TogglePoles()
+            end
             return
         end
-        if addon.TogglePoles then
-            addon:TogglePoles()
-        end
+        addon:ToggleDrawer()
     end)
 
     btn:SetScript("OnReceiveDrag", function()
@@ -641,6 +641,7 @@ local function EnsureAnchorButton()
     end)
 
     btn:SetScript("OnDragStart", function(self)
+        if not IsShiftKeyDown() then return end
         if AnglerBigginsDB and AnglerBigginsDB.drawerLocked then return end
         local cursorType = GetCursorInfo and GetCursorInfo()
         if cursorType == "item" or cursorType == "toy" then return end
@@ -671,11 +672,11 @@ local function EnsureAnchorButton()
                 local _, link = C_Item and C_Item.GetItemInfo and C_Item.GetItemInfo(addon.UNDERLIGHT_ANGLER_ID)
                 nextRodName = link or "|cFFE6CC80[Underlight Angler]|r"
             end
-            GameTooltip:AddLine("|cFF00FF00Left-Click:|r Swap to " .. nextRodName, 1, 1, 1)
-            GameTooltip:AddLine("|cFF00FF00Right-Click:|r Open Favorite Toys Drawer", 0.85, 0.85, 0.85)
+            GameTooltip:AddLine("|cFF00FF00Left-Click:|r Open Favorite Toys Drawer", 1, 1, 1)
+            GameTooltip:AddLine("|cFF00FF00Right-Click:|r Swap to " .. nextRodName, 0.85, 0.85, 0.85)
             GameTooltip:AddLine("|cFF00FF00Drag Toy Here:|r Add to Drawer", 0.85, 0.85, 0.85)
             if not (db and db.drawerLocked) then
-                GameTooltip:AddLine("|cFF00FF00Drag Button:|r Move", 0.85, 0.85, 0.85)
+                GameTooltip:AddLine("|cFF00FF00Shift + Drag:|r Move", 0.85, 0.85, 0.85)
             end
         end
         GameTooltip:Show()

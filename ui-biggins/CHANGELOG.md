@@ -1,5 +1,9 @@
 # UI Biggins Changelog
 
+## v1.8.2 (2026-12-18)
+### Changed
+- **Unified Floating Button Dragging (Modules/OutfitDrawer.lua)**: Standardized moving `UIBigginsOutfitDrawerButton` to **Shift + Left-Click Drag** when unlocked (matching the rest of the suite) and updated the hover tooltip.
+
 ## v1.8.1 (2026-12-17)
 ### Changed
 - **LibBigginsSuite v1.1.0 (LibBigginsSuite.lua)**: Updated embedded shared suite library with the new **Biggins AddOns** minimap button (Left-Click opens Suite Settings, Right-Click opens quick-jump menu, Drag repositions, plus **Show Minimap Button** toggle on the parent panel).

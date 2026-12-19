@@ -8,7 +8,7 @@ A lightweight, dedicated dual-rod fishing suite for World of Warcraft. It allows
 
 ## Key Features
 
-- **Floating Pole Button & Favorite Fishing Toys Drawer:** Optional draggable, lockable floating button (`AnglerBigginsDrawerButton`) that swaps fishing poles on Left-Click and opens a compact Favorite Fishing Toys drawer on Right-Click (drag toys from the Toy Box to add, Shift+Drag to reorder, Shift+Right-Click to remove, with horizontal/vertical layout and adjustable backdrop opacity).
+- **Floating Pole Button & Favorite Fishing Toys Drawer:** Optional draggable, lockable floating button (`AnglerBigginsDrawerButton`) that opens a compact Favorite Fishing Toys drawer on Left-Click and swaps fishing poles on Right-Click (drag toys from the Toy Box to add, Shift+Drag to reorder, Shift+Right-Click to remove, with horizontal/vertical layout and adjustable backdrop opacity).
 - **Dual-Pole Pinning & Action Bar Swapping:** Pin your preferred high-stat fishing rod (such as an engineered Khaz Algar or Midnight rod) and toggle between it and the Underlight Angler using a dynamic action bar button or the floating button.
 - **One-Click Action Bar Toggle Macro:** Place a macro directly onto your action bars via `[ Put Swap Button on Cursor ]` or `/anglerb button`. The macro dynamically flips its icon, name, and tooltip to show whichever pole will be equipped on next click.
 - **Emergency Water Lifejacket:** Automatically equips the Underlight Angler from your backpack whenever you enter water with your primary rod equipped, granting instant fish form, swim speed, and permanent water walking (customizable in settings).

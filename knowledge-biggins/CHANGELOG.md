@@ -1,3 +1,8 @@
+# Knowledge Biggins v2.3.4 (2026-12-18)
+
+### Fixed
+- **Safe Shift + Drag Positioning (Modules/Button.lua)**: Changed click registration to `LeftButtonUp` with `useOnKeyDown = false` so **Shift + Left-Click Drag** moves the button without accidentally consuming the queued item on mouse-down.
+
 # Knowledge Biggins v2.3.3 (2026-12-17)
 
 ### Changed

@@ -1,3 +1,8 @@
+# Angler Biggins v2.3.2 (2026-12-18)
+
+### Changed
+- **Unified Floating Button UX (Modules/Drawer.lua, README.md)**: Flipped the floating button to drawer-first (**Left-Click** opens the Favorite Fishing Toys drawer, **Right-Click** swaps fishing poles) and standardized moving the button to **Shift + Left-Click Drag** when unlocked.
+
 # Angler Biggins v2.3.1 (2026-12-17)
 
 ### Changed

@@ -1,3 +1,8 @@
+# SummonPet Biggins v1.6.5 (2026-12-18)
+
+### Changed
+- **Unified Floating Button Dragging (Modules/Drawer.lua)**: Standardized moving `SummonPetBigginsDrawerButton` to **Shift + Left-Click Drag** when unlocked (matching the rest of the suite) and updated the hover tooltip.
+
 # SummonPet Biggins v1.6.4 (2026-12-18)
 
 ### Fixed

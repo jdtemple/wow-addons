@@ -706,6 +706,7 @@ local function EnsureAnchorButton()
     end)
 
     btn:SetScript("OnDragStart", function(self)
+        if not IsShiftKeyDown() then return end
         if UIBigginsDB and UIBigginsDB.lockOutfitDrawer then return end
         if GetCursorInfo and GetCursorInfo() == "outfit" then return end
         OutfitDrawer:Hide()
@@ -733,7 +734,7 @@ local function EnsureAnchorButton()
             GameTooltip:AddLine("|cFF00FF00Left-Click:|r Open Favorite Outfits Drawer", 0.85, 0.85, 0.85)
             GameTooltip:AddLine("|cFF00FF00Drag Outfit Here:|r Add to Drawer", 0.85, 0.85, 0.85)
             if not (UIBigginsDB and UIBigginsDB.lockOutfitDrawer) then
-                GameTooltip:AddLine("|cFF00FF00Drag Button:|r Move", 0.85, 0.85, 0.85)
+                GameTooltip:AddLine("|cFF00FF00Shift + Drag:|r Move", 0.85, 0.85, 0.85)
             end
         end
         GameTooltip:Show()

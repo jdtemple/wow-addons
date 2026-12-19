@@ -34,7 +34,8 @@ button:SetSize(45, 45)
 button:SetMovable(true)
 button:SetClampedToScreen(true)
 button:RegisterForDrag("LeftButton")
-button:RegisterForClicks("LeftButtonDown", "LeftButtonUp", "RightButtonUp")
+button:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+button:SetAttribute("useOnKeyDown", false)
 button:Hide()
 addon.button = button
 
@@ -234,7 +235,7 @@ local function ShowButtonTooltip(self)
             GameTooltip:AddLine("|cFF00FF00Left-Click:|r Use / Open / Study")
         end
         if not db.locked then
-            GameTooltip:AddLine("|cFF888888Shift + Drag:|r Move Button")
+            GameTooltip:AddLine("|cFF888888Shift + Drag:|r Move")
         else
             GameTooltip:AddLine("|cFF888888Position Locked (Unlock in Settings to move)|r")
         end
@@ -282,7 +283,7 @@ local function ShowButtonTooltip(self)
         GameTooltip:AddLine("No unconsumed knowledge items in your bags.", 1, 1, 1)
         GameTooltip:AddLine(" ")
         if not db.locked then
-            GameTooltip:AddLine("|cFF888888Shift + Drag:|r Move Button")
+            GameTooltip:AddLine("|cFF888888Shift + Drag:|r Move")
         else
             GameTooltip:AddLine("|cFF888888Position Locked (Unlock in Settings to move)|r")
         end
