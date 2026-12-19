@@ -1,3 +1,8 @@
+# Angler Biggins v2.4.0 (2026-12-18)
+
+### Added
+- **Magnetic Button Snapping (Modules/Drawer.lua, LibBigginsSuite.lua v1.2.0)**: Wired `AnglerBigginsDrawerButton` to the shared **Biggins AddOns** magnetic snap engine during `Shift + Drag` (snaps cleanly to other Biggins floating buttons and visible, non-empty Blizzard action bar buttons with a `4px` gap; hold `Alt` to bypass).
+
 # Angler Biggins v2.3.2 (2026-12-18)
 
 ### Changed

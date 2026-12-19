@@ -646,11 +646,22 @@ local function EnsureAnchorButton()
         local cursorType = GetCursorInfo and GetCursorInfo()
         if cursorType == "item" or cursorType == "toy" then return end
         addon:HideDrawer()
+        self.isSnapDragging = true
         self:SetFrameStrata("DIALOG")
+        local suite = _G["LibBigginsSuite"]
+        if suite and suite.StartSnapDrag and suite:StartSnapDrag(self) then
+            return
+        end
         self:StartMoving()
     end)
 
     btn:SetScript("OnDragStop", function(self)
+        if not self.isSnapDragging then return end
+        self.isSnapDragging = false
+        local suite = _G["LibBigginsSuite"]
+        if suite and suite.StopSnapDrag then
+            suite:StopSnapDrag(self)
+        end
         self:StopMovingOrSizing()
         self:SetFrameStrata("HIGH")
         SaveButtonPosition(self)

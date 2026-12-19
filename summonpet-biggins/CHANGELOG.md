@@ -1,3 +1,8 @@
+# SummonPet Biggins v1.7.0 (2026-12-18)
+
+### Added
+- **Magnetic Button Snapping (Modules/Drawer.lua, LibBigginsSuite.lua v1.2.0)**: Wired `SummonPetBigginsDrawerButton` to the shared **Biggins AddOns** magnetic snap engine during `Shift + Drag` (snaps cleanly to other Biggins floating buttons and visible, non-empty Blizzard action bar buttons with a `4px` gap; hold `Alt` to bypass).
+
 # SummonPet Biggins v1.6.5 (2026-12-18)
 
 ### Changed

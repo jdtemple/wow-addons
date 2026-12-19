@@ -1,5 +1,9 @@
 # LibBigginsSuite Changelog
 
+## v1.2.0 (2026-12-18)
+### Added
+- **Magnetic Button Snapping (`LibBigginsSuite.lua`, `MINOR = 20`)**: Added shared magnetic drag-snapping (`StartSnapDrag` / `StopSnapDrag`) with `4px` action-bar spacing and center alignment across all Biggins floating buttons and visible Blizzard action bar buttons, scale-normalized via `GetEffectiveScale()`, `Alt` bypass while dragging, and a **Magnetic Button Snapping** toggle on the **Biggins AddOns** parent panel.
+
 ## v1.1.0 (2026-12-17)
 ### Added
 - **Suite Minimap Button (`LibBigginsSuite.lua`, `MINOR = 19`)**: Added `BigginsSuiteMinimapButton` around the minimap with `suite-logo.jpg`, Left-Click to open the **Biggins AddOns** settings panel, Right-Click `MenuUtil` quick-jump menu for all loaded suite addons, draggable minimap positioning, **Show Minimap Button** toggle on the parent panel, and shared `suiteMinimap` SavedVariables persistence across loaded Biggins addon DBs.

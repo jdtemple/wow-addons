@@ -5,7 +5,7 @@
     Compatibility: World of Warcraft: Midnight / The War Within (Patch 11.x - 12.x)
 ============================================================================== ]]--
 
-local MAJOR, MINOR = "LibBigginsSuite-1.0", 19
+local MAJOR, MINOR = "LibBigginsSuite-1.0", 20
 local Suite = _G["LibBigginsSuite"]
 if Suite and Suite.minor and Suite.minor >= MINOR then return end
 
@@ -22,14 +22,19 @@ local Minimap         = Minimap
 local GameTooltip     = GameTooltip
 local InCombatLockdown = InCombatLockdown
 local GetCursorPosition = GetCursorPosition
+local IsAltKeyDown    = IsAltKeyDown
 local C_AddOns        = C_AddOns
 local C_Timer         = C_Timer
 local type            = type
+local math_abs        = math.abs
 local math_atan2      = math.atan2
 local math_cos        = math.cos
+local math_max        = math.max
+local math_min        = math.min
 local math_sin        = math.sin
 local math_deg        = math.deg
 local math_rad        = math.rad
+local wipe            = wipe
 
 local function IsAddOnLoadedSafe(addonName)
     if C_AddOns and C_AddOns.IsAddOnLoaded then
@@ -116,6 +121,269 @@ local function SaveSuiteMinimapConfig(show, angle)
             end
         end
     end
+end
+
+local function GetSuiteSnapEnabled()
+    for i = 1, #SUITE_DB_NAMES do
+        local db = _G[SUITE_DB_NAMES[i]]
+        if type(db) == "table" and type(db.suiteSettings) == "table" and db.suiteSettings.snap ~= nil then
+            return db.suiteSettings.snap ~= false
+        end
+    end
+    return true
+end
+
+local function SaveSuiteSnapEnabled(enabled)
+    for i = 1, #SUITE_DB_NAMES do
+        local db = _G[SUITE_DB_NAMES[i]]
+        if type(db) == "table" then
+            if type(db.suiteSettings) ~= "table" then
+                db.suiteSettings = {}
+            end
+            db.suiteSettings.snap = enabled and true or false
+        end
+    end
+end
+
+function Suite:SetSnapEnabled(enabled)
+    local val = enabled and true or false
+    SaveSuiteSnapEnabled(val)
+    if self.snapCheckButton then
+        self.snapCheckButton:SetChecked(val)
+    end
+end
+
+local SNAP_GAP = 4
+local SNAP_THRESHOLD = 9
+local ALIGN_THRESHOLD = 9
+
+local registeredSnapButtons = {}
+local activeSnapTargets = {}
+local snapDragFrame = nil
+local snapDragBtn = nil
+local snapDragOffsetX = 0
+local snapDragOffsetY = 0
+
+local KNOWN_BIGGINS_BUTTONS = {
+    "AnglerBigginsDrawerButton",
+    "KnowledgeBigginsButton",
+    "SummonPetBigginsDrawerButton",
+    "UIBigginsOutfitDrawerButton",
+}
+
+local BLIZZ_BAR_PREFIXES = {
+    "ActionButton",
+    "MultiBarBottomLeftButton",
+    "MultiBarBottomRightButton",
+    "MultiBarRightButton",
+    "MultiBarLeftButton",
+    "MultiBar5Button",
+    "MultiBar6Button",
+    "MultiBar7Button",
+}
+
+function Suite:RegisterSnapButton(btn)
+    if not btn then return end
+    if btn.HookScript and not btn.__bigginsSnapDownHooked then
+        btn.__bigginsSnapDownHooked = true
+        btn:HookScript("OnMouseDown", function(self, mouseButton)
+            if mouseButton ~= "LeftButton" then return end
+            local uiScale = UIParent:GetEffectiveScale() or 1
+            local bx, by = self:GetCenter()
+            local curX, curY = GetCursorPosition()
+            if bx and by then
+                local bScale = (self.GetEffectiveScale and self:GetEffectiveScale()) or uiScale
+                local ratio = bScale / uiScale
+                self.__snapDownOffsetX = (bx * ratio) - (curX / uiScale)
+                self.__snapDownOffsetY = (by * ratio) - (curY / uiScale)
+            end
+        end)
+    end
+    for i = 1, #registeredSnapButtons do
+        if registeredSnapButtons[i] == btn then return end
+    end
+    registeredSnapButtons[#registeredSnapButtons + 1] = btn
+end
+
+local function AddSnapTargetIfValid(target, draggingBtn, uiScale, requireAction)
+    if not target or target == draggingBtn then return end
+    if not (target.IsVisible and target:IsVisible()) then return end
+    if target.GetEffectiveAlpha and target:GetEffectiveAlpha() <= 0.05 then return end
+    if requireAction then
+        if not (target.action and HasAction and HasAction(target.action)) then
+            return
+        end
+    end
+    local left, right, top, bottom = target:GetLeft(), target:GetRight(), target:GetTop(), target:GetBottom()
+    if not (left and right and top and bottom) then return end
+    local tScale = (target.GetEffectiveScale and target:GetEffectiveScale()) or uiScale
+    local ratio = tScale / uiScale
+    left = left * ratio
+    right = right * ratio
+    top = top * ratio
+    bottom = bottom * ratio
+    activeSnapTargets[#activeSnapTargets + 1] = {
+        left   = left,
+        right  = right,
+        top    = top,
+        bottom = bottom,
+        cx     = (left + right) * 0.5,
+        cy     = (top + bottom) * 0.5,
+    }
+end
+
+local function CollectSnapTargets(draggingBtn, uiScale)
+    wipe(activeSnapTargets)
+    local seen = {}
+    for i = 1, #registeredSnapButtons do
+        local b = registeredSnapButtons[i]
+        if b and not seen[b] then
+            seen[b] = true
+            AddSnapTargetIfValid(b, draggingBtn, uiScale)
+        end
+    end
+    for i = 1, #KNOWN_BIGGINS_BUTTONS do
+        local b = _G[KNOWN_BIGGINS_BUTTONS[i]]
+        if b and not seen[b] then
+            seen[b] = true
+            AddSnapTargetIfValid(b, draggingBtn, uiScale)
+        end
+    end
+    for i = 1, #BLIZZ_BAR_PREFIXES do
+        local prefix = BLIZZ_BAR_PREFIXES[i]
+        for slot = 1, 12 do
+            local b = _G[prefix .. slot]
+            if b and not seen[b] then
+                seen[b] = true
+                AddSnapTargetIfValid(b, draggingBtn, uiScale, true)
+            end
+        end
+    end
+end
+
+local function SnapDrag_OnUpdate()
+    local btn = snapDragBtn
+    if not btn then return end
+    local uiScale = UIParent:GetEffectiveScale() or 1
+    local curX, curY = GetCursorPosition()
+    local cx = (curX / uiScale) + snapDragOffsetX
+    local cy = (curY / uiScale) + snapDragOffsetY
+
+    local halfW = (btn:GetWidth() or 45) * 0.5
+    local halfH = (btn:GetHeight() or 45) * 0.5
+
+    if GetSuiteSnapEnabled() and not (IsAltKeyDown and IsAltKeyDown()) then
+        local bestDistX = SNAP_THRESHOLD + 1
+        local bestDistY = SNAP_THRESHOLD + 1
+        local snapX, snapY = nil, nil
+
+        for i = 1, #activeSnapTargets do
+            local t = activeSnapTargets[i]
+            local dxCenter = math_abs(cx - t.cx)
+            local dyCenter = math_abs(cy - t.cy)
+            local tHalfW = (t.right - t.left) * 0.5
+            local tHalfH = (t.top - t.bottom) * 0.5
+
+            -- Horizontal neighbor snap (Left / Right of target, when vertically overlapping)
+            if dyCenter <= (halfH + tHalfH) then
+                local dRight = math_abs((cx - halfW) - (t.right + SNAP_GAP))
+                if dRight < bestDistX then
+                    bestDistX = dRight
+                    snapX = t.right + SNAP_GAP + halfW
+                    if dyCenter <= ALIGN_THRESHOLD then
+                        snapY = t.cy
+                        bestDistY = dyCenter
+                    end
+                end
+                local dLeft = math_abs((cx + halfW) - (t.left - SNAP_GAP))
+                if dLeft < bestDistX then
+                    bestDistX = dLeft
+                    snapX = t.left - SNAP_GAP - halfW
+                    if dyCenter <= ALIGN_THRESHOLD then
+                        snapY = t.cy
+                        bestDistY = dyCenter
+                    end
+                end
+            end
+
+            -- Vertical neighbor snap (Above / Below target, when horizontally overlapping)
+            if dxCenter <= (halfW + tHalfW) then
+                local dTop = math_abs((cy - halfH) - (t.top + SNAP_GAP))
+                if dTop < bestDistY then
+                    bestDistY = dTop
+                    snapY = t.top + SNAP_GAP + halfH
+                    if dxCenter <= ALIGN_THRESHOLD then
+                        snapX = t.cx
+                        bestDistX = dxCenter
+                    end
+                end
+                local dBottom = math_abs((cy + halfH) - (t.bottom - SNAP_GAP))
+                if dBottom < bestDistY then
+                    bestDistY = dBottom
+                    snapY = t.bottom - SNAP_GAP - halfH
+                    if dxCenter <= ALIGN_THRESHOLD then
+                        snapX = t.cx
+                        bestDistX = dxCenter
+                    end
+                end
+            end
+        end
+
+        if snapX then cx = snapX end
+        if snapY then cy = snapY end
+    end
+
+    local uiW = UIParent:GetWidth() or 1920
+    local uiH = UIParent:GetHeight() or 1080
+    cx = math_max(halfW, math_min(uiW - halfW, cx))
+    cy = math_max(halfH, math_min(uiH - halfH, cy))
+
+    local uiCx, uiCy = UIParent:GetCenter()
+    uiCx = uiCx or (uiW * 0.5)
+    uiCy = uiCy or (uiH * 0.5)
+    btn:ClearAllPoints()
+    btn:SetPoint("CENTER", UIParent, "CENTER", cx - uiCx, cy - uiCy)
+end
+
+function Suite:StartSnapDrag(btn)
+    if not btn or (InCombatLockdown and InCombatLockdown()) then return false end
+    self:RegisterSnapButton(btn)
+    local uiScale = UIParent:GetEffectiveScale() or 1
+    local bx, by = btn:GetCenter()
+    local curX, curY = GetCursorPosition()
+    if not (bx and by) then return false end
+
+    if btn.__snapDownOffsetX ~= nil and btn.__snapDownOffsetY ~= nil then
+        snapDragOffsetX = btn.__snapDownOffsetX
+        snapDragOffsetY = btn.__snapDownOffsetY
+    else
+        local bScale = (btn.GetEffectiveScale and btn:GetEffectiveScale()) or uiScale
+        local ratio = bScale / uiScale
+        snapDragOffsetX = (bx * ratio) - (curX / uiScale)
+        snapDragOffsetY = (by * ratio) - (curY / uiScale)
+    end
+    snapDragBtn = btn
+    CollectSnapTargets(btn, uiScale)
+
+    if not snapDragFrame then
+        snapDragFrame = CreateFrame("Frame")
+    end
+    snapDragFrame:SetScript("OnUpdate", SnapDrag_OnUpdate)
+    return true
+end
+
+function Suite:StopSnapDrag(btn)
+    if snapDragFrame then
+        snapDragFrame:SetScript("OnUpdate", nil)
+    end
+    if btn then
+        btn.__snapDownOffsetX = nil
+        btn.__snapDownOffsetY = nil
+    end
+    if snapDragBtn == btn then
+        snapDragBtn = nil
+    end
+    wipe(activeSnapTargets)
 end
 
 local function OpenSettingsCategory(catID)
@@ -348,13 +616,22 @@ function Suite:GetOrCreateParentCategory(addonDir)
     addonsHeader:SetText("Installed Suite Modules:")
 
     local minimapCheck = CreateFrame("CheckButton", nil, scrollChild, "InterfaceOptionsCheckButtonTemplate")
-    minimapCheck:SetPoint("TOPRIGHT", line, "BOTTOMRIGHT", -130, -8)
+    minimapCheck:SetPoint("TOPRIGHT", line, "BOTTOMRIGHT", -130, -4)
     minimapCheck.Text:SetText("Show Minimap Button")
     minimapCheck.Text:SetFontObject("GameFontHighlightSmall")
     minimapCheck:SetScript("OnClick", function(cb)
         Suite:SetMinimapButtonShown(cb:GetChecked())
     end)
     self.minimapCheckButton = minimapCheck
+
+    local snapCheck = CreateFrame("CheckButton", nil, scrollChild, "InterfaceOptionsCheckButtonTemplate")
+    snapCheck:SetPoint("TOPLEFT", minimapCheck, "BOTTOMLEFT", 0, 2)
+    snapCheck.Text:SetText("Magnetic Button Snapping")
+    snapCheck.Text:SetFontObject("GameFontHighlightSmall")
+    snapCheck:SetScript("OnClick", function(cb)
+        Suite:SetSnapEnabled(cb:GetChecked())
+    end)
+    self.snapCheckButton = snapCheck
 
     -- Dynamic rows for each addon (alphabetical, zero hardcoded versions)
     local modules = {
@@ -436,6 +713,9 @@ function Suite:GetOrCreateParentCategory(addonDir)
         local showMinimap = GetSuiteMinimapConfig()
         if Suite.minimapCheckButton then
             Suite.minimapCheckButton:SetChecked(showMinimap)
+        end
+        if Suite.snapCheckButton then
+            Suite.snapCheckButton:SetChecked(GetSuiteSnapEnabled())
         end
 
         local scrollW = scrollFrame:GetWidth()
@@ -598,6 +878,12 @@ local function FlushPendingSubcategories()
         Suite:Refresh()
     end
     EnsureMinimapButton()
+    for i = 1, #KNOWN_BIGGINS_BUTTONS do
+        local b = _G[KNOWN_BIGGINS_BUTTONS[i]]
+        if b then
+            Suite:RegisterSnapButton(b)
+        end
+    end
 end
 
 function Suite:RegisterSubcategory(addonDir, panel, shortName)

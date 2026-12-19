@@ -2,7 +2,7 @@
 ## Title: |cFFFFD100SummonPet Biggins|r
 ## Notes: Lightweight, event-driven companion pet summoner with a floating Pinned Pets drawer, native keybind, zero PetJournal hooking, and clean settings.
 ## Author: Biggins
-## Version: 1.6.5
+## Version: 1.7.0
 ## SavedVariables: SummonPetBigginsDB
 ## Category: Collections
 ## IconTexture: Interface\AddOns\SummonPetBiggins\logo.jpg

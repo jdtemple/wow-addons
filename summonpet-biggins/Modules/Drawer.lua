@@ -558,11 +558,22 @@ local function EnsureAnchorButton()
         if SummonPetBigginsDB and SummonPetBigginsDB.drawerLocked then return end
         if GetCursorInfo and GetCursorInfo() == "battlepet" then return end
         addon:HideDrawer()
+        self.isSnapDragging = true
         self:SetFrameStrata("HIGH")
+        local suite = _G["LibBigginsSuite"]
+        if suite and suite.StartSnapDrag and suite:StartSnapDrag(self) then
+            return
+        end
         self:StartMoving()
     end)
 
     btn:SetScript("OnDragStop", function(self)
+        if not self.isSnapDragging then return end
+        self.isSnapDragging = false
+        local suite = _G["LibBigginsSuite"]
+        if suite and suite.StopSnapDrag then
+            suite:StopSnapDrag(self)
+        end
         self:StopMovingOrSizing()
         self:SetFrameStrata("MEDIUM")
         SaveButtonPosition(self)

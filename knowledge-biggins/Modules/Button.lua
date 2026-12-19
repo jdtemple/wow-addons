@@ -84,15 +84,23 @@ button:SetScript("OnDragStart", function(self)
     if InCombatLockdown() then return end
     local db = KnowledgeBigginsDB or addon.defaults
     if not db.locked and IsShiftKeyDown() then
-        self:StartMoving()
         self.isMoving = true
+        local suite = _G["LibBigginsSuite"]
+        if suite and suite.StartSnapDrag and suite:StartSnapDrag(self) then
+            return
+        end
+        self:StartMoving()
     end
 end)
 
 button:SetScript("OnDragStop", function(self)
     if not self.isMoving then return end
-    self:StopMovingOrSizing()
     self.isMoving = false
+    local suite = _G["LibBigginsSuite"]
+    if suite and suite.StopSnapDrag then
+        suite:StopSnapDrag(self)
+    end
+    self:StopMovingOrSizing()
     local point, _, _, xOfs, yOfs = self:GetPoint()
     local db = KnowledgeBigginsDB or addon.defaults
     db.point = point or "CENTER"

@@ -1,5 +1,9 @@
 # UI Biggins Changelog
 
+## v1.9.0 (2026-12-18)
+### Added
+- **Magnetic Button Snapping (Modules/OutfitDrawer.lua, LibBigginsSuite.lua v1.2.0)**: Wired `UIBigginsOutfitDrawerButton` to the shared **Biggins AddOns** magnetic snap engine during `Shift + Drag` (snaps cleanly to other Biggins floating buttons and visible, non-empty Blizzard action bar buttons with a `4px` gap; hold `Alt` to bypass).
+
 ## v1.8.2 (2026-12-18)
 ### Changed
 - **Unified Floating Button Dragging (Modules/OutfitDrawer.lua)**: Standardized moving `UIBigginsOutfitDrawerButton` to **Shift + Left-Click Drag** when unlocked (matching the rest of the suite) and updated the hover tooltip.

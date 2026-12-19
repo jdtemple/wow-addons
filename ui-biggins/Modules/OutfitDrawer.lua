@@ -710,11 +710,22 @@ local function EnsureAnchorButton()
         if UIBigginsDB and UIBigginsDB.lockOutfitDrawer then return end
         if GetCursorInfo and GetCursorInfo() == "outfit" then return end
         OutfitDrawer:Hide()
+        self.isSnapDragging = true
         self:SetFrameStrata("HIGH")
+        local suite = _G["LibBigginsSuite"]
+        if suite and suite.StartSnapDrag and suite:StartSnapDrag(self) then
+            return
+        end
         self:StartMoving()
     end)
 
     btn:SetScript("OnDragStop", function(self)
+        if not self.isSnapDragging then return end
+        self.isSnapDragging = false
+        local suite = _G["LibBigginsSuite"]
+        if suite and suite.StopSnapDrag then
+            suite:StopSnapDrag(self)
+        end
         self:StopMovingOrSizing()
         self:SetFrameStrata("MEDIUM")
         SaveButtonPosition(self)
