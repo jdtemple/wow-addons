@@ -1,3 +1,8 @@
+# SummonPet Biggins v1.6.4 (2026-12-18)
+
+### Fixed
+- **Pinned Pet Anchor Icon on Login (`Modules/Drawer.lua`, `SummonPetBiggins.lua`)**: `UpdateDrawerAnchorIcon()` now checks `db.drawerPets` for the pinned pet's cached icon before falling back to `drawerPets[1]`, and refreshes automatically on `PET_JOURNAL_LIST_UPDATE` and `COMPANION_UPDATE` (`CRITTER`), preventing the floating button from showing the first drawer pet on login when another pet is pinned.
+
 # SummonPet Biggins v1.6.3 (2026-12-18)
 
 ### Changed

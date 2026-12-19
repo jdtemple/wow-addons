@@ -116,14 +116,28 @@ end
 function addon:UpdateDrawerAnchorIcon()
     if not anchorButton or not anchorButton.Icon then return end
     local db = SummonPetBigginsDB
-    if db and db.pinnedPetGUID and C_PetJournal and C_PetJournal.GetPetInfoByPetID then
-        local _, _, _, _, _, _, _, _, icon = C_PetJournal.GetPetInfoByPetID(db.pinnedPetGUID)
-        if icon then
-            anchorButton.Icon:SetTexture(icon)
-            return
+    local pets = db and db.drawerPets
+    if db and db.pinnedPetGUID then
+        if C_PetJournal and C_PetJournal.GetPetInfoByPetID then
+            local _, _, _, _, _, _, _, _, icon = C_PetJournal.GetPetInfoByPetID(db.pinnedPetGUID)
+            if icon then
+                anchorButton.Icon:SetTexture(icon)
+                return
+            end
+        end
+        if pets then
+            for i = 1, #pets do
+                local entry = pets[i]
+                if entry and entry.guid == db.pinnedPetGUID then
+                    local _, icon = GetPetDisplayInfo(entry)
+                    if icon then
+                        anchorButton.Icon:SetTexture(icon)
+                        return
+                    end
+                end
+            end
         end
     end
-    local pets = db and db.drawerPets
     if pets and pets[1] then
         local _, icon = GetPetDisplayInfo(pets[1])
         anchorButton.Icon:SetTexture(icon or DEFAULT_ICON)

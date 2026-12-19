@@ -14,7 +14,7 @@
 
 local addonName, addon = ...
 _G["SummonPetBiggins"] = addon
-addon.version = "1.6.3"
+addon.version = "1.6.4"
 
 -- Localize Keybinding Labels in WoW Settings
 _G["BINDING_HEADER_SUMMONPETBIGGINS_HEADER"] = "SummonPet Biggins"
@@ -122,6 +122,8 @@ local function OnPlayerLogin(frameRef)
     frameRef:RegisterUnitEvent("UNIT_SPELLCAST_INTERRUPTED", "player")
     frameRef:RegisterUnitEvent("UNIT_SPELLCAST_CHANNEL_START", "player")
     frameRef:RegisterUnitEvent("UNIT_SPELLCAST_CHANNEL_STOP", "player")
+    frameRef:RegisterEvent("PET_JOURNAL_LIST_UPDATE")
+    frameRef:RegisterEvent("COMPANION_UPDATE")
 
     -- Hook forward movement and autorun for grounded mount summoning
     if hooksecurefunc then
@@ -148,6 +150,17 @@ local function OnPlayerLogin(frameRef)
 end
 
 local eventHandlers = {
+    PET_JOURNAL_LIST_UPDATE = function()
+        if addon.UpdateDrawerAnchorIcon then
+            addon:UpdateDrawerAnchorIcon()
+        end
+    end,
+
+    COMPANION_UPDATE = function(companionType)
+        if companionType == "CRITTER" and addon.UpdateDrawerAnchorIcon then
+            addon:UpdateDrawerAnchorIcon()
+        end
+    end,
     PLAYER_REGEN_ENABLED = function()
         if addon:ShouldDismissInStealth() or addon:ShouldDismissMounted() then
             addon:Dismiss(1)
