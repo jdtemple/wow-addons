@@ -34,6 +34,7 @@ addon.defaults = {
     scale = 1.0,
     locked = false,
     alwaysShow = false,
+    glowWhenQueued = true,
     detectOpenable = true,
     detectCollections = true,
     sortOrder = "name",
@@ -44,7 +45,7 @@ addon.defaults = {
 
 local KnowledgeBiggins = {}
 _G["KnowledgeBiggins"] = KnowledgeBiggins
-KnowledgeBiggins.version = "2.4.0"
+KnowledgeBiggins.version = "2.5.0"
 
 -- Native Blizzard Keybinding strings
 _G["BINDING_HEADER_KNOWLEDGEBIGGINS_HEADER"] = "Knowledge Biggins"

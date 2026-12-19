@@ -1,3 +1,8 @@
+# Knowledge Biggins v2.5.0 (2026-12-19)
+
+### Added
+- **Queued Item Button Glow (`Modules/Button.lua`, `Core/Options.lua`, `KnowledgeBiggins.lua`)**: Added a native action-bar proc glow (`UI-HUD-ActionBar-Proc-Loop-Flipbook`) around `KnowledgeBigginsButton` whenever unconsumed items are queued and ready to use, plus a **Glow When Items Queued** checkbox in Options (`glowWhenQueued = true` by default).
+
 # Knowledge Biggins v2.4.0 (2026-12-18)
 
 ### Added

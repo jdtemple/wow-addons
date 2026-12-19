@@ -317,6 +317,68 @@ button:SetScript("OnLeave", function(self)
 end)
 
 -- Update the popup button with current unstudied items
+local function EnsureButtonGlow()
+    if button.kbGlow then return button.kbGlow end
+
+    local glow = CreateFrame("Frame", nil, button)
+    glow:SetPoint("CENTER", button, "CENTER", 0, 0)
+    local w, h = button:GetSize()
+    glow:SetSize((w or 45) * 1.4, (h or 45) * 1.4)
+    glow:SetFrameLevel((button:GetFrameLevel() or 1) + 5)
+    glow:Hide()
+
+    local tex = glow:CreateTexture(nil, "OVERLAY")
+    tex:SetAllPoints(glow)
+    tex:SetBlendMode("ADD")
+
+    local hasFlipbook = C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo("UI-HUD-ActionBar-Proc-Loop-Flipbook")
+    if hasFlipbook then
+        tex:SetAtlas("UI-HUD-ActionBar-Proc-Loop-Flipbook")
+        local ag = glow:CreateAnimationGroup()
+        ag:SetLooping("REPEAT")
+        local fb = ag:CreateAnimation("FlipBook")
+        fb:SetTarget(tex)
+        fb:SetDuration(1.0)
+        fb:SetFlipBookRows(6)
+        fb:SetFlipBookColumns(5)
+        fb:SetFlipBookFrames(30)
+        glow.anim = ag
+    else
+        tex:SetTexture("Interface\\Buttons\\UI-ActionButton-Border")
+        tex:SetVertexColor(1, 0.85, 0.2, 0.85)
+        local ag = glow:CreateAnimationGroup()
+        ag:SetLooping("BOUNCE")
+        local alpha = ag:CreateAnimation("Alpha")
+        alpha:SetTarget(tex)
+        alpha:SetFromAlpha(0.35)
+        alpha:SetToAlpha(0.95)
+        alpha:SetDuration(0.65)
+        glow.anim = ag
+    end
+
+    button.kbGlow = glow
+    return glow
+end
+
+local function SetButtonGlow(show)
+    if show then
+        local glow = EnsureButtonGlow()
+        button.__bigginsGlowActive = true
+        glow:Show()
+        if glow.anim and not glow.anim:IsPlaying() then
+            glow.anim:Play()
+        end
+    else
+        button.__bigginsGlowActive = false
+        if button.kbGlow then
+            if button.kbGlow.anim and button.kbGlow.anim:IsPlaying() then
+                button.kbGlow.anim:Stop()
+            end
+            button.kbGlow:Hide()
+        end
+    end
+end
+
 function addon:UpdateKnowledgeButton()
     if InCombatLockdown() then
         addon.isUpdatePending = true
@@ -326,6 +388,7 @@ function addon:UpdateKnowledgeButton()
     local db = KnowledgeBigginsDB or addon.defaults
     if db.enabled == false then
         addon.currentLootedItem = nil
+        SetButtonGlow(false)
         button:Hide()
         if addon.HideProfessionDrawer then
             addon:HideProfessionDrawer()
@@ -369,6 +432,7 @@ function addon:UpdateKnowledgeButton()
 
     if #items == 0 then
         addon.currentLootedItem = nil
+        SetButtonGlow(false)
         if db.alwaysShow or not db.locked then
             button.Icon:SetTexture("Interface\\AddOns\\KnowledgeBiggins\\Media\\idle_icon.tga")
             button.Icon:SetDesaturated(false)
@@ -444,6 +508,7 @@ function addon:UpdateKnowledgeButton()
     button:SetAttribute("ctrl-macrotext2", "")
 
     button:Show()
+    SetButtonGlow(db.glowWhenQueued ~= false)
 
     -- Live refresh tooltip if player's mouse is currently hovering over the button
     if button:IsMouseOver() then

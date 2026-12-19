@@ -144,9 +144,14 @@ function addon:RegisterSettingsUI()
         addon:UpdateKnowledgeButton()
     end)
 
+    -- Checkbox 5: Glow When Items Queued (Indented 20px)
+    local cbGlow = CreateSettingCheckbox("glowWhenQueued", "Glow When Items Queued", "Displays the native action bar glow around the button whenever unconsumed items are ready in the queue.", "TOPLEFT", cbDetectCollections, "BOTTOMLEFT", 0, -8, function()
+        addon:UpdateKnowledgeButton()
+    end)
+
     -- Sort Order Dropdown (Indented 20px)
     local sortHeader = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-    sortHeader:SetPoint("TOPLEFT", cbDetectCollections, "BOTTOMLEFT", 0, -12)
+    sortHeader:SetPoint("TOPLEFT", cbGlow, "BOTTOMLEFT", 0, -12)
     sortHeader:SetText("Item Sort Order:")
 
     local sortChoices = {
@@ -437,6 +442,11 @@ function addon:RegisterSettingsUI()
             cbDetectCollections:SetChecked(db.detectCollections ~= false)
             cbDetectCollections:SetEnabled(isEnabled)
             cbDetectCollections:SetAlpha(isEnabled and 1.0 or 0.5)
+        end
+        if cbGlow then
+            cbGlow:SetChecked(db.glowWhenQueued ~= false)
+            cbGlow:SetEnabled(isEnabled)
+            cbGlow:SetAlpha(isEnabled and 1.0 or 0.5)
         end
         if UpdateSortDropdownVisual then
             UpdateSortDropdownVisual(db.sortOrder or "name")
