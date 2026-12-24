@@ -1,6 +1,7 @@
 local addonName, addon = ...
 
 local ipairs = ipairs
+local pairs = pairs
 local math_max = math.max
 local string_format = string.format
 
@@ -228,6 +229,55 @@ local function GetAvailableKnowledge(midnightSkillLine)
     return nil
 end
 
+local function CollectChildPaths(visited, pathID)
+    if not pathID or visited[pathID] then return end
+    visited[pathID] = true
+    local children = C_ProfSpecs.GetChildrenForPath and C_ProfSpecs.GetChildrenForPath(pathID)
+    if children then
+        for i = 1, #children do
+            CollectChildPaths(visited, children[i])
+        end
+    end
+end
+
+local function GetRemainingTreeKnowledge(midnightSkillLine, availableKnowledge)
+    if not midnightSkillLine or not C_ProfSpecs or not C_Traits or not C_Traits.GetNodeInfo then
+        return nil
+    end
+    if not C_ProfSpecs.GetConfigIDForSkillLine or not C_ProfSpecs.GetSpecTabIDsForSkillLine or not C_ProfSpecs.GetRootPathForTab then
+        return nil
+    end
+    local configID = C_ProfSpecs.GetConfigIDForSkillLine(midnightSkillLine)
+    local tabIDs = C_ProfSpecs.GetSpecTabIDsForSkillLine(midnightSkillLine)
+    if not configID or configID == 0 or not tabIDs or #tabIDs == 0 then
+        return nil
+    end
+
+    local pathIDs = {}
+    for i = 1, #tabIDs do
+        local rootPathID = C_ProfSpecs.GetRootPathForTab(tabIDs[i])
+        if rootPathID then
+            CollectChildPaths(pathIDs, rootPathID)
+        end
+    end
+
+    local spent = 0
+    local maxTotal = 0
+    for pathID in pairs(pathIDs) do
+        local nodeInfo = C_Traits.GetNodeInfo(configID, pathID)
+        if nodeInfo and nodeInfo.maxRanks and nodeInfo.maxRanks > 1 then
+            spent = spent + math_max(0, (nodeInfo.activeRank or 0) - 1)
+            maxTotal = maxTotal + (nodeInfo.maxRanks - 1)
+        end
+    end
+
+    if maxTotal <= 0 then
+        return nil
+    end
+    local unspent = availableKnowledge or 0
+    return math_max(0, (maxTotal - spent) - unspent)
+end
+
 local function GetCatchupInfo(currencyID)
     if not currencyID or not C_CurrencyInfo or not C_CurrencyInfo.GetCurrencyInfo then
         return nil
@@ -279,6 +329,16 @@ function addon:RefreshWeeklyStatus()
                     }
                 end
 
+                local availKP = GetAvailableKnowledge(cfg.midnightSkillLine)
+                local catchup = GetCatchupInfo(cfg.catchupCurrencyID)
+                if catchup and catchup.maxQuantity > 0 then
+                    local treeNeeded = GetRemainingTreeKnowledge(cfg.midnightSkillLine, availKP)
+                    if treeNeeded ~= nil and catchup.remaining > treeNeeded then
+                        catchup.remaining = treeNeeded
+                        catchup.maxQuantity = catchup.earned + treeNeeded
+                    end
+                end
+
                 summary[#summary + 1] = {
                     name = name or cfg.name,
                     skillLine = cfg.skillLine,
@@ -286,8 +346,8 @@ function addon:RefreshWeeklyStatus()
                     doneCount = doneCount,
                     totalCount = #cfg.checks,
                     checks = checks,
-                    availableKnowledge = GetAvailableKnowledge(cfg.midnightSkillLine),
-                    catchup = GetCatchupInfo(cfg.catchupCurrencyID),
+                    availableKnowledge = availKP,
+                    catchup = catchup,
                 }
             end
         end

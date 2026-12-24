@@ -1,3 +1,8 @@
+# Knowledge Biggins v2.6.0 (2026-12-23)
+
+### Changed
+- **Tree-Capped Weekly Catch-Up Display (`Core/Weekly.lua`)**: Inspects each profession's Midnight specialization tree via `C_ProfSpecs` and `C_Traits.GetNodeInfo()` to cap displayed catch-up points to what the tree can actually still spend (minus unspent KP), showing **`Maxed`** in green once a profession's specialization trees are complete instead of counting unused Blizzard catch-up headroom.
+
 # Knowledge Biggins v2.5.0 (2026-12-19)
 
 ### Added
