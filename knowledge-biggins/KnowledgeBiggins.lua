@@ -35,6 +35,7 @@ addon.defaults = {
     locked = false,
     alwaysShow = false,
     glowWhenQueued = true,
+    showSkillProgress = true,
     detectOpenable = true,
     detectCollections = true,
     sortOrder = "name",
@@ -45,7 +46,7 @@ addon.defaults = {
 
 local KnowledgeBiggins = {}
 _G["KnowledgeBiggins"] = KnowledgeBiggins
-KnowledgeBiggins.version = "2.8.0"
+KnowledgeBiggins.version = "2.8.1"
 
 -- Native Blizzard Keybinding strings
 _G["BINDING_HEADER_KNOWLEDGEBIGGINS_HEADER"] = "Knowledge Biggins"
@@ -112,27 +113,6 @@ local FISHING_SKILL_LINES = {
     2876, -- Khaz Algar Fishing
     2911, -- Midnight Fishing
 }
-
-local function PrintSkillMsg(msg)
-    local formatted = "|cFFFFD100Knowledge Biggins:|r " .. msg
-    local numWindows = _G.NUM_CHAT_WINDOWS or 10
-    if not _G.GetChatWindowMessages or not _G.GetChatWindowInfo then
-        print(formatted)
-        return
-    end
-    for i = 1, numWindows do
-        local chatFrame = _G["ChatFrame" .. i]
-        local _, _, _, _, _, _, isShown, _, isDocked = _G.GetChatWindowInfo(i)
-        if chatFrame and (isShown or isDocked) then
-            for _, msgType in ipairs({ _G.GetChatWindowMessages(i) }) do
-                if msgType == "SKILL" then
-                    chatFrame:AddMessage(formatted)
-                    break
-                end
-            end
-        end
-    end
-end
 
 local function GetSkillMaxLevel(skillName)
     if C_TradeSkillUI and C_TradeSkillUI.GetProfessionInfoBySkillLineID then
@@ -323,16 +303,17 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1, ...)
             addon:UpdateKnowledgeButton()
         end
     elseif event == "CHAT_MSG_SKILL" then
-        if type(arg1) == "string" and SKILL_RANK_UP_PATTERN then
+        local db = KnowledgeBigginsDB or addon.defaults
+        if db.enabled ~= false and db.showSkillProgress ~= false and type(arg1) == "string" and SKILL_RANK_UP_PATTERN then
             local skillName, rankStr = arg1:match(SKILL_RANK_UP_PATTERN)
             local newRank = tonumber(rankStr)
             if skillName and newRank then
                 local maxSkill = GetSkillMaxLevel(skillName)
                 if maxSkill then
                     if newRank >= maxSkill then
-                        PrintSkillMsg(string_format("%s |cFF00FF00%d/%d (Maxed!)|r", skillName, newRank, maxSkill))
+                        addon:PrintMsg(string_format("%s |cFF00FF00%d/%d (Maxed!)|r", skillName, newRank, maxSkill))
                     else
-                        PrintSkillMsg(string_format("%s |cFFFFD100%d/%d|r", skillName, newRank, maxSkill))
+                        addon:PrintMsg(string_format("%s |cFFFFD100%d/%d|r", skillName, newRank, maxSkill))
                     end
                 end
             end

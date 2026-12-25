@@ -149,9 +149,15 @@ function addon:RegisterSettingsUI()
         addon:UpdateKnowledgeButton()
     end)
 
+    -- Checkbox 6: Show Skill-Up Progress in Chat (Indented 20px)
+    local cbShowSkillProgress = CreateSettingCheckbox("showSkillProgress", "Show Skill-Up Progress in Chat", "Prints a chat line showing your current skill vs. expansion cap (e.g., 45/200) whenever a profession skills up.", "TOPLEFT", cbGlow, "BOTTOMLEFT", 0, -8, function(val)
+        local status = val and "|cFF00FF00Enabled|r" or "|cFFFF0000Disabled|r"
+        addon:PrintMsg("Skill-Up Progress in Chat is now " .. status .. ".")
+    end)
+
     -- Sort Order Dropdown (Indented 20px)
     local sortHeader = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-    sortHeader:SetPoint("TOPLEFT", cbGlow, "BOTTOMLEFT", 0, -12)
+    sortHeader:SetPoint("TOPLEFT", cbShowSkillProgress, "BOTTOMLEFT", 0, -12)
     sortHeader:SetText("Item Sort Order:")
 
     local sortChoices = {
@@ -447,6 +453,11 @@ function addon:RegisterSettingsUI()
             cbGlow:SetChecked(db.glowWhenQueued ~= false)
             cbGlow:SetEnabled(isEnabled)
             cbGlow:SetAlpha(isEnabled and 1.0 or 0.5)
+        end
+        if cbShowSkillProgress then
+            cbShowSkillProgress:SetChecked(db.showSkillProgress ~= false)
+            cbShowSkillProgress:SetEnabled(isEnabled)
+            cbShowSkillProgress:SetAlpha(isEnabled and 1.0 or 0.5)
         end
         if UpdateSortDropdownVisual then
             UpdateSortDropdownVisual(db.sortOrder or "name")

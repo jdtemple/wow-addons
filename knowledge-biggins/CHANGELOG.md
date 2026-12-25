@@ -1,3 +1,8 @@
+# Knowledge Biggins v2.8.1 (2026-12-25)
+
+### Changed
+- **Configurable & Filter-Independent Skill-Up Progress (`KnowledgeBiggins.lua`, `Core/Options.lua`)**: Added a **Show Skill-Up Progress in Chat** checkbox in Options (`showSkillProgress = true` by default) and switched output to `PrintMsg()` independent of Blizzard's Skill chat filter, so you can disable the redundant stock skill-up messages without silencing Knowledge Biggins.
+
 # Knowledge Biggins v2.8.0 (2026-12-25)
 
 ### Added
