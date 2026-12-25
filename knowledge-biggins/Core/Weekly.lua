@@ -330,9 +330,9 @@ function addon:RefreshWeeklyStatus()
                 end
 
                 local availKP = GetAvailableKnowledge(cfg.midnightSkillLine)
+                local treeNeeded = GetRemainingTreeKnowledge(cfg.midnightSkillLine, availKP)
                 local catchup = GetCatchupInfo(cfg.catchupCurrencyID)
                 if catchup and catchup.maxQuantity > 0 then
-                    local treeNeeded = GetRemainingTreeKnowledge(cfg.midnightSkillLine, availKP)
                     if treeNeeded ~= nil and catchup.remaining > treeNeeded then
                         catchup.remaining = treeNeeded
                         catchup.maxQuantity = catchup.earned + treeNeeded
@@ -347,6 +347,7 @@ function addon:RefreshWeeklyStatus()
                     totalCount = #cfg.checks,
                     checks = checks,
                     availableKnowledge = availKP,
+                    treeMaxed = (treeNeeded == 0),
                     catchup = catchup,
                 }
             end
@@ -355,6 +356,16 @@ function addon:RefreshWeeklyStatus()
 
     addon.weeklySummary = summary
     return summary
+end
+
+local function FormatMaxedText(catchup, mutedCounts)
+    if catchup and catchup.maxQuantity > 0 then
+        if mutedCounts then
+            return string_format("|cFF00FF00Maxed|r |cFF888888(%d/%d)|r", catchup.earned, catchup.maxQuantity)
+        end
+        return string_format("|cFF00FF00Maxed|r (%d/%d)", catchup.earned, catchup.maxQuantity)
+    end
+    return "|cFF00FF00Maxed|r"
 end
 
 function addon:AppendWeeklyTooltipLines(tooltip)
@@ -366,30 +377,38 @@ function addon:AppendWeeklyTooltipLines(tooltip)
     tooltip:AddLine("|cFFFFD100Midnight Weekly Knowledge:|r")
 
     for _, prof in ipairs(summary) do
-        local progressColor = (prof.doneCount >= prof.totalCount) and "|cFF00FF00" or "|cFFFFD100"
         local unspentStr = (prof.availableKnowledge and prof.availableKnowledge > 0)
             and string_format(" |cFF00FF00(%d to spend)|r", prof.availableKnowledge)
             or ""
-        tooltip:AddDoubleLine(
-            string_format("|cFFFFFFFF%s|r%s", prof.name, unspentStr),
-            string_format("%s%d/%d|r", progressColor, prof.doneCount, prof.totalCount)
-        )
 
-        for _, check in ipairs(prof.checks) do
-            tooltip:AddDoubleLine("  " .. check.label, FormatCheckStatus(check), 0.8, 0.8, 0.8)
-        end
+        if prof.treeMaxed then
+            tooltip:AddDoubleLine(
+                string_format("|cFFFFFFFF%s|r%s", prof.name, unspentStr),
+                FormatMaxedText(prof.catchup, true)
+            )
+        else
+            local progressColor = (prof.doneCount >= prof.totalCount) and "|cFF00FF00" or "|cFFFFD100"
+            tooltip:AddDoubleLine(
+                string_format("|cFFFFFFFF%s|r%s", prof.name, unspentStr),
+                string_format("%s%d/%d|r", progressColor, prof.doneCount, prof.totalCount)
+            )
 
-        if prof.catchup then
-            local catchup = prof.catchup
-            local catchupText
-            if catchup.maxQuantity <= 0 then
-                catchupText = "|cFF888888N/A|r"
-            elseif catchup.remaining == 0 then
-                catchupText = string_format("|cFF00FF00Maxed|r |cFF888888(%d/%d)|r", catchup.earned, catchup.maxQuantity)
-            else
-                catchupText = string_format("|cFF00CCFF%d left|r |cFF888888(%d/%d)|r", catchup.remaining, catchup.earned, catchup.maxQuantity)
+            for _, check in ipairs(prof.checks) do
+                tooltip:AddDoubleLine("  " .. check.label, FormatCheckStatus(check), 0.8, 0.8, 0.8)
             end
-            tooltip:AddDoubleLine("  Catch-Up", catchupText, 0.8, 0.8, 0.8)
+
+            if prof.catchup then
+                local catchup = prof.catchup
+                local catchupText
+                if catchup.maxQuantity <= 0 then
+                    catchupText = "|cFF888888N/A|r"
+                elseif catchup.remaining == 0 then
+                    catchupText = FormatMaxedText(catchup, true)
+                else
+                    catchupText = string_format("|cFF00CCFF%d left|r |cFF888888(%d/%d)|r", catchup.remaining, catchup.earned, catchup.maxQuantity)
+                end
+                tooltip:AddDoubleLine("  Catch-Up", catchupText, 0.8, 0.8, 0.8)
+            end
         end
     end
 end
@@ -403,24 +422,29 @@ function addon:PrintWeeklySummary()
 
     addon:PrintMsg("Midnight Weekly Knowledge:")
     for _, prof in ipairs(summary) do
-        local parts = {}
-        for _, check in ipairs(prof.checks) do
-            parts[#parts + 1] = string_format("%s: %s", check.label, FormatCheckStatus(check))
-        end
-        if prof.catchup then
-            local catchup = prof.catchup
-            if catchup.maxQuantity <= 0 then
-                parts[#parts + 1] = "Catch-Up: |cFF888888N/A|r"
-            elseif catchup.remaining == 0 then
-                parts[#parts + 1] = string_format("Catch-Up: |cFF00FF00Maxed|r (%d/%d)", catchup.earned, catchup.maxQuantity)
-            else
-                parts[#parts + 1] = string_format("Catch-Up: |cFF00CCFF%d left|r (%d/%d)", catchup.remaining, catchup.earned, catchup.maxQuantity)
-            end
-        end
         local unspentStr = (prof.availableKnowledge and prof.availableKnowledge > 0)
             and string_format(", |cFF00FF00%d to spend|r", prof.availableKnowledge)
             or ""
-        print(string_format("  |cFFFFD100%s (%d/%d%s):|r %s", prof.name, prof.doneCount, prof.totalCount, unspentStr, table.concat(parts, " | ")))
+
+        if prof.treeMaxed then
+            print(string_format("  |cFFFFD100%s%s:|r %s", prof.name, unspentStr, FormatMaxedText(prof.catchup, false)))
+        else
+            local parts = {}
+            for _, check in ipairs(prof.checks) do
+                parts[#parts + 1] = string_format("%s: %s", check.label, FormatCheckStatus(check))
+            end
+            if prof.catchup then
+                local catchup = prof.catchup
+                if catchup.maxQuantity <= 0 then
+                    parts[#parts + 1] = "Catch-Up: |cFF888888N/A|r"
+                elseif catchup.remaining == 0 then
+                    parts[#parts + 1] = "Catch-Up: " .. FormatMaxedText(catchup, false)
+                else
+                    parts[#parts + 1] = string_format("Catch-Up: |cFF00CCFF%d left|r (%d/%d)", catchup.remaining, catchup.earned, catchup.maxQuantity)
+                end
+            end
+            print(string_format("  |cFFFFD100%s (%d/%d%s):|r %s", prof.name, prof.doneCount, prof.totalCount, unspentStr, table.concat(parts, " | ")))
+        end
     end
 end
 

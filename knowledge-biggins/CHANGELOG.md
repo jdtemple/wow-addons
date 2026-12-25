@@ -1,3 +1,8 @@
+# Knowledge Biggins v2.7.0 (2026-12-25)
+
+### Changed
+- **Compact Maxed Profession Display (`Core/Weekly.lua`)**: Once a profession's Midnight specialization tree is completely maxed out (`treeNeeded == 0`), both the tooltip and `/knowledgeb weekly` collapse the profession and its weekly/catch-up sub-lines into a single **`Maxed (X/X)`** summary line (preserving any `(X to spend)` indicator if unspent points remain), while professions that are only caught up for the week continue showing their full weekly checklist.
+
 # Knowledge Biggins v2.6.0 (2026-12-23)
 
 ### Changed
