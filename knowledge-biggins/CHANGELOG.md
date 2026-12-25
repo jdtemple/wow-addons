@@ -1,3 +1,8 @@
+# Knowledge Biggins v2.8.0 (2026-12-25)
+
+### Added
+- **Profession Skill-Up Progress in Chat (`KnowledgeBiggins.lua`)**: Listens to `CHAT_MSG_SKILL` and prints a lightweight secondary line showing your current progress against that expansion bracket's cap (e.g., `Knowledge Biggins: Shadowlands Fishing 45/200`, or `200/200 (Maxed!)` in green) across all primary and secondary professions (including Fishing sub-brackets), respecting active/docked chat tabs with `"SKILL"` enabled.
+
 # Knowledge Biggins v2.7.0 (2026-12-25)
 
 ### Changed

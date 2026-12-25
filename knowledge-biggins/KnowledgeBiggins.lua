@@ -45,7 +45,7 @@ addon.defaults = {
 
 local KnowledgeBiggins = {}
 _G["KnowledgeBiggins"] = KnowledgeBiggins
-KnowledgeBiggins.version = "2.7.0"
+KnowledgeBiggins.version = "2.8.0"
 
 -- Native Blizzard Keybinding strings
 _G["BINDING_HEADER_KNOWLEDGEBIGGINS_HEADER"] = "Knowledge Biggins"
@@ -85,6 +85,86 @@ local function IsSelfLootMessage(text)
         end
     end
     return false
+end
+
+local SKILL_RANK_UP_PATTERN
+do
+    local fmt = _G.SKILL_RANK_UP
+    if type(fmt) == "string" and fmt ~= "" then
+        local pat = fmt:gsub("([%(%)%.%%%+%-%*%?%[%]%^%$])", "%%%1")
+        pat = pat:gsub("%%%%%d*%%?%$?s", "(.+)"):gsub("%%%%%d*%%?%$?d", "(%%d+)")
+        SKILL_RANK_UP_PATTERN = "^" .. pat .. "$"
+    end
+end
+
+local FISHING_SKILL_LINES = {
+    356,  -- Classic Fishing
+    2592, -- Outland Fishing
+    2591, -- Northrend Fishing
+    2590, -- Cataclysm Fishing
+    2589, -- Pandaria Fishing
+    2588, -- Draenor Fishing
+    2587, -- Legion Fishing
+    2585, -- Kul Tiran Fishing
+    2586, -- Zandalari Fishing
+    2754, -- Shadowlands Fishing
+    2826, -- Dragon Isles Fishing
+    2876, -- Khaz Algar Fishing
+    2911, -- Midnight Fishing
+}
+
+local function PrintSkillMsg(msg)
+    local formatted = "|cFFFFD100Knowledge Biggins:|r " .. msg
+    local numWindows = _G.NUM_CHAT_WINDOWS or 10
+    if not _G.GetChatWindowMessages or not _G.GetChatWindowInfo then
+        print(formatted)
+        return
+    end
+    for i = 1, numWindows do
+        local chatFrame = _G["ChatFrame" .. i]
+        local _, _, _, _, _, _, isShown, _, isDocked = _G.GetChatWindowInfo(i)
+        if chatFrame and (isShown or isDocked) then
+            for _, msgType in ipairs({ _G.GetChatWindowMessages(i) }) do
+                if msgType == "SKILL" then
+                    chatFrame:AddMessage(formatted)
+                    break
+                end
+            end
+        end
+    end
+end
+
+local function GetSkillMaxLevel(skillName)
+    if C_TradeSkillUI and C_TradeSkillUI.GetProfessionInfoBySkillLineID then
+        if C_TradeSkillUI.GetAllProfessionTradeSkillLines then
+            local lines = C_TradeSkillUI.GetAllProfessionTradeSkillLines()
+            if lines then
+                for _, skillLineID in ipairs(lines) do
+                    local info = C_TradeSkillUI.GetProfessionInfoBySkillLineID(skillLineID)
+                    if info and info.professionName == skillName and info.maxSkillLevel and info.maxSkillLevel > 0 then
+                        return info.maxSkillLevel
+                    end
+                end
+            end
+        end
+        for _, skillLineID in ipairs(FISHING_SKILL_LINES) do
+            local info = C_TradeSkillUI.GetProfessionInfoBySkillLineID(skillLineID)
+            if info and info.professionName == skillName and info.maxSkillLevel and info.maxSkillLevel > 0 then
+                return info.maxSkillLevel
+            end
+        end
+    end
+    if GetProfessions and GetProfessionInfo then
+        for _, profIndex in ipairs({ GetProfessions() }) do
+            if profIndex then
+                local name, _, _, maxSkillLevel = GetProfessionInfo(profIndex)
+                if name == skillName and maxSkillLevel and maxSkillLevel > 0 then
+                    return maxSkillLevel
+                end
+            end
+        end
+    end
+    return nil
 end
 
 addon.PICKUP_SOUNDS = {
@@ -172,6 +252,7 @@ eventFrame:RegisterEvent("ITEM_DATA_LOAD_RESULT")
 eventFrame:RegisterEvent("PLAYER_REGEN_DISABLED")
 eventFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
 eventFrame:RegisterEvent("CHAT_MSG_LOOT")
+eventFrame:RegisterEvent("CHAT_MSG_SKILL")
 eventFrame:RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED", "player")
 
 eventFrame:SetScript("OnEvent", function(self, event, arg1, ...)
@@ -240,6 +321,21 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1, ...)
         local loadedItemID, success = arg1, ...
         if success and loadedItemID and not (addon.nonMatchCache and addon.nonMatchCache[loadedItemID]) then
             addon:UpdateKnowledgeButton()
+        end
+    elseif event == "CHAT_MSG_SKILL" then
+        if type(arg1) == "string" and SKILL_RANK_UP_PATTERN then
+            local skillName, rankStr = arg1:match(SKILL_RANK_UP_PATTERN)
+            local newRank = tonumber(rankStr)
+            if skillName and newRank then
+                local maxSkill = GetSkillMaxLevel(skillName)
+                if maxSkill then
+                    if newRank >= maxSkill then
+                        PrintSkillMsg(string_format("%s |cFF00FF00%d/%d (Maxed!)|r", skillName, newRank, maxSkill))
+                    else
+                        PrintSkillMsg(string_format("%s |cFFFFD100%d/%d|r", skillName, newRank, maxSkill))
+                    end
+                end
+            end
         end
     elseif event == "CHAT_MSG_LOOT" then
         if type(arg1) == "string" and IsSelfLootMessage(arg1) then
