@@ -146,7 +146,7 @@ local function EvaluateTooltipLines(data)
                 or lower:find("increase.-knowledge")
                 or lower:find("grant.-knowledge")
                 or lower:find("gain.-knowledge")
-                or lower:find("increase your .- skill") then
+                or lower:find("increase .- skill") then
                 isKnowledge = true
             end
 

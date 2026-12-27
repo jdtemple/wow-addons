@@ -1,3 +1,8 @@
+# Knowledge Biggins v2.8.2 (2026-12-27)
+
+### Fixed
+- **Permanent Skill-Up Item Detection (`Core/Detection.lua`)**: Relaxed the tooltip pattern from `"increase your .- skill"` to `"increase .- skill"` so permanent skill-up items that omit `"your"` (such as Warbound `Soaked Journal Entry` - `"Use: Increase Khaz Algar Fishing skill by 10, up to a max of 300."`) are detected while still excluding temporary `"Increases ..."` buffs.
+
 # Knowledge Biggins v2.8.1 (2026-12-25)
 
 ### Changed
