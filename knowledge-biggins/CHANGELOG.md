@@ -1,3 +1,11 @@
+# Knowledge Biggins v2.10.0 (2026-12-28)
+
+### Added
+- **Professions Drawer Background Opacity (`Modules/ProfessionDrawer.lua`, `Core/Options.lua`, `KnowledgeBiggins.lua`)**: Added a **Drawer Background Opacity** (`0%` - `100%`, default `45%`) slider in Settings right below **Professions Drawer Orientation** to match `Angler`, `SummonPet`, and `UI Outfits`.
+
+### Changed
+- **Unified Professions Drawer Styling (`Modules/ProfessionDrawer.lua`)**: Upgraded the Professions Drawer from `BackdropTemplate` (`0.94` opacity, `36x36` buttons, `8px` padding) to Blizzard's `TooltipBackdropTemplate` (`GAME_TOOLTIP_BACKDROP_STYLE_DEFAULT`, `0.45` default opacity, `38x38` buttons, `4px` gap, `6px` padding) so all four Biggins drawers match seamlessly.
+
 # Knowledge Biggins v2.9.2 (2026-12-28)
 
 ### Fixed

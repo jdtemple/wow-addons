@@ -24,10 +24,10 @@ local ipairs              = ipairs
 local string_format       = string.format
 local table_insert        = table.insert
 
-local BTN_SIZE    = 36
+local BTN_SIZE    = 38
 local BTN_GAP     = 4
-local PAD_X       = 8
-local PAD_Y       = 8
+local PAD_X       = 6
+local PAD_Y       = 6
 
 local drawerFrame = nil
 local profButtons = {}
@@ -182,27 +182,48 @@ local function GetOrCreateDrawerButton(index)
     return btn
 end
 
+function addon:UpdateProfessionDrawerBackdropAlpha()
+    if not drawerFrame then return end
+    local alpha = (KnowledgeBigginsDB and KnowledgeBigginsDB.drawerBgAlpha ~= nil)
+        and KnowledgeBigginsDB.drawerBgAlpha
+        or (addon.defaults and addon.defaults.drawerBgAlpha)
+        or 0.45
+    if drawerFrame.NineSlice then
+        if drawerFrame.NineSlice.SetCenterColor then
+            drawerFrame.NineSlice:SetCenterColor(0.06, 0.06, 0.08, alpha)
+        end
+        if drawerFrame.NineSlice.Center then
+            drawerFrame.NineSlice.Center:SetAlpha(alpha)
+        end
+    elseif drawerFrame.SetBackdropColor then
+        drawerFrame:SetBackdropColor(0.06, 0.06, 0.08, alpha)
+    end
+end
+
 local function EnsureDrawerFrame()
     if drawerFrame then return drawerFrame end
 
-    local template = BackdropTemplateMixin and "BackdropTemplate" or nil
+    local template = (TooltipBackdropTemplateMixin and "TooltipBackdropTemplate")
+        or (BackdropTemplateMixin and "BackdropTemplate")
+        or nil
     drawerFrame = CreateFrame("Frame", "KnowledgeBigginsProfessionDrawer", UIParent, template)
     drawerFrame:SetFrameStrata("DIALOG")
     drawerFrame:SetClampedToScreen(true)
     drawerFrame:Hide()
 
-    if drawerFrame.SetBackdrop then
+    if TooltipBackdropTemplateMixin and SharedTooltip_SetBackdropStyle and GAME_TOOLTIP_BACKDROP_STYLE_DEFAULT then
+        SharedTooltip_SetBackdropStyle(drawerFrame, GAME_TOOLTIP_BACKDROP_STYLE_DEFAULT)
+    elseif drawerFrame.SetBackdrop then
         drawerFrame:SetBackdrop({
-            bgFile   = "Interface\\Tooltips\\UI-Tooltip-Background",
-            edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
-            tile     = true,
-            tileSize = 16,
-            edgeSize = 14,
-            insets   = { left = 3, right = 3, top = 3, bottom = 3 },
+            bgFile   = "Interface\\Buttons\\WHITE8X8",
+            edgeFile = "Interface\\Buttons\\WHITE8X8",
+            tile     = false,
+            edgeSize = 1,
+            insets   = { left = 1, right = 1, top = 1, bottom = 1 },
         })
-        drawerFrame:SetBackdropColor(0.06, 0.06, 0.08, 0.94)
         drawerFrame:SetBackdropBorderColor(0.55, 0.55, 0.58, 0.95)
     end
+    addon:UpdateProfessionDrawerBackdropAlpha()
 
     -- Auto-close when clicking outside the drawer or main button
     drawerFrame:SetScript("OnShow", function(self)
@@ -253,6 +274,7 @@ function addon:RefreshProfessionDrawer()
         totalH = (PAD_Y * 2) + BTN_SIZE
     end
     drawerFrame:SetSize(totalW, totalH)
+    addon:UpdateProfessionDrawerBackdropAlpha()
 
     for i, entry in ipairs(profs) do
         local btn = GetOrCreateDrawerButton(i)

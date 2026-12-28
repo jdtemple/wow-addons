@@ -36,6 +36,7 @@ addon.defaults = {
     alwaysShow = false,
     glowWhenQueued = true,
     drawerOrientation = "HORIZONTAL",
+    drawerBgAlpha = 0.45,
     showSkillProgress = true,
     detectOpenable = true,
     detectCollections = true,
@@ -47,7 +48,7 @@ addon.defaults = {
 
 local KnowledgeBiggins = {}
 _G["KnowledgeBiggins"] = KnowledgeBiggins
-KnowledgeBiggins.version = "2.9.2"
+KnowledgeBiggins.version = "2.10.0"
 
 -- Native Blizzard Keybinding strings
 _G["BINDING_HEADER_KNOWLEDGEBIGGINS_HEADER"] = "Knowledge Biggins"

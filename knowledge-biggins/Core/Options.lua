@@ -32,7 +32,7 @@ function addon:RegisterSettingsUI()
     outerPanel:Hide()
     addon.optionsPanel = outerPanel
 
-    local panel = LibBigginsSuite:CreateScrollContainer(outerPanel, "KnowledgeBigginsOptionsScrollFrame", 610, 650, 4)
+    local panel = LibBigginsSuite:CreateScrollContainer(outerPanel, "KnowledgeBigginsOptionsScrollFrame", 610, 710, 4)
 
     local title = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
     title:SetPoint("TOPLEFT", 16, -16)
@@ -66,6 +66,12 @@ function addon:RegisterSettingsUI()
         end
         if panel.RefreshTrays then
             panel.RefreshTrays()
+        end
+        if addon.UpdateProfessionDrawerBackdropAlpha then
+            addon:UpdateProfessionDrawerBackdropAlpha()
+        end
+        if addon.RefreshProfessionDrawer then
+            addon:RefreshProfessionDrawer()
         end
         addon:UpdateKnowledgeButton()
         addon:PrintMsg("Settings reset to defaults.")
@@ -192,9 +198,36 @@ function addon:RegisterSettingsUI()
         if addon.RefreshProfessionDrawer then addon:RefreshProfessionDrawer() end
     end)
 
+    -- Professions Drawer Background Opacity (Indented 20px)
+    local alphaLabel = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    alphaLabel:SetPoint("TOPLEFT", orientLabel, "BOTTOMLEFT", 0, -12)
+    alphaLabel:SetText("Drawer Background Opacity:")
+
+    local drawerAlphaValue = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
+    drawerAlphaValue:SetPoint("LEFT", alphaLabel, "RIGHT", 6, 0)
+
+    local drawerAlphaSlider = CreateFrame("Slider", "KnowledgeBigginsDrawerAlphaSlider", panel, "OptionsSliderTemplate")
+    drawerAlphaSlider:SetPoint("TOPLEFT", alphaLabel, "BOTTOMLEFT", 0, -8)
+    drawerAlphaSlider:SetWidth(200)
+    drawerAlphaSlider:SetMinMaxValues(0.0, 1.0)
+    drawerAlphaSlider:SetValueStep(0.05)
+    drawerAlphaSlider:SetObeyStepOnDrag(true)
+    if drawerAlphaSlider.Low then drawerAlphaSlider.Low:SetText("0%") end
+    if drawerAlphaSlider.High then drawerAlphaSlider.High:SetText("100%") end
+    if drawerAlphaSlider.Text then drawerAlphaSlider.Text:SetText("") end
+    drawerAlphaSlider:SetScript("OnValueChanged", function(_, value)
+        local rounded = math.floor(value * 20 + 0.5) / 20
+        if not KnowledgeBigginsDB then KnowledgeBigginsDB = {} end
+        KnowledgeBigginsDB.drawerBgAlpha = rounded
+        drawerAlphaValue:SetText(string_format("%d%%", math.floor(rounded * 100 + 0.5)))
+        if addon.UpdateProfessionDrawerBackdropAlpha then
+            addon:UpdateProfessionDrawerBackdropAlpha()
+        end
+    end)
+
     -- Sort Order Dropdown (Indented 20px)
     local sortHeader = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-    sortHeader:SetPoint("TOPLEFT", orientLabel, "BOTTOMLEFT", -2, -12)
+    sortHeader:SetPoint("TOPLEFT", drawerAlphaSlider, "BOTTOMLEFT", -2, -16)
     sortHeader:SetText("Item Sort Order:")
 
     local sortChoices = {
@@ -507,6 +540,17 @@ function addon:RegisterSettingsUI()
         if rbVert then
             rbVert:SetEnabled(isEnabled)
             rbVert:SetAlpha(isEnabled and 1.0 or 0.5)
+        end
+        local bgAlpha = (db.drawerBgAlpha ~= nil) and db.drawerBgAlpha or (addon.defaults and addon.defaults.drawerBgAlpha) or 0.45
+        if alphaLabel then alphaLabel:SetAlpha(isEnabled and 1.0 or 0.5) end
+        if drawerAlphaValue then
+            drawerAlphaValue:SetText(string_format("%d%%", math.floor(bgAlpha * 100 + 0.5)))
+            drawerAlphaValue:SetAlpha(isEnabled and 1.0 or 0.5)
+        end
+        if drawerAlphaSlider then
+            drawerAlphaSlider:SetValue(bgAlpha)
+            drawerAlphaSlider:SetEnabled(isEnabled)
+            drawerAlphaSlider:SetAlpha(isEnabled and 1.0 or 0.5)
         end
         if UpdateSortDropdownVisual then
             UpdateSortDropdownVisual(db.sortOrder or "name")
