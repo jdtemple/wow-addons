@@ -130,30 +130,35 @@ local function ApplyUIBigginsSkin(btn)
 end
 
 local function ApplyActionBarFrameStyle(btn)
-    btn.Icon = btn:CreateTexture(nil, "ARTWORK")
-    btn.Icon:SetPoint("TOPLEFT", btn, "TOPLEFT", 3, -3)
-    btn.Icon:SetPoint("BOTTOMRIGHT", btn, "BOTTOMRIGHT", -3, 3)
-    btn.Icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-
-    btn.NormalBorder = btn:CreateTexture(nil, "OVERLAY", nil, 1)
-    btn.NormalBorder:SetAllPoints(btn)
-    if C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo("UI-HUD-ActionBar-IconFrame") then
-        btn.NormalBorder:SetAtlas("UI-HUD-ActionBar-IconFrame")
-    end
-
-    if C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo("UI-HUD-ActionBar-IconFrame-Mouseover") then
-        btn:SetHighlightAtlas("UI-HUD-ActionBar-IconFrame-Mouseover", "ADD")
+    local suite = _G["LibBigginsSuite"]
+    if suite and suite.StyleActionButton then
+        suite:StyleActionButton(btn)
     else
-        btn:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
-    end
+        btn.Icon = btn:CreateTexture(nil, "ARTWORK")
+        btn.Icon:SetPoint("TOPLEFT", btn, "TOPLEFT", 3, -3)
+        btn.Icon:SetPoint("BOTTOMRIGHT", btn, "BOTTOMRIGHT", -3, 3)
+        btn.Icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
 
-    if C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo("UI-HUD-ActionBar-IconFrame-Pushed") then
-        btn:SetPushedAtlas("UI-HUD-ActionBar-IconFrame-Pushed")
-    else
-        btn:SetPushedTexture("Interface\\Buttons\\UI-Quickslot-Depress")
-    end
+        btn.NormalBorder = btn:CreateTexture(nil, "OVERLAY", nil, 1)
+        btn.NormalBorder:SetAllPoints(btn)
+        if C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo("UI-HUD-ActionBar-IconFrame") then
+            btn.NormalBorder:SetAtlas("UI-HUD-ActionBar-IconFrame")
+        end
 
-    ApplyUIBigginsSkin(btn)
+        if C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo("UI-HUD-ActionBar-IconFrame-Mouseover") then
+            btn:SetHighlightAtlas("UI-HUD-ActionBar-IconFrame-Mouseover", "ADD")
+        else
+            btn:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
+        end
+
+        if C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo("UI-HUD-ActionBar-IconFrame-Pushed") then
+            btn:SetPushedAtlas("UI-HUD-ActionBar-IconFrame-Pushed")
+        else
+            btn:SetPushedTexture("Interface\\Buttons\\UI-Quickslot-Depress")
+        end
+
+        ApplyUIBigginsSkin(btn)
+    end
 
     btn.Cooldown = CreateFrame("Cooldown", nil, btn, "CooldownFrameTemplate")
     btn.Cooldown:SetAllPoints(btn)

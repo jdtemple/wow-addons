@@ -1,3 +1,8 @@
+# Knowledge Biggins v2.9.2 (2026-12-28)
+
+### Fixed
+- **Action Button Alignment, Hover Glow & Pushed Halo (`Modules/Button.lua`, `Modules/ProfessionDrawer.lua`, `LibBigginsSuite.lua v1.3.0`)**: Migrated the floating button and Professions Drawer buttons to the shared `LibBigginsSuite:StyleActionButton(btn)` helper, fixing right/bottom icon bleed via `TOPLEFT`-aligned native Blizzard action-bar atlases, adding a squircle-masked hover glow and bright gold click-and-hold halo with automatic `OnLeave`/`OnDragStart`/`OnHide` cleanup, and applying `UIBiggins` flattening consistently across both the anchor and drawer buttons.
+
 # Knowledge Biggins v2.9.1 (2026-12-28)
 
 ### Fixed

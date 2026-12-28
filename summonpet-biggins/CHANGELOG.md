@@ -1,3 +1,8 @@
+# SummonPet Biggins v1.7.2 (2026-12-28)
+
+### Fixed
+- **Action Button Alignment, Hover Glow & Pushed Halo (`Modules/Drawer.lua`, `LibBigginsSuite.lua v1.3.0`)**: Migrated the floating Pinned Pets anchor button and drawer buttons to the shared `LibBigginsSuite:StyleActionButton(btn)` helper, fixing right/bottom icon bleed via `TOPLEFT`-aligned native Blizzard action-bar atlases, adding a squircle-masked hover glow and bright gold click-and-hold halo with automatic `OnLeave`/`OnDragStart`/`OnHide` cleanup, and keeping `UIBiggins` flattening consistent across anchor and drawer buttons.
+
 # SummonPet Biggins v1.7.1 (2026-12-28)
 
 ### Fixed

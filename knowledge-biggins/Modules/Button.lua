@@ -42,38 +42,20 @@ button:SetAttribute("useOnKeyDown", false)
 button:Hide()
 addon.button = button
 
--- Native Action Bar Normal Bezel Frame (OVERLAY layer, stretched across full button)
-local normalBorder = button:CreateTexture(nil, "OVERLAY", nil, 1)
-if C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo("UI-HUD-ActionBar-IconFrame") then
-    normalBorder:SetAtlas("UI-HUD-ActionBar-IconFrame")
-elseif C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo("UI-HUD-ActionBar-IconFrame-Border") then
-    normalBorder:SetAtlas("UI-HUD-ActionBar-IconFrame-Border")
+-- Native Action Bar Styling (bezel, icon, hover glow, pushed halo, UIBiggins flattening)
+local suite = _G["LibBigginsSuite"]
+if suite and suite.StyleActionButton then
+    suite:StyleActionButton(button)
 else
-    normalBorder:SetAtlas("UI-HUD-ActionBar-IconFrame")
-end
-normalBorder:ClearAllPoints()
-normalBorder:SetAllPoints(button)
-button.NormalBorder = normalBorder
-
--- Item Icon Texture (ARTWORK layer, inset by 3px on all sides so bezel frames it seamlessly)
-button.Icon = button:CreateTexture(nil, "ARTWORK")
-button.Icon:ClearAllPoints()
-button.Icon:SetPoint("TOPLEFT", button, "TOPLEFT", 3, -3)
-button.Icon:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", -3, 3)
-button.Icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-button.Icon:SetVertexColor(1, 1, 1, 1)
-
--- Native Action Bar Highlight Texture (Mouseover)
-if C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo("UI-HUD-ActionBar-IconFrame-Mouseover") then
-    button:SetHighlightAtlas("UI-HUD-ActionBar-IconFrame-Mouseover", "ADD")
-else
+    button.NormalBorder = button:CreateTexture(nil, "OVERLAY", nil, 1)
+    button.NormalBorder:SetAtlas("UI-HUD-ActionBar-IconFrame")
+    button.NormalBorder:SetPoint("TOPLEFT", button, "TOPLEFT", 0, 0)
+    button.NormalBorder:SetSize(46, 45)
+    button.Icon = button:CreateTexture(nil, "ARTWORK")
+    button.Icon:SetPoint("TOPLEFT", button, "TOPLEFT", 3, -3)
+    button.Icon:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", -3, 3)
+    button.Icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
     button:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
-end
-
--- Native Action Bar Pushed Texture
-if C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo("UI-HUD-ActionBar-IconFrame-Pushed") then
-    button:SetPushedAtlas("UI-HUD-ActionBar-IconFrame-Pushed")
-else
     button:SetPushedTexture("Interface\\Buttons\\UI-Quickslot-Depress")
 end
 
@@ -313,9 +295,11 @@ function addon:RefreshButtonTooltip()
     end
 end
 
-button:SetScript("OnEnter", ShowButtonTooltip)
+button:SetScript("OnEnter", function(self)
+    ShowButtonTooltip(self)
+end)
 
-button:SetScript("OnLeave", function(self)
+button:SetScript("OnLeave", function()
     GameTooltip:Hide()
 end)
 

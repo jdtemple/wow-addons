@@ -5,7 +5,7 @@
     Compatibility: World of Warcraft: Midnight / The War Within (Patch 11.x - 12.x)
 ============================================================================== ]]--
 
-local MAJOR, MINOR = "LibBigginsSuite-1.0", 20
+local MAJOR, MINOR = "LibBigginsSuite-1.0", 21
 local Suite = _G["LibBigginsSuite"]
 if Suite and Suite.minor and Suite.minor >= MINOR then return end
 
@@ -24,11 +24,13 @@ local InCombatLockdown = InCombatLockdown
 local GetCursorPosition = GetCursorPosition
 local IsAltKeyDown    = IsAltKeyDown
 local C_AddOns        = C_AddOns
+local C_Texture       = C_Texture
 local C_Timer         = C_Timer
 local type            = type
 local math_abs        = math.abs
 local math_atan2      = math.atan2
 local math_cos        = math.cos
+local math_floor      = math.floor
 local math_max        = math.max
 local math_min        = math.min
 local math_sin        = math.sin
@@ -830,6 +832,140 @@ function Suite:CreateScrollContainer(parent, scrollName, childWidth, childHeight
     end)
 
     return scrollChild, scrollFrame
+end
+
+function Suite:StyleActionButton(btn)
+    if not btn then return end
+
+    local w, h = btn:GetSize()
+    if not w or w <= 0 then w = 45 end
+    if not h or h <= 0 then h = 45 end
+
+    local inset = math_max(2, math_floor(w * (3 / 45) + 0.5))
+    local borderW = w * (46 / 45)
+    local borderH = h
+    local pushedW = w * (51 / 45)
+    local pushedH = h * (51 / 45)
+    local getAtlasInfo = C_Texture and C_Texture.GetAtlasInfo
+
+    -- Native Action Bar Normal Bezel Frame (OVERLAY layer, TOPLEFT-aligned to match Blizzard ActionButton)
+    local normalBorder = btn.NormalBorder or btn:CreateTexture(nil, "OVERLAY", nil, 1)
+    if getAtlasInfo and getAtlasInfo("UI-HUD-ActionBar-IconFrame") then
+        normalBorder:SetAtlas("UI-HUD-ActionBar-IconFrame")
+    elseif getAtlasInfo and getAtlasInfo("UI-HUD-ActionBar-IconFrame-Border") then
+        normalBorder:SetAtlas("UI-HUD-ActionBar-IconFrame-Border")
+    else
+        normalBorder:SetAtlas("UI-HUD-ActionBar-IconFrame")
+    end
+    normalBorder:ClearAllPoints()
+    normalBorder:SetPoint("TOPLEFT", btn, "TOPLEFT", 0, 0)
+    normalBorder:SetSize(borderW, borderH)
+    btn.NormalBorder = normalBorder
+
+    -- Icon Texture (ARTWORK layer, inset inside the bezel; UIBiggins FlattenButton expands to full-bleed when enabled)
+    local icon = btn.Icon or btn:CreateTexture(nil, "ARTWORK")
+    icon:ClearAllPoints()
+    icon:SetPoint("TOPLEFT", btn, "TOPLEFT", inset, -inset)
+    icon:SetPoint("BOTTOMRIGHT", btn, "BOTTOMRIGHT", -inset, inset)
+    icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    icon:SetVertexColor(1, 1, 1, 1)
+    btn.Icon = icon
+
+    -- Native Action Bar Hover Glow (explicit OVERLAY texture, TOPLEFT-aligned, squircle-masked)
+    if not btn.HoverGlow then
+        if getAtlasInfo and getAtlasInfo("UI-HUD-ActionBar-IconFrame-Mouseover") then
+            local hoverGlow = btn:CreateTexture(nil, "OVERLAY", nil, 1)
+            hoverGlow:SetAtlas("UI-HUD-ActionBar-IconFrame-Mouseover")
+            hoverGlow:SetBlendMode("ADD")
+            hoverGlow:SetPoint("TOPLEFT", btn, "TOPLEFT", 0, 0)
+            hoverGlow:SetSize(borderW, borderH)
+            hoverGlow:Hide()
+            if btn.CreateMaskTexture and getAtlasInfo("UI-HUD-CoolDownManager-Mask") then
+                local hlMask = btn:CreateMaskTexture()
+                hlMask:SetAtlas("UI-HUD-CoolDownManager-Mask")
+                hlMask:SetAllPoints(btn)
+                hoverGlow:AddMaskTexture(hlMask)
+            end
+            btn.HoverGlow = hoverGlow
+        else
+            btn:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
+        end
+    end
+
+    -- Native Action Bar Pushed Halo (explicit OVERLAY sublevel 2, 51x51 scaled TOPLEFT-aligned)
+    if not btn.PushedGlow then
+        if getAtlasInfo and getAtlasInfo("UI-HUD-ActionBar-IconFrame-AddRow-Down") then
+            local pushedGlow = btn:CreateTexture(nil, "OVERLAY", nil, 2)
+            pushedGlow:SetAtlas("UI-HUD-ActionBar-IconFrame-AddRow-Down")
+            pushedGlow:SetPoint("TOPLEFT", btn, "TOPLEFT", 0, 0)
+            pushedGlow:SetSize(pushedW, pushedH)
+            pushedGlow:Hide()
+            btn.PushedGlow = pushedGlow
+        elseif getAtlasInfo and getAtlasInfo("UI-HUD-ActionBar-IconFrame-Pushed") then
+            btn:SetPushedAtlas("UI-HUD-ActionBar-IconFrame-Pushed")
+        else
+            btn:SetPushedTexture("Interface\\Buttons\\UI-Quickslot-Depress")
+        end
+    end
+
+    -- Apply UIBiggins flattening skin if loaded and enabled
+    if _G.UIBiggins and _G.UIBiggins.ActionBars and _G.UIBiggins.ActionBars.FlattenButton then
+        local udb = _G.UIBigginsDB or _G.UIBiggins.DB_DEFAULTS
+        if udb and udb.flattenActionBars then
+            _G.UIBiggins.ActionBars:FlattenButton(btn)
+        end
+    end
+
+    -- Defer HookScript attachment by 0s so hooks attach after caller SetScript() calls
+    local function AttachGlowHooks()
+        if btn.__bigginsGlowHooksAttached then return end
+        btn.__bigginsGlowHooksAttached = true
+
+        if btn.HoverGlow then
+            btn:HookScript("OnEnter", function(self)
+                if self.HoverGlow then self.HoverGlow:Show() end
+            end)
+            btn:HookScript("OnLeave", function(self)
+                if self.HoverGlow then self.HoverGlow:Hide() end
+                if self.PushedGlow then self.PushedGlow:Hide() end
+            end)
+            btn:HookScript("OnHide", function(self)
+                if self.HoverGlow then self.HoverGlow:Hide() end
+                if self.PushedGlow then self.PushedGlow:Hide() end
+            end)
+            if btn:IsShown() and btn:IsMouseOver() then
+                btn.HoverGlow:Show()
+            end
+        end
+
+        if btn.PushedGlow then
+            btn:HookScript("OnMouseDown", function(self, mb)
+                if mb == "LeftButton" and self.PushedGlow then
+                    self.PushedGlow:Show()
+                end
+            end)
+            btn:HookScript("OnMouseUp", function(self)
+                if self.PushedGlow then self.PushedGlow:Hide() end
+            end)
+            btn:HookScript("OnDragStart", function(self)
+                if self.PushedGlow then self.PushedGlow:Hide() end
+            end)
+            if not btn.HoverGlow then
+                btn:HookScript("OnLeave", function(self)
+                    if self.PushedGlow then self.PushedGlow:Hide() end
+                end)
+                btn:HookScript("OnHide", function(self)
+                    if self.PushedGlow then self.PushedGlow:Hide() end
+                end)
+            end
+        end
+    end
+
+    if C_Timer and C_Timer.After then
+        C_Timer.After(0, AttachGlowHooks)
+    else
+        AttachGlowHooks()
+    end
 end
 
 local pendingSubcategories = {}

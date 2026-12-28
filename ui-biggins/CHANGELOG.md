@@ -1,5 +1,9 @@
 # UI Biggins Changelog
 
+## v1.9.2 (2026-12-28)
+### Fixed
+- **Action Button Alignment, Hover Glow & Pushed Halo (`Modules/OutfitDrawer.lua`, `LibBigginsSuite.lua v1.3.0`)**: Migrated the Favorite Outfits anchor button and drawer buttons to the shared `LibBigginsSuite:StyleActionButton(btn)` helper, fixing right/bottom icon bleed via `TOPLEFT`-aligned native Blizzard action-bar atlases, adding a squircle-masked hover glow and bright gold click-and-hold halo with automatic `OnLeave`/`OnDragStart`/`OnHide` cleanup, and keeping `UIBiggins` flattening and cooldown sweeps consistent across anchor and drawer buttons.
+
 ## v1.9.1 (2026-12-28)
 ### Fixed
 - **Options Tooltip `SetText` Error (`Core/Options.lua`)**: Added the missing `alpha = 1` argument before `wrap = true` in `GameTooltip:SetText(..., 1, 1, 1, 1, true)`, resolving `bad argument #5 to 'SetText'` Lua errors when hovering over settings with `scriptErrors` enabled.

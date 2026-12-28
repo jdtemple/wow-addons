@@ -105,6 +105,12 @@ local function ApplyUIBigginsSkin(btn)
 end
 
 local function ApplyActionBarFrameStyle(btn)
+    local suite = _G["LibBigginsSuite"]
+    if suite and suite.StyleActionButton then
+        suite:StyleActionButton(btn)
+        return
+    end
+
     btn.Icon = btn:CreateTexture(nil, "ARTWORK")
     btn.Icon:SetPoint("TOPLEFT", btn, "TOPLEFT", 3, -3)
     btn.Icon:SetPoint("BOTTOMRIGHT", btn, "BOTTOMRIGHT", -3, 3)

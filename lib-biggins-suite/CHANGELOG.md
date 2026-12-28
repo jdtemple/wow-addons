@@ -1,5 +1,9 @@
 # LibBigginsSuite Changelog
 
+## v1.3.0 (2026-12-28)
+### Added
+- **Shared Action Button Styling (`LibBigginsSuite.lua`, `MINOR = 21`)**: Added `LibBigginsSuite:StyleActionButton(btn)` to standardize native Blizzard action-button geometry (`TOPLEFT`-aligned `UI-HUD-ActionBar-IconFrame` bezel, squircle-masked `UI-HUD-ActionBar-IconFrame-Mouseover` hover glow, and `UI-HUD-ActionBar-IconFrame-AddRow-Down` pushed halo with automatic `OnLeave`/`OnDragStart`/`OnHide` cleanup, proportional sizing for anchor and drawer buttons, and `UIBiggins` flattening integration) across all Biggins floating buttons and drawers.
+
 ## v1.2.0 (2026-12-18)
 ### Added
 - **Magnetic Button Snapping (`LibBigginsSuite.lua`, `MINOR = 20`)**: Added shared magnetic drag-snapping (`StartSnapDrag` / `StopSnapDrag`) with `4px` action-bar spacing and center alignment across all Biggins floating buttons and visible Blizzard action bar buttons, scale-normalized via `GetEffectiveScale()`, `Alt` bypass while dragging, and a **Magnetic Button Snapping** toggle on the **Biggins AddOns** parent panel.

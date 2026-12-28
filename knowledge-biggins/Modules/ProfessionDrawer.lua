@@ -131,21 +131,26 @@ local function GetOrCreateDrawerButton(index)
     btn:SetSize(BTN_SIZE, BTN_SIZE)
     btn:RegisterForClicks("LeftButtonUp", "LeftButtonDown")
 
-    btn.Icon = btn:CreateTexture(nil, "ARTWORK")
-    btn.Icon:SetPoint("TOPLEFT", btn, "TOPLEFT", 2, -2)
-    btn.Icon:SetPoint("BOTTOMRIGHT", btn, "BOTTOMRIGHT", -2, 2)
-    btn.Icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-
-    btn.Border = btn:CreateTexture(nil, "OVERLAY", nil, 1)
-    btn.Border:SetAllPoints(btn)
-    if C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo("UI-HUD-ActionBar-IconFrame") then
-        btn.Border:SetAtlas("UI-HUD-ActionBar-IconFrame")
-    end
-
-    if C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo("UI-HUD-ActionBar-IconFrame-Mouseover") then
-        btn:SetHighlightAtlas("UI-HUD-ActionBar-IconFrame-Mouseover", "ADD")
+    local suite = _G["LibBigginsSuite"]
+    if suite and suite.StyleActionButton then
+        suite:StyleActionButton(btn)
     else
-        btn:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
+        btn.Icon = btn:CreateTexture(nil, "ARTWORK")
+        btn.Icon:SetPoint("TOPLEFT", btn, "TOPLEFT", 2, -2)
+        btn.Icon:SetPoint("BOTTOMRIGHT", btn, "BOTTOMRIGHT", -2, 2)
+        btn.Icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+
+        btn.NormalBorder = btn:CreateTexture(nil, "OVERLAY", nil, 1)
+        btn.NormalBorder:SetAllPoints(btn)
+        if C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo("UI-HUD-ActionBar-IconFrame") then
+            btn.NormalBorder:SetAtlas("UI-HUD-ActionBar-IconFrame")
+        end
+
+        if C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo("UI-HUD-ActionBar-IconFrame-Mouseover") then
+            btn:SetHighlightAtlas("UI-HUD-ActionBar-IconFrame-Mouseover", "ADD")
+        else
+            btn:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
+        end
     end
 
     btn:SetScript("PostClick", function(self, _, down)
