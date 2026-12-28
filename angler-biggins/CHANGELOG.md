@@ -1,3 +1,8 @@
+# Angler Biggins v2.4.2 (2026-12-28)
+
+### Fixed
+- **Minimap / Secret-String Tooltip Error (`Modules/Macro.lua`)**: Added an `issecretvalue` / `canaccessvalue` guard in `IsAnglerBigginsTooltip()` so WoW 12.x `<secret string>` tooltips (such as `SetMinimapMouseover`) return `false` immediately without throwing `attempt to compare local 'title'` Lua errors.
+
 # Angler Biggins v2.4.1 (2026-12-28)
 
 ### Fixed

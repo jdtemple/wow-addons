@@ -309,6 +309,9 @@ local function IsAnglerBigginsTooltip(tooltip, data)
     local titleObj = _G.GameTooltipTextLeft1
     local title = (titleObj and titleObj.GetText and titleObj:GetText())
         or (td and td.lines and td.lines[1] and td.lines[1].leftText)
+    if title and ((issecretvalue and issecretvalue(title)) or (canaccessvalue and not canaccessvalue(title))) then
+        return false
+    end
     if title and title ~= "" and title ~= MACRO_NAME then
         -- Look up by exact macro name rather than td.id (WoW passes 1-based per-tab IDs like 1 for Character Macro #1, colliding with Account Macro #1)
         local realMacroIdx = GetMacroIndexByName(title)
