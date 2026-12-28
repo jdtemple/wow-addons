@@ -223,6 +223,70 @@ function addon:HideProfessionDrawer()
     end
 end
 
+function addon:RefreshProfessionDrawer()
+    if not drawerFrame or not drawerFrame:IsShown() or InCombatLockdown() then return end
+
+    local profs = ScanLearnedProfessions()
+    if #profs == 0 then
+        drawerFrame:Hide()
+        return
+    end
+
+    for i = 1, #profButtons do
+        profButtons[i]:Hide()
+    end
+
+    local db = KnowledgeBigginsDB or addon.defaults
+    local isVertical = (db and db.drawerOrientation == "VERTICAL")
+    local count = #profs
+    local totalW, totalH
+    if isVertical then
+        totalW = (PAD_X * 2) + BTN_SIZE
+        totalH = (PAD_Y * 2) + (count * BTN_SIZE) + ((count - 1) * BTN_GAP)
+    else
+        totalW = (PAD_X * 2) + (count * BTN_SIZE) + ((count - 1) * BTN_GAP)
+        totalH = (PAD_Y * 2) + BTN_SIZE
+    end
+    drawerFrame:SetSize(totalW, totalH)
+
+    for i, entry in ipairs(profs) do
+        local btn = GetOrCreateDrawerButton(i)
+        btn.profEntry = entry
+        btn.Icon:SetTexture(entry.icon)
+        if entry.isArchaeology then
+            btn:SetAttribute("type", nil)
+            btn:SetAttribute("spell", nil)
+        else
+            btn:SetAttribute("type", "spell")
+            btn:SetAttribute("spell", entry.spellID or entry.spellName)
+        end
+        btn:ClearAllPoints()
+        if isVertical then
+            btn:SetPoint("TOP", drawerFrame, "TOP", 0, -PAD_Y - ((i - 1) * (BTN_SIZE + BTN_GAP)))
+        else
+            btn:SetPoint("LEFT", drawerFrame, "LEFT", PAD_X + ((i - 1) * (BTN_SIZE + BTN_GAP)), 0)
+        end
+        btn:Show()
+    end
+
+    local anchorBtn = addon.button
+    if anchorBtn then
+        drawerFrame:SetScale(anchorBtn:GetScale() or 1.0)
+        drawerFrame:ClearAllPoints()
+        local top = anchorBtn:GetTop() or 0
+        local uiTop = UIParent:GetTop() or 800
+        if (top + totalH + 16) > uiTop then
+            drawerFrame:SetPoint("TOP", anchorBtn, "BOTTOM", 0, -6)
+        else
+            drawerFrame:SetPoint("BOTTOM", anchorBtn, "TOP", 0, 6)
+        end
+    else
+        drawerFrame:SetScale(1.0)
+        drawerFrame:ClearAllPoints()
+        drawerFrame:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
+    end
+end
+
 function addon:ToggleProfessionDrawer()
     if InCombatLockdown() then
         addon:PrintMsg("|cFFFF5555Cannot open profession drawer during combat.|r")
@@ -244,52 +308,11 @@ function addon:ToggleProfessionDrawer()
         return
     end
 
-    for i = 1, #profButtons do
-        profButtons[i]:Hide()
-    end
-
-    local count = #profs
-    local totalW = (PAD_X * 2) + (count * BTN_SIZE) + ((count - 1) * BTN_GAP)
-    local totalH = (PAD_Y * 2) + BTN_SIZE
-    frame:SetSize(totalW, totalH)
-
-    for i, entry in ipairs(profs) do
-        local btn = GetOrCreateDrawerButton(i)
-        btn.profEntry = entry
-        btn.Icon:SetTexture(entry.icon)
-        if entry.isArchaeology then
-            btn:SetAttribute("type", nil)
-            btn:SetAttribute("spell", nil)
-        else
-            btn:SetAttribute("type", "spell")
-            btn:SetAttribute("spell", entry.spellID or entry.spellName)
-        end
-        btn:ClearAllPoints()
-        btn:SetPoint("LEFT", frame, "LEFT", PAD_X + ((i - 1) * (BTN_SIZE + BTN_GAP)), 0)
-        btn:Show()
-    end
-
-    local anchorBtn = addon.button
-    if anchorBtn then
-        frame:SetScale(anchorBtn:GetScale() or 1.0)
-        frame:ClearAllPoints()
-        local top = anchorBtn:GetTop() or 0
-        local uiTop = UIParent:GetTop() or 800
-        if (top + totalH + 16) > uiTop then
-            frame:SetPoint("TOP", anchorBtn, "BOTTOM", 0, -6)
-        else
-            frame:SetPoint("BOTTOM", anchorBtn, "TOP", 0, 6)
-        end
-    else
-        frame:SetScale(1.0)
-        frame:ClearAllPoints()
-        frame:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
-    end
-
     if GameTooltip and GameTooltip.Hide then
         GameTooltip:Hide()
     end
     frame:Show()
+    addon:RefreshProfessionDrawer()
     if PlaySound and SOUNDKIT then
         PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
     end

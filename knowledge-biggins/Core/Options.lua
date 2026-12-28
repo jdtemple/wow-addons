@@ -155,9 +155,46 @@ function addon:RegisterSettingsUI()
         addon:PrintMsg("Skill-Up Progress in Chat is now " .. status .. ".")
     end)
 
+    -- Professions Drawer Orientation (Indented 20px)
+    local orientLabel = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    orientLabel:SetPoint("TOPLEFT", cbShowSkillProgress, "BOTTOMLEFT", 2, -10)
+    orientLabel:SetText("Professions Drawer Orientation:")
+
+    local rbHoriz = CreateFrame("CheckButton", nil, panel, "UIRadioButtonTemplate")
+    rbHoriz:SetPoint("LEFT", orientLabel, "RIGHT", 12, 0)
+    rbHoriz.text = rbHoriz:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    rbHoriz.text:SetPoint("LEFT", rbHoriz, "RIGHT", 4, 0)
+    rbHoriz.text:SetText("Horizontal")
+
+    local rbVert = CreateFrame("CheckButton", nil, panel, "UIRadioButtonTemplate")
+    rbVert:SetPoint("LEFT", rbHoriz.text, "RIGHT", 14, 0)
+    rbVert.text = rbVert:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    rbVert.text:SetPoint("LEFT", rbVert, "RIGHT", 4, 0)
+    rbVert.text:SetText("Vertical")
+
+    local function UpdateOrientationRadios(val)
+        local isVert = (val == "VERTICAL")
+        rbHoriz:SetChecked(not isVert)
+        rbVert:SetChecked(isVert)
+    end
+
+    rbHoriz:SetScript("OnClick", function()
+        if not KnowledgeBigginsDB then KnowledgeBigginsDB = {} end
+        KnowledgeBigginsDB.drawerOrientation = "HORIZONTAL"
+        UpdateOrientationRadios("HORIZONTAL")
+        if addon.RefreshProfessionDrawer then addon:RefreshProfessionDrawer() end
+    end)
+
+    rbVert:SetScript("OnClick", function()
+        if not KnowledgeBigginsDB then KnowledgeBigginsDB = {} end
+        KnowledgeBigginsDB.drawerOrientation = "VERTICAL"
+        UpdateOrientationRadios("VERTICAL")
+        if addon.RefreshProfessionDrawer then addon:RefreshProfessionDrawer() end
+    end)
+
     -- Sort Order Dropdown (Indented 20px)
     local sortHeader = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-    sortHeader:SetPoint("TOPLEFT", cbShowSkillProgress, "BOTTOMLEFT", 0, -12)
+    sortHeader:SetPoint("TOPLEFT", orientLabel, "BOTTOMLEFT", -2, -12)
     sortHeader:SetText("Item Sort Order:")
 
     local sortChoices = {
@@ -458,6 +495,18 @@ function addon:RegisterSettingsUI()
             cbShowSkillProgress:SetChecked(db.showSkillProgress ~= false)
             cbShowSkillProgress:SetEnabled(isEnabled)
             cbShowSkillProgress:SetAlpha(isEnabled and 1.0 or 0.5)
+        end
+        if UpdateOrientationRadios then
+            UpdateOrientationRadios(db.drawerOrientation or "HORIZONTAL")
+        end
+        if orientLabel then orientLabel:SetAlpha(isEnabled and 1.0 or 0.5) end
+        if rbHoriz then
+            rbHoriz:SetEnabled(isEnabled)
+            rbHoriz:SetAlpha(isEnabled and 1.0 or 0.5)
+        end
+        if rbVert then
+            rbVert:SetEnabled(isEnabled)
+            rbVert:SetAlpha(isEnabled and 1.0 or 0.5)
         end
         if UpdateSortDropdownVisual then
             UpdateSortDropdownVisual(db.sortOrder or "name")

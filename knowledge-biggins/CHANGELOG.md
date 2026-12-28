@@ -1,3 +1,11 @@
+# Knowledge Biggins v2.9.0 (2026-12-27)
+
+### Added
+- **Professions Drawer Orientation (`Modules/ProfessionDrawer.lua`, `Core/Options.lua`, `KnowledgeBiggins.lua`)**: Added a **Professions Drawer Orientation** (`Horizontal` / `Vertical`) radio option in Settings (`drawerOrientation = "HORIZONTAL"` by default) matching `Angler`, `SummonPet`, and `UI Outfits`.
+
+### Fixed
+- **Floating Button Strata & Dragging Over Hidden Action Bars (`Modules/Button.lua`)**: Raised `KnowledgeBigginsButton` to `FrameStrata("HIGH")`, `FrameLevel(20)`, and `SetToplevel(true)` so hidden `MEDIUM`-strata Blizzard action bar buttons cannot intercept clicks or `Shift + Drag` after `/reload`.
+
 # Knowledge Biggins v2.8.2 (2026-12-27)
 
 ### Fixed

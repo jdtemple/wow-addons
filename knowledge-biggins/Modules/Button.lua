@@ -31,6 +31,9 @@ local GetItemCount                 = GetItemCount
 -- Secure Action Button Creation
 local button = CreateFrame("Button", "KnowledgeBigginsButton", UIParent, "SecureActionButtonTemplate")
 button:SetSize(45, 45)
+button:SetFrameStrata("HIGH")
+button:SetFrameLevel(20)
+button:SetToplevel(true)
 button:SetMovable(true)
 button:SetClampedToScreen(true)
 button:RegisterForDrag("LeftButton")
