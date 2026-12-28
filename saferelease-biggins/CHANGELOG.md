@@ -1,3 +1,8 @@
+# SafeRelease Biggins v1.1.9 (2026-12-28)
+
+### Fixed
+- **Options Tooltip `SetText` Error (`Core/Options.lua`)**: Added the missing `alpha = 1` argument before `wrap = true` in `GameTooltip:SetText(..., 1, 1, 1, 1, true)`, resolving `bad argument #5 to 'SetText'` Lua errors when hovering over settings with `scriptErrors` enabled.
+
 # SafeRelease Biggins v1.1.8 (2026-12-17)
 
 ### Changed

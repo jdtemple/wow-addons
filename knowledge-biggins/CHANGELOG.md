@@ -1,3 +1,8 @@
+# Knowledge Biggins v2.9.1 (2026-12-28)
+
+### Fixed
+- **Options Tooltip `SetText` Error (`Core/Options.lua`, `Modules/BlockList.lua`)**: Added the missing `alpha = 1` argument before `wrap = true` in `GameTooltip:SetText(..., 1, 1, 1, 1, true)`, resolving `bad argument #5 to 'SetText'` Lua errors when hovering over settings with `scriptErrors` enabled.
+
 # Knowledge Biggins v2.9.0 (2026-12-27)
 
 ### Added

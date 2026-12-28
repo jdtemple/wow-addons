@@ -1,5 +1,9 @@
 # UI Biggins Changelog
 
+## v1.9.1 (2026-12-28)
+### Fixed
+- **Options Tooltip `SetText` Error (`Core/Options.lua`)**: Added the missing `alpha = 1` argument before `wrap = true` in `GameTooltip:SetText(..., 1, 1, 1, 1, true)`, resolving `bad argument #5 to 'SetText'` Lua errors when hovering over settings with `scriptErrors` enabled.
+
 ## v1.9.0 (2026-12-18)
 ### Added
 - **Magnetic Button Snapping (Modules/OutfitDrawer.lua, LibBigginsSuite.lua v1.2.0)**: Wired `UIBigginsOutfitDrawerButton` to the shared **Biggins AddOns** magnetic snap engine during `Shift + Drag` (snaps cleanly to other Biggins floating buttons and visible, non-empty Blizzard action bar buttons with a `4px` gap; hold `Alt` to bypass).

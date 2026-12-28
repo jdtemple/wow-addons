@@ -170,7 +170,7 @@ function addon:CreateSettingsUI()
     cbMaster:SetScript("OnEnter", function(self)
         if self.tooltipText then
             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-            GameTooltip:SetText(self.tooltipText, 1, 1, 1, true)
+            GameTooltip:SetText(self.tooltipText, 1, 1, 1, 1, true)
             GameTooltip:Show()
         end
     end)
@@ -202,7 +202,7 @@ function addon:CreateSettingsUI()
     cbInstances:SetScript("OnEnter", function(self)
         if self.tooltipText then
             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-            GameTooltip:SetText(self.tooltipText, 1, 1, 1, true)
+            GameTooltip:SetText(self.tooltipText, 1, 1, 1, 1, true)
             GameTooltip:Show()
         end
     end)
@@ -222,7 +222,7 @@ function addon:CreateSettingsUI()
     cbDelves:SetScript("OnEnter", function(self)
         if self.tooltipText then
             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-            GameTooltip:SetText(self.tooltipText, 1, 1, 1, true)
+            GameTooltip:SetText(self.tooltipText, 1, 1, 1, 1, true)
             GameTooltip:Show()
         end
     end)
@@ -242,7 +242,7 @@ function addon:CreateSettingsUI()
     cbPvP:SetScript("OnEnter", function(self)
         if self.tooltipText then
             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-            GameTooltip:SetText(self.tooltipText, 1, 1, 1, true)
+            GameTooltip:SetText(self.tooltipText, 1, 1, 1, 1, true)
             GameTooltip:Show()
         end
     end)
@@ -262,7 +262,7 @@ function addon:CreateSettingsUI()
     cbQuiet:SetScript("OnEnter", function(self)
         if self.tooltipText then
             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-            GameTooltip:SetText(self.tooltipText, 1, 1, 1, true)
+            GameTooltip:SetText(self.tooltipText, 1, 1, 1, 1, true)
             GameTooltip:Show()
         end
     end)

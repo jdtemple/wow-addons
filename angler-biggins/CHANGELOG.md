@@ -1,3 +1,8 @@
+# Angler Biggins v2.4.1 (2026-12-28)
+
+### Fixed
+- **Options Tooltip `SetText` Error (`Core/Options.lua`)**: Added the missing `alpha = 1` argument before `wrap = true` in `GameTooltip:SetText(..., 1, 1, 1, 1, true)`, resolving `bad argument #5 to 'SetText'` Lua errors when hovering over settings with `scriptErrors` enabled.
+
 # Angler Biggins v2.4.0 (2026-12-18)
 
 ### Added
