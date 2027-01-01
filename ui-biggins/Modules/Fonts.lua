@@ -350,11 +350,6 @@ function Fonts:ApplyFont(fontId)
     _G.UNIT_NAME_FONT_ROMAN = targetPath
     _G.NAMEPLATE_FONT       = targetPath
 
-    -- Refresh ObjectiveTracker if already instantiated
-    if _G.ObjectiveTrackerFrame and _G.ObjectiveTrackerFrame.Update then
-        pcall(_G.ObjectiveTrackerFrame.Update, _G.ObjectiveTrackerFrame)
-    end
-
     -- Refresh Biggins Suite companion telemetry bars (LazySpeed & Perf)
     if _G.LazySpeedBiggins and _G.LazySpeedBiggins.UpdateLayout then
         pcall(_G.LazySpeedBiggins.UpdateLayout, _G.LazySpeedBiggins)

@@ -1,5 +1,9 @@
 # UI Biggins Changelog
 
+## v1.9.3 (2027-01-01)
+### Fixed
+- **Objective Tracker Refresh Freeze (`Modules/Fonts.lua`, `UIBiggins.lua`)**: Removed the direct `ObjectiveTrackerFrame:Update()` call from `Fonts:ApplyFont()` and scoped the `ADDON_LOADED` font re-apply to `arg1 == "Blizzard_ObjectiveTracker"` instead of running on every Load-On-Demand addon, preventing taint/silent errors that could freeze the on-screen Objective Tracker until `/reload` in both Retail and Forever.
+
 ## v1.9.2 (2026-12-28)
 ### Fixed
 - **Action Button Alignment, Hover Glow & Pushed Halo (`Modules/OutfitDrawer.lua`, `LibBigginsSuite.lua v1.3.0`)**: Migrated the Favorite Outfits anchor button and drawer buttons to the shared `LibBigginsSuite:StyleActionButton(btn)` helper, fixing right/bottom icon bleed via `TOPLEFT`-aligned native Blizzard action-bar atlases, adding a squircle-masked hover glow and bright gold click-and-hold halo with automatic `OnLeave`/`OnDragStart`/`OnHide` cleanup, and keeping `UIBiggins` flattening and cooldown sweeps consistent across anchor and drawer buttons.

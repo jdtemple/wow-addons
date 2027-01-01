@@ -27,7 +27,7 @@
 
 local addonName, addon = ...
 _G["UIBiggins"] = addon
-addon.version = "1.9.2"
+addon.version = "1.9.3"
 
 -- Cache upvalues
 local _G = _G
@@ -117,8 +117,8 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1)
             end
         end
 
-        -- Re-apply typography when Load-On-Demand Blizzard addons load (e.g. Blizzard_ObjectiveTracker)
-        if addon.Fonts and UIBigginsDB and UIBigginsDB.fontChoice and UIBigginsDB.fontChoice ~= "default" then
+        -- Re-apply typography only when Blizzard_ObjectiveTracker finishes loading (avoid re-applying on every LoD addon)
+        if arg1 == "Blizzard_ObjectiveTracker" and addon.Fonts and UIBigginsDB and UIBigginsDB.fontChoice and UIBigginsDB.fontChoice ~= "default" then
             addon.Fonts:ApplyFont(UIBigginsDB.fontChoice)
         end
     elseif event == "PLAYER_LOGIN" then
